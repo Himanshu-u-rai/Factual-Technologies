@@ -29,6 +29,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        APP_ORIGIN: ${APP_ORIGIN:-}
     container_name: factual-web
     restart: unless-stopped
     depends_on:

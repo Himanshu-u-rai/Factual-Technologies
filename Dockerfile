@@ -9,6 +9,8 @@ RUN npm ci
 
 FROM base AS builder
 WORKDIR /app
+ARG APP_ORIGIN=""
+ENV APP_ORIGIN=${APP_ORIGIN}
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN npm run build
