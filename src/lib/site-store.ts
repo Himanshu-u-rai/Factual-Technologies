@@ -514,6 +514,12 @@ export function useSiteContent() {
     mutateContent((current) => ({
       ...current,
       contactPage: { ...current.contactPage, ...updates },
+      meta: {
+        ...current.meta,
+        ...(updates.officeAddress !== undefined ? { address: updates.officeAddress } : {}),
+        ...(updates.email !== undefined ? { email: updates.email } : {}),
+        ...(updates.phone !== undefined ? { phone: updates.phone } : {}),
+      },
     }));
   };
 

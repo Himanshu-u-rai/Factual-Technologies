@@ -128,14 +128,14 @@ export default function Footer() {
               Office
             </h3>
             <p className="text-sm text-slate-400 leading-relaxed">
-              {meta?.address || "Howard Street, SoMa, San Francisco"}
+              {content.contactPage?.officeAddress || meta?.address || "Ahmedabad, Gujarat, India"}
             </p>
             <p className="text-sm text-slate-400 pt-1">
               <a
-                href={`mailto:${meta?.email || "hello@factualtechnologies.example"}`}
+                href={`mailto:${content.contactPage?.email || meta?.email || "contact@factualtechnologies.tech"}`}
                 className="hover:text-white transition-colors break-words inline-block max-w-full"
               >
-                {meta?.email || "hello@factualtechnologies.example"}
+                {content.contactPage?.email || meta?.email || "contact@factualtechnologies.tech"}
               </a>
             </p>
           </div>

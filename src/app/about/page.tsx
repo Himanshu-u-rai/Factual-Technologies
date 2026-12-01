@@ -17,7 +17,7 @@ export const metadata: Metadata = buildPageMetadata({
     "About Factual Technologies",
     "Embedded Senior Engineering Pods",
     "Software Consultancy Without Handoffs",
-    "San Francisco Software Engineering Studio",
+    "Ahmedabad Gujarat Software Engineering Studio",
     "AI Evaluation and Permissions Architecture",
   ],
 });

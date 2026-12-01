@@ -20,7 +20,7 @@ export const metadata: Metadata = buildPageMetadata({
     "Enterprise AI Engineering",
     "Production RAG Search",
     "Multi-Cloud Architecture Consulting",
-    "Senior Software Engineers San Francisco",
+    "Senior Software Engineers Ahmedabad India",
     "Full-Stack TypeScript Next.js Agency",
     "Kubernetes Terraform Cloud Migration",
     "Factual Technologies",

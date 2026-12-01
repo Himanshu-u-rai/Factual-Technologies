@@ -94,7 +94,7 @@ export default function OpenGraphImage() {
               color: "#475569",
             }}
           >
-            Senior systems architects, full-stack engineers, and enterprise AI builders in San Francisco. No agency handoffs.
+            Senior systems architects, full-stack engineers, and enterprise AI builders based in Ahmedabad, Gujarat. No agency handoffs.
           </div>
         </div>
 

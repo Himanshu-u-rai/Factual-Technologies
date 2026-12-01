@@ -63,9 +63,9 @@ export const siteConfig: SiteConfig = {
   tagline: "Software, Cloud & AI Systems Built for Production",
   description:
     "We work alongside engineering and product teams to design, build, and deploy web platforms, cloud migrations, and internal AI tools.",
-  email: "hello@factualtechnologies.example",
-  phone: "Mon-Fri, 8:00 AM - 6:00 PM PST",
-  address: "Howard Street, SoMa, San Francisco",
+  email: "contact@factualtechnologies.tech",
+  phone: "Mon-Fri, 10:00 AM - 7:00 PM IST",
+  address: "Ahmedabad, Gujarat, India",
 };
 
 export const navLinks: NavLink[] = [

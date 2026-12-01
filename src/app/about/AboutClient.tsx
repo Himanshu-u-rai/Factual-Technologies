@@ -145,7 +145,7 @@ export default function AboutPage() {
                   Factual Technologies
                 </div>
                 <div>
-                  San Francisco, California — distributed across North America and Europe
+                  {content.contactPage?.officeAddress || content.meta?.address || "Ahmedabad, Gujarat, India"}
                 </div>
               </div>
               <ShowcaseImage

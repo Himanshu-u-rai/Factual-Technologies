@@ -6,7 +6,6 @@ import { loadMergedSiteContent } from "@/lib/server/content";
 import {
   HOME_FAQS,
   SERVICES_COMPARISON_ROWS,
-  SITE_LEGAL_NAME,
   SITE_NAME,
   SITE_URL,
   normalizeSiteUrl,
@@ -55,7 +54,7 @@ export async function buildLlmsSummaryMarkdown(): Promise<string> {
     "",
     `> ${content.meta.description}`,
     "",
-    `${content.meta.name || SITE_NAME} (${SITE_LEGAL_NAME}) is a senior software, cloud, and AI engineering consultancy in San Francisco, CA. Experienced engineers embed directly inside client repositories, issue trackers, and cloud accounts to ship production systems with full intellectual property ownership.`,
+    `${content.meta.name || SITE_NAME} is a senior software, cloud, and AI engineering studio based in ${content.contactPage.officeAddress || content.meta.address || "Ahmedabad, Gujarat, India"}. Experienced engineers embed directly inside client repositories, issue trackers, and cloud accounts to ship production systems with full intellectual property ownership.`,
     "",
     "## Core Pages",
     `- [Home — Capabilities, FAQs & Case Previews](${SITE_URL}/): Overview of senior software, cloud, and AI engineering pods.`,

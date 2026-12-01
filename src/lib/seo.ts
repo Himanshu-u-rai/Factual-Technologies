@@ -11,7 +11,7 @@ import { ProjectContent, SiteMetaContent, TeamMemberContent } from "@/lib/site-d
 
 export const SITE_URL = "https://factualtechnologies.tech";
 export const SITE_NAME = "Factual Technologies";
-export const SITE_LEGAL_NAME = "Factual Technologies Inc.";
+export const SITE_LEGAL_NAME = "Factual Technologies";
 export const SITE_TAGLINE = "Production Software, Cloud & AI Engineering";
 export const OG_IMAGE_PATH = "/opengraph-image";
 
@@ -39,7 +39,7 @@ export const HOME_FAQS: readonly FaqEntry[] = [
   {
     id: "faq-h-1",
     q: "What does Factual Technologies specialize in?",
-    a: "Factual Technologies is a senior software, cloud, and AI engineering studio based in San Francisco. We embed experienced engineers directly alongside client teams to design and ship custom web platforms, internal AI search and workflow systems, and multi-cloud Kubernetes infrastructure.",
+    a: "Factual Technologies is a senior software, cloud, and AI engineering studio based in Ahmedabad, Gujarat, India. We embed experienced engineers directly alongside client teams to design and ship custom web platforms, internal AI search and workflow systems, and multi-cloud Kubernetes infrastructure.",
   },
   {
     id: "faq-h-2",
@@ -242,7 +242,10 @@ export function buildOrganizationJsonLd(meta?: Partial<SiteMetaContent>): Record
   );
 
   const sameAs = resolveVerifiedSocialUrls(meta);
-  const email = meta?.email && !meta.email.toLowerCase().endsWith(".example") ? meta.email : undefined;
+  const email =
+    meta?.email && !meta.email.toLowerCase().endsWith(".example")
+      ? meta.email
+      : "contact@factualtechnologies.tech";
 
   return {
     "@context": "https://schema.org",
@@ -264,12 +267,12 @@ export function buildOrganizationJsonLd(meta?: Partial<SiteMetaContent>): Record
     ...(sameAs.length > 0 ? { sameAs } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: "Howard Street, SoMa",
-      addressLocality: "San Francisco",
-      addressRegion: "CA",
-      addressCountry: "US",
+      streetAddress: meta?.address || "Ahmedabad, Gujarat",
+      addressLocality: "Ahmedabad",
+      addressRegion: "Gujarat",
+      addressCountry: "IN",
     },
-    areaServed: ["United States", "North America", "Western Europe"],
+    areaServed: ["India", "North America", "Europe", "Global"],
     knowsAbout: allTopics,
     serviceType: defaultServices.map((s) => s.title),
     contactPoint: {
@@ -281,8 +284,8 @@ export function buildOrganizationJsonLd(meta?: Partial<SiteMetaContent>): Record
       hoursAvailable: {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-        opens: "08:00",
-        closes: "18:00",
+        opens: "10:00",
+        closes: "19:00",
       },
     },
   };

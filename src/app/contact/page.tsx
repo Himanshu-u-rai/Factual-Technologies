@@ -18,7 +18,7 @@ export const metadata: Metadata = buildPageMetadata({
     "Contact Factual Technologies",
     "Hire Senior AI Engineers",
     "Software Architecture Discovery Call",
-    "Cloud Migration Consulting San Francisco",
+    "Software Engineering Studio Ahmedabad Gujarat",
   ],
 });
 

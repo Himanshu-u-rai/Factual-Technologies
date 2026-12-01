@@ -464,7 +464,7 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
     officeAddress: defaultSiteConfig.address,
     phone: defaultSiteConfig.phone,
     email: defaultSiteConfig.email,
-    businessHours: "Monday - Friday, 8:00 AM - 6:00 PM PST",
+    businessHours: "Monday - Friday, 10:00 AM - 7:00 PM IST",
     responseTime: "Within 4 business hours",
     timeline: [
       {
@@ -509,7 +509,7 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
       {
         id: "faq-c-3",
         q: "Where are your engineering partners located?",
-        a: "Our core architecture team is based in San Francisco, CA, with distributed engineering talent across North America and Western Europe.",
+        a: "Our core engineering team operates from Ahmedabad, Gujarat, India, partnering with clients globally.",
       },
     ],
   },

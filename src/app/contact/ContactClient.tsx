@@ -37,7 +37,7 @@ export default function ContactPage() {
     officeAddress: defaultSiteConfig.address,
     phone: defaultSiteConfig.phone,
     email: defaultSiteConfig.email,
-    businessHours: "Monday - Friday, 8:00 AM - 6:00 PM PST",
+    businessHours: "Monday - Friday, 10:00 AM - 7:00 PM IST",
     responseTime: "Within 4 business hours",
     faqs: [],
   };
@@ -270,7 +270,7 @@ export default function ContactPage() {
                 <div className="py-4 flex flex-col gap-1">
                   <dt className="font-semibold text-slate-500">Hours &amp; Response</dt>
                   <dd className="text-base text-slate-900">
-                    {contact.businessHours || "Monday - Friday, 8:00 AM - 6:00 PM PST"}
+                    {contact.businessHours || "Monday - Friday, 10:00 AM - 7:00 PM IST"}
                   </dd>
                   <dd className="text-xs text-slate-500 font-mono">
                     {contact.responseTime || "Within 4 business hours"}
