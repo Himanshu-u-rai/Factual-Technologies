@@ -28,7 +28,7 @@ interface FormErrors {
   message?: string;
 }
 
-export default function ContactPage() {
+export default function ContactPage({productName, initialMessage = ''}: {productName?: string; initialMessage?: string}) {
   const { content } = useSiteContent();
   const contact = content.contactPage || {
     heroBadge: "",
@@ -46,41 +46,10 @@ export default function ContactPage() {
     name: "",
     email: "",
     company: "",
-    message: "",
+    message: initialMessage,
   });
 
-  const timelineSteps =
-    contact.timeline && contact.timeline.length > 0
-      ? contact.timeline
-      : [
-          {
-            id: "tl-1",
-            phase: "Same day",
-            timeframe: contact.responseTime || "Within 4 hours",
-            title: "Technical review",
-            description:
-              "An engineering lead reviews your message and notes architectural questions before the introductory call.",
-            icon: "Users",
-          },
-          {
-            id: "tl-2",
-            phase: "Days 1-2",
-            timeframe: "30 minutes",
-            title: "Discovery call",
-            description:
-              "We walk through system constraints, team structure, timeline expectations, and integration boundaries.",
-            icon: "Phone",
-          },
-          {
-            id: "tl-3",
-            phase: "Days 3-5",
-            timeframe: "Written plan",
-            title: "Scope & proposal",
-            description:
-              "You receive a concise engineering plan with milestones, staffing, and fixed or sprint pricing.",
-            icon: "CheckCircle",
-          },
-        ];
+  const timelineSteps = contact.timeline ?? [];
 
   const contactFaqs = contact.faqs && contact.faqs.length > 0 ? contact.faqs : [];
 
@@ -216,11 +185,11 @@ export default function ContactPage() {
             className="mb-6"
           />
           <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-950 leading-[1.08] [text-wrap:balance] max-w-3xl">
-            {contact.heroTitle || "Tell us what you are building"}
+            {productName ? `Discuss ${productName} for your business` : contact.heroTitle || "Tell us what you are building"}
           </h1>
 
           <p className="mt-6 font-sans text-base sm:text-lg leading-relaxed text-slate-600 max-w-2xl [text-wrap:pretty]">
-            {contact.heroSubtitle ||
+            {productName ? 'Tell us about your locations, current process and the workflows you need. Request a product walkthrough and discuss setup requirements.' : contact.heroSubtitle ||
               "Share your technical goals, timeline, and stack. An engineering partner will reply within four business hours."}
           </p>
         </div>
@@ -292,12 +261,12 @@ export default function ContactPage() {
 
             {/* Right Column: Contact Form */}
             <div className="lg:col-span-7">
-              <div className="bg-white border-t-2 border-slate-950 p-7 sm:p-10">
+              <div id="inquiry-form" className="scroll-mt-24 bg-white border-t-2 border-slate-950 p-7 sm:p-10">
                 <h3 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950 mb-2">
-                  Send a Message
+                  {productName ? `Enquire about ${productName}` : 'Send a Message'}
                 </h3>
                 <p className="text-base font-normal text-slate-600 mb-8 max-w-[60ch] leading-[1.6] [text-wrap:pretty]">
-                  Outline your system goals, current stack, and rough timeline.
+                  {productName ? 'Share your business requirements and the workflows you would like demonstrated.' : 'Outline your system goals, current stack, and rough timeline.'}
                 </p>
 
                   {submission.status === "submitted" ? (

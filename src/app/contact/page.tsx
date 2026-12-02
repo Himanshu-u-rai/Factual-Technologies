@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import ContactClient from "./ContactClient";
 import JsonLd from "@/components/seo/JsonLd";
-import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
+import { getPublicSiteContent } from "@/lib/server/public-content";
+import { getProduct, getProductInquiryMessage } from "@/lib/products";
 import {
   buildBreadcrumbJsonLd,
   buildContactPageJsonLd,
@@ -18,11 +19,15 @@ export const metadata: Metadata = buildPageMetadata({
     "Contact Factual Technologies",
     "Hire Senior AI Engineers",
     "Software Architecture Discovery Call",
-    "Software Engineering Studio Ahmedabad Gujarat",
+    "Software Engineering Studio Kutch Gujarat",
   ],
 });
 
-export default function ContactPage() {
+export default async function ContactPage({searchParams}: {searchParams: Promise<{product?: string | string[]}>}) {
+  const content = await getPublicSiteContent();
+  const query = await searchParams;
+  const slug = typeof query.product === 'string' ? query.product : '';
+  const product = getProduct(slug);
   return (
     <>
       <JsonLd
@@ -33,8 +38,8 @@ export default function ContactPage() {
         ])}
       />
       <JsonLd id="ld-contact-page" data={buildContactPageJsonLd()} />
-      <JsonLd id="ld-contact-faq" data={buildFaqJsonLd(DEFAULT_SITE_CONTENT.contactPage.faqs)} />
-      <ContactClient />
+      <JsonLd id="ld-contact-faq" data={buildFaqJsonLd(content.contactPage.faqs)} />
+      <ContactClient key={product?.slug || 'general'} productName={product?.name} initialMessage={getProductInquiryMessage(slug)} />
     </>
   );
 }

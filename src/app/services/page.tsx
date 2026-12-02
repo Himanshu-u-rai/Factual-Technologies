@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import ServicesClient from "./ServicesClient";
 import JsonLd from "@/components/seo/JsonLd";
-import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
+import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -10,9 +10,9 @@ import {
 } from "@/lib/seo";
 
 export const metadata: Metadata = buildPageMetadata({
-  title: "Services — Software, Cloud & AI Systems Engineering",
+  title: "Website, Custom Software & SaaS Development Services",
   description:
-    "Custom digital product engineering, cited internal AI & RAG automation, and zero-downtime AWS/GCP cloud migrations delivered directly inside your repositories.",
+    "Explore website development, custom business software, SaaS MVPs, AI automation and cloud engineering from Factual Technologies in Kutch, Gujarat, India.",
   path: "/services",
   keywords: [
     "Digital Product Engineering",
@@ -24,8 +24,9 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function ServicesPage() {
-  const defaultFaqs = DEFAULT_SITE_CONTENT.servicesPage[0].faqs;
+export default async function ServicesPage() {
+  const content = await getPublicSiteContent();
+  const faqs = content.servicesPage[0]?.faqs || [];
 
   return (
     <>
@@ -36,8 +37,8 @@ export default function ServicesPage() {
           { name: "Services", path: "/services" },
         ])}
       />
-      <JsonLd id="ld-services-catalog" data={buildServicesCatalogJsonLd()} />
-      <JsonLd id="ld-services-faq" data={buildFaqJsonLd(defaultFaqs)} />
+      <JsonLd id="ld-services-catalog" data={buildServicesCatalogJsonLd(content.services)} />
+      <JsonLd id="ld-services-faq" data={buildFaqJsonLd(faqs)} />
       <ServicesClient />
     </>
   );

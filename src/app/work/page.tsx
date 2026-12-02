@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import WorkClient from "./WorkClient";
 import JsonLd from "@/components/seo/JsonLd";
+import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildBreadcrumbJsonLd,
   buildPageMetadata,
@@ -10,7 +11,7 @@ import {
 export const metadata: Metadata = buildPageMetadata({
   title: "Selected Work & Production Case Studies",
   description:
-    "Explore verified engineering builds across regulatory AI search, institutional reporting portals, multi-cloud Kafka pipelines, HIPAA clinical triage, and retail checkout platforms.",
+    "Explore Factual Technologies software projects, including JewelFlows jewellery operations, SancharOne transport ERP and RestroOne restaurant POS.",
   path: "/work",
   keywords: [
     "Software Engineering Case Studies",
@@ -22,7 +23,8 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default function WorkPage() {
+export default async function WorkPage() {
+  const content = await getPublicSiteContent();
   return (
     <>
       <JsonLd
@@ -32,7 +34,7 @@ export default function WorkPage() {
           { name: "Work", path: "/work" },
         ])}
       />
-      <JsonLd id="ld-work-collection" data={buildWorkCollectionJsonLd()} />
+      <JsonLd id="ld-work-collection" data={buildWorkCollectionJsonLd(content.projects)} />
       <WorkClient />
     </>
   );

@@ -161,7 +161,7 @@ export async function loadMergedSiteContent(options?: {
 
   return mergeSiteContent({
     ...rawContent,
-    projects: projectList.length > 0 ? projectList : options?.includeUnpublishedProjects ? [] : rawContent.projects,
+    projects: projectList,
     messages,
   });
 }

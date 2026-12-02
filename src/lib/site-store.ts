@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
+import { useInitialSiteContent } from "@/components/providers/SiteContentProvider";
 import {
   DEFAULT_SITE_CONTENT,
   mergeSiteContent,
@@ -87,6 +88,7 @@ const storeSubscribers = new Set<() => void>();
 let externalListenersAttached = false;
 let bootstrapPromise: Promise<void> | null = null;
 let loadedScope: "none" | "public" | "admin" = "none";
+let readyScope: "none" | "public" | "admin" = "none";
 let localRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingReason: string | undefined;
@@ -125,10 +127,6 @@ function subscribeSiteStore(listener: () => void): () => void {
 
 function getClientStoreSnapshot(): SiteStoreSnapshot {
   return storeSnapshot;
-}
-
-function getServerStoreSnapshot(): SiteStoreSnapshot {
-  return SERVER_STORE_SNAPSHOT;
 }
 
 /** Reloads site content from PostgreSQL via /api/site-content or /api/admin/site-content. */
@@ -181,6 +179,7 @@ export async function bootstrapSiteStore(force = false): Promise<void> {
         content: nextContent,
         snapshots: Array.isArray(data.snapshots) ? data.snapshots : storeSnapshot.snapshots,
       };
+      readyScope = desiredScope;
       emitStoreChange();
       window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: nextContent }));
     } catch (err) {
@@ -202,6 +201,7 @@ export async function bootstrapSiteStore(force = false): Promise<void> {
 /** Marks cached site content stale so next mounted view fetches fresh Postgres state cleanly. */
 export function invalidateSiteStore(): void {
   loadedScope = "none";
+  readyScope = "none";
   storeSnapshot = {
     ...storeSnapshot,
     status: "hydrating",
@@ -275,18 +275,28 @@ export function getSiteContentSnapshot(): FullSiteContent {
 }
 
 export function useSiteContent() {
+  const initialContent = useInitialSiteContent();
+  const initialSnapshot = useMemo<SiteStoreSnapshot>(() => initialContent
+    ? { status: "ready", content: initialContent, snapshots: [] }
+    : SERVER_STORE_SNAPSHOT, [initialContent]);
   const snapshot = useSyncExternalStore(
     subscribeSiteStore,
-    getClientStoreSnapshot,
-    getServerStoreSnapshot
+    () => storeSnapshot.status === "hydrating" ? initialSnapshot : getClientStoreSnapshot(),
+    () => initialSnapshot
   );
 
   useEffect(() => {
+    // Seed only after hydration; mutating this module during SSR would leak between requests.
+    if (initialContent && getDesiredScope() === "public" && storeSnapshot.status === "hydrating") {
+      storeSnapshot = { status: "ready", content: initialContent, snapshots: [] };
+      emitStoreChange();
+    }
     void bootstrapSiteStore(false);
-  }, []);
+  }, [initialContent]);
 
   const content = snapshot.content;
-  const isLoaded = snapshot.status !== "hydrating";
+  // Public SSR content omits drafts; it must never unlock the admin's full-snapshot editor.
+  const isLoaded = snapshot.status !== "hydrating" && (getDesiredScope() !== "admin" || readyScope === "admin");
   const snapshots = snapshot.snapshots;
 
   const updateHero = (updates: Partial<HeroContent>) => {

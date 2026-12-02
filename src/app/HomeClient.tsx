@@ -8,7 +8,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   stats as defaultStats,
   services as defaultServices,
-  projects as defaultProjects,
   testimonials,
 } from "@/lib/data";
 import { allTechs } from "@/components/ui/TechIcons";
@@ -20,6 +19,8 @@ import AnimatedCounter from "@/components/ui/AnimatedCounter";
 import { ShowcaseImage, PortraitAvatar } from "@/components/ui/EditorialMedia";
 import CTABanner from "@/components/layout/CTABanner";
 import HeroSection from "@/components/sections/HeroSection";
+import DevelopmentServices from "@/components/sections/DevelopmentServices";
+import ProductLinks from "@/components/sections/ProductLinks";
 import { InfiniteSlider } from "@/components/motion-primitives";
 import FaqList from "@/components/ui/FaqList";
 import { HOME_FAQS } from "@/lib/seo";
@@ -133,25 +134,15 @@ function useAutoAdvance(length: number, intervalMs = 3500, manualHoldMs = 8000) 
 export default function HomePage() {
   const { content } = useSiteContent();
 
-  const activeStats = content.stats && content.stats.length > 0
-    ? content.stats
-    : defaultStats.map((s, i) => ({ id: `s-${i}`, value: s.value, label: s.label }));
+  const activeStats = content.stats ?? defaultStats.map((s, i) => ({ id: `s-${i}`, value: s.value, label: s.label }));
 
-  const activeClients = content.clients && content.clients.length > 0
-    ? content.clients
-    : marqueeCompanies;
+  const activeClients = content.clients ?? marqueeCompanies;
 
-  const activeServices = content.services && content.services.length > 0
-    ? content.services.filter((s) => s.enabled !== false)
-    : defaultServices;
+  const activeServices = (content.services ?? defaultServices).filter((s) => !("enabled" in s) || s.enabled !== false);
 
-  const activeProjects = content.projects && content.projects.length > 0
-    ? content.projects.filter((p) => p.featuredOnHome !== false)
-    : defaultProjects.slice(0, 4);
+  const activeProjects = content.projects.filter((p) => p.featuredOnHome !== false);
 
-  const activeTestimonials = content.testimonials && content.testimonials.length > 0
-    ? content.testimonials
-    : testimonials;
+  const activeTestimonials = content.testimonials ?? testimonials;
 
   const cta = content.ctaBanner;
 
@@ -172,6 +163,9 @@ export default function HomePage() {
     <div className="flex flex-col w-full bg-white text-slate-900 overflow-hidden">
       {/* 1. HERO */}
       <HeroSection />
+
+      <DevelopmentServices />
+      <ProductLinks />
 
       {/* 2. HOW WE WORK FACTS STRIP */}
       <section className="py-12 sm:py-16 border-b border-slate-200/70 bg-slate-50/40">

@@ -3,31 +3,23 @@ import { connection } from "next/server";
 import { OG_IMAGE_PATH, SITE_URL, normalizeSiteUrl } from "@/lib/seo";
 import { SERVICE_PILLARS, getCaseStudySlug } from "@/lib/seo-pillars";
 import { loadPublishedArticles } from "@/lib/server/articles";
-import { loadMergedSiteContent } from "@/lib/server/content";
-import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
+import { getPublicSiteContent } from "@/lib/server/public-content";
+import { PRODUCTS } from "@/lib/products";
 
 const FALLBACK_MODIFIED = "2026-11-26T16:00:00.000Z";
+const SERVICE_CONTENT_MODIFIED = "2026-12-02T00:00:00.000Z";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const ogImageUrl = normalizeSiteUrl(OG_IMAGE_PATH);
 
-  let projects = DEFAULT_SITE_CONTENT.projects;
-  try {
-    const content = await loadMergedSiteContent({
-      includeUnpublishedProjects: false,
-      includeMessages: false,
-    });
-    if (content.projects && content.projects.length > 0) {
-      projects = content.projects;
-    }
-  } catch {
-    // Fallback to static default case studies when DB is offline
-  }
+  const { projects } = await getPublicSiteContent();
 
   const articles = await loadPublishedArticles();
 
   const coreEntries: MetadataRoute.Sitemap = [
+    { url: normalizeSiteUrl('/products'), lastModified: SERVICE_CONTENT_MODIFIED },
+    ...PRODUCTS.map(p => ({url: normalizeSiteUrl(`/products/${p.slug}`), lastModified: SERVICE_CONTENT_MODIFIED, images: [normalizeSiteUrl(p.image)]})),
     {
       url: SITE_URL,
       lastModified: FALLBACK_MODIFIED,
@@ -44,7 +36,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     },
     ...SERVICE_PILLARS.map((pillar) => ({
       url: normalizeSiteUrl(`/services/${pillar.slug}`),
-      lastModified: FALLBACK_MODIFIED,
+      lastModified: SERVICE_CONTENT_MODIFIED,
       changeFrequency: "weekly" as const,
       priority: 0.9,
       images: [ogImageUrl],

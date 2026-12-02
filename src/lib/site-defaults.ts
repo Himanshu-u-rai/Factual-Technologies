@@ -440,20 +440,6 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
         bio: "Designs and ships production web platforms, permission-scoped AI retrieval systems, and multi-cloud Kubernetes infrastructure alongside client teams.",
         specialties: ["AI Systems & RAG", "Distributed Architecture", "Cloud & DevSecOps"],
       },
-      {
-        id: "team-2",
-        name: "Marcus Chen",
-        role: "VP of Engineering",
-        bio: "Specializes in multi-region database internals, zero-downtime Kafka migrations across AWS and GCP, and Kubernetes/Terraform delivery automation.",
-        specialties: ["Multi-Cloud Infrastructure", "Kafka & PostgreSQL", "Terraform IaC"],
-      },
-      {
-        id: "team-3",
-        name: "Sarah Lindqvist",
-        role: "Head of Product Innovation",
-        bio: "Architects TypeScript web portals, GraphQL API gateways, and offline-first React Native clients for operations and financial reporting teams.",
-        specialties: ["Next.js & TypeScript", "GraphQL APIs", "Offline-First Mobile"],
-      },
     ],
   },
   contactPage: {
@@ -509,7 +495,7 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
       {
         id: "faq-c-3",
         q: "Where are your engineering partners located?",
-        a: "Our core engineering team operates from Ahmedabad, Gujarat, India, partnering with clients globally.",
+        a: "Our core engineering team operates from Kutch, Gujarat, India, partnering with clients globally.",
       },
     ],
   },
@@ -635,15 +621,9 @@ export function mergeSiteContent(parsed: Partial<FullSiteContent> | null | undef
     servicesPage: (parsed.servicesPage || DEFAULT_SITE_CONTENT.servicesPage).map((sp, i) => ({
       ...DEFAULT_SITE_CONTENT.servicesPage[i || 0],
       ...sp,
-      metrics: sp.metrics && sp.metrics.length > 0 ? sp.metrics : DEFAULT_SITE_CONTENT.servicesPage[0].metrics,
-      strategicPillars:
-        sp.strategicPillars && sp.strategicPillars.length > 0
-          ? sp.strategicPillars
-          : DEFAULT_SITE_CONTENT.servicesPage[0].strategicPillars,
-      processSteps:
-        sp.processSteps && sp.processSteps.length > 0
-          ? sp.processSteps
-          : DEFAULT_SITE_CONTENT.servicesPage[0].processSteps,
+      metrics: sp.metrics ?? DEFAULT_SITE_CONTENT.servicesPage[0].metrics,
+      strategicPillars: sp.strategicPillars ?? DEFAULT_SITE_CONTENT.servicesPage[0].strategicPillars,
+      processSteps: sp.processSteps ?? DEFAULT_SITE_CONTENT.servicesPage[0].processSteps,
       faqs: sp.faqs || DEFAULT_SITE_CONTENT.servicesPage[0].faqs,
     })),
     projects: (parsed.projects || DEFAULT_SITE_CONTENT.projects).map((p, i) => {
@@ -659,27 +639,18 @@ export function mergeSiteContent(parsed: Partial<FullSiteContent> | null | undef
     aboutPage: {
       ...DEFAULT_SITE_CONTENT.aboutPage,
       ...(parsed.aboutPage || {}),
-      narrativeParagraphs:
-        parsed.aboutPage?.narrativeParagraphs && parsed.aboutPage.narrativeParagraphs.length > 0
-          ? parsed.aboutPage.narrativeParagraphs
-          : DEFAULT_SITE_CONTENT.aboutPage.narrativeParagraphs,
+      narrativeParagraphs: parsed.aboutPage?.narrativeParagraphs ?? DEFAULT_SITE_CONTENT.aboutPage.narrativeParagraphs,
       visionMission: {
         ...DEFAULT_SITE_CONTENT.aboutPage.visionMission,
         ...(parsed.aboutPage?.visionMission || {}),
       },
       values: parsed.aboutPage?.values || DEFAULT_SITE_CONTENT.aboutPage.values,
-      teamMembers:
-        parsed.aboutPage?.teamMembers && parsed.aboutPage.teamMembers.length > 0
-          ? parsed.aboutPage.teamMembers
-          : DEFAULT_SITE_CONTENT.aboutPage.teamMembers,
+      teamMembers: parsed.aboutPage?.teamMembers ?? DEFAULT_SITE_CONTENT.aboutPage.teamMembers,
     },
     contactPage: {
       ...DEFAULT_SITE_CONTENT.contactPage,
       ...(parsed.contactPage || {}),
-      timeline:
-        parsed.contactPage?.timeline && parsed.contactPage.timeline.length > 0
-          ? parsed.contactPage.timeline
-          : DEFAULT_SITE_CONTENT.contactPage.timeline,
+      timeline: parsed.contactPage?.timeline ?? DEFAULT_SITE_CONTENT.contactPage.timeline,
       faqs: parsed.contactPage?.faqs || DEFAULT_SITE_CONTENT.contactPage.faqs,
     },
     testimonials: (parsed.testimonials || DEFAULT_SITE_CONTENT.testimonials).map((t) => {

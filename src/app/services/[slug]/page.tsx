@@ -10,8 +10,8 @@ import Button from "@/components/ui/Button";
 import FaqList from "@/components/ui/FaqList";
 import SectionHeader from "@/components/ui/SectionHeader";
 import { ShowcaseImage } from "@/components/ui/EditorialMedia";
-import { INITIAL_ARTICLES } from "@/lib/articles-shared";
-import { projects as defaultProjects } from "@/lib/data";
+import { getPublicSiteContent } from "@/lib/server/public-content";
+import { loadPublishedArticles } from "@/lib/server/articles";
 import {
   buildBreadcrumbJsonLd,
   buildFaqJsonLd,
@@ -62,10 +62,11 @@ export default async function ServicePillarPage({
     notFound();
   }
 
-  const relatedProjects = defaultProjects.filter((p) =>
+  const [content, articles] = await Promise.all([getPublicSiteContent(), loadPublishedArticles()]);
+  const relatedProjects = content.projects.filter((p) =>
     pillar.relatedCaseStudySlugs.includes(getCaseStudySlug(p))
   );
-  const relatedArticles = INITIAL_ARTICLES.filter((a) =>
+  const relatedArticles = articles.filter((a) =>
     pillar.relatedArticleSlugs.includes(a.slug)
   );
   const siblingPillars = SERVICE_PILLARS.filter((p) => p.slug !== pillar.slug);
@@ -121,7 +122,7 @@ export default async function ServicePillarPage({
             <div className="lg:col-span-7 space-y-6">
               <SectionHeader
                 align="left"
-                title="Production Outcomes"
+                title="What your project can include"
                 subtitle="Built by embedded senior engineers directly inside your source repositories."
                 className="!mb-0"
               />
@@ -169,8 +170,8 @@ export default async function ServicePillarPage({
           <div className="max-w-7xl mx-auto px-6 lg:px-8">
             <SectionHeader
               align="left"
-              title="Architecture Standards in Practice"
-              subtitle="Engineering patterns applied across every sprint from discovery to handover."
+              title="What we build and how"
+              subtitle="Agree the requirements, implementation and handover before development begins."
             />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
@@ -193,6 +194,23 @@ export default async function ServicePillarPage({
             </div>
           </div>
         </section>
+
+        {pillar.deliverySteps && (
+          <section className="py-16 sm:py-24 border-b border-slate-200/70 bg-white">
+            <div className="max-w-7xl mx-auto px-6 lg:px-8">
+              <SectionHeader align="left" title="From scope to handover" subtitle="A staged process with agreed responsibilities and review points." />
+              <ol className="grid gap-8 md:grid-cols-3 mt-10">
+                {pillar.deliverySteps.map((step, index) => (
+                  <li key={step.title} className="border-t border-slate-200 pt-6">
+                    <span className="font-mono text-sm text-slate-500">0{index + 1}</span>
+                    <h3 className="mt-3 font-display text-xl font-bold text-slate-950">{step.title}</h3>
+                    <p className="mt-3 text-sm leading-relaxed text-slate-600">{step.detail}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </section>
+        )}
 
         {/* 4. RELATED CASE STUDIES & TECHNICAL GUIDES */}
         <section className="py-20 sm:py-28 bg-slate-50/40 border-b border-slate-200/70">

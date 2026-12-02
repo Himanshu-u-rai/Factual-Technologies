@@ -1,4 +1,5 @@
 'use client';
+import ProductLinks from "@/components/sections/ProductLinks";
 
 import React, { useState } from 'react';
 import Link from 'next/link';
@@ -10,7 +11,6 @@ import { ShowcaseImage } from '@/components/ui/EditorialMedia';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import CTABanner from '@/components/layout/CTABanner';
 import { getCaseStudySlug } from '@/lib/seo-pillars';
-import { projects as defaultProjects } from '@/lib/data';
 import { useSiteContent } from '@/lib/site-store';
 import { AnimatedBackground } from '@/components/motion-primitives';
 
@@ -27,7 +27,7 @@ export default function WorkPage() {
     heroSubtitle: "Production web software, multi-cloud migrations, and internal AI search tools built alongside client engineering teams.",
   };
 
-  const projectList = content.projects && content.projects.length > 0 ? content.projects : defaultProjects;
+  const projectList = content.projects;
 
   const filteredProjects = projectList.filter((project) => {
     if (activeFilter === 'All') return true;
@@ -57,6 +57,7 @@ export default function WorkPage() {
         </div>
       </section>
 
+      <ProductLinks />
       {/* 2. FILTER TABS & PROJECTS */}
       <section className="py-16 sm:py-24 bg-slate-50/40 border-b border-slate-200/70">
         <div className="max-w-7xl mx-auto px-6 lg:px-8">

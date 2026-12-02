@@ -12,6 +12,7 @@ import {
 } from "@/lib/seo";
 import { SERVICE_PILLARS, getCaseStudySlug } from "@/lib/seo-pillars";
 import { DEFAULT_SITE_CONTENT, FullSiteContent } from "@/lib/site-defaults";
+import { PRODUCTS } from "@/lib/products";
 
 /** Safely loads live studio CMS content, falling back to deterministic defaults if DB is offline. */
 async function getAuthoritativeSiteContent(): Promise<FullSiteContent> {
@@ -54,7 +55,7 @@ export async function buildLlmsSummaryMarkdown(): Promise<string> {
     "",
     `> ${content.meta.description}`,
     "",
-    `${content.meta.name || SITE_NAME} is a senior software, cloud, and AI engineering studio based in ${content.contactPage.officeAddress || content.meta.address || "Ahmedabad, Gujarat, India"}. Experienced engineers embed directly inside client repositories, issue trackers, and cloud accounts to ship production systems with full intellectual property ownership.`,
+    `${content.meta.name || SITE_NAME} is a senior software, cloud, and AI engineering studio based in ${content.contactPage.officeAddress || content.meta.address || "Kutch, Gujarat, India"}. Experienced engineers embed directly inside client repositories, issue trackers, and cloud accounts to ship production systems with full intellectual property ownership.`,
     "",
     "## Core Pages",
     `- [Home — Capabilities, FAQs & Case Previews](${SITE_URL}/): Overview of senior software, cloud, and AI engineering pods.`,
@@ -67,6 +68,9 @@ export async function buildLlmsSummaryMarkdown(): Promise<string> {
     `- [Engineering Blog](${normalizeSiteUrl("/blog")}): In-depth architectural playbooks and implementation guides (${articles.length} published articles).`,
     `- [About — Methodology & Leadership](${normalizeSiteUrl("/about")}): Engineering philosophy, senior team leaders, AI evaluation practices, and core operational values.`,
     `- [Contact — Technical Discovery & Onboarding](${normalizeSiteUrl("/contact")}): Start an architecture audit, sprint pod, or cloud migration.`,
+    "",
+    "## Software Products",
+    ...PRODUCTS.map(p => `- [${p.name} — ${p.category}](${normalizeSiteUrl(`/products/${p.slug}`)}): ${p.description}`),
     "",
     "## Selected Production Case Studies",
     ...featuredProjects.map(
@@ -99,7 +103,7 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
     loadPublishedArticles(),
   ]);
   const activeServices = content.services.filter((s) => s.enabled !== false);
-  const sp = content.servicesPage[0] || DEFAULT_SITE_CONTENT.servicesPage[0];
+  const sp = content.servicesPage[0];
   const about = content.aboutPage;
   const cp = content.contactPage;
   const team = about.teamMembers || [];
@@ -111,7 +115,23 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
     "",
     `Canonical URL: ${SITE_URL}`,
     `Headquarters: ${cp.officeAddress || content.meta.address}`,
-    `Service Regions: United States, North America, Western Europe`,
+    `Service Regions: India and international clients`,
+    "",
+    "## Software Products",
+    ...PRODUCTS.flatMap(p => [
+      `### ${p.name} — ${p.category}`,
+      `URL: ${normalizeSiteUrl(`/products/${p.slug}`)}`,
+      p.description,
+      ...p.workflows.map(w => `- ${w.title}: ${w.description}`),
+      ...(p.demoEvidence ? [
+        `Demo walkthrough observed ${p.demoEvidence.observedOn}: ${p.demoEvidence.title}`,
+        p.demoEvidence.summary,
+        ...p.demoEvidence.steps.map(step => `- ${step.title}: ${step.detail}`),
+        `Verification limits: ${p.demoEvidence.verificationLimit}`,
+      ] : []),
+      `Walkthrough enquiries: ${normalizeSiteUrl(`/contact?product=${p.slug}`)}`,
+      "",
+    ]),
     `Compliance & Security Readiness: SOC2 Type II, ISO 27001, HIPAA, GDPR`,
     "",
     "---",
@@ -158,7 +178,7 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
       "",
     ]),
     "### Strategic Architecture Pillars",
-    ...sp.strategicPillars.map(
+    ...(sp?.strategicPillars ?? []).map(
       (pillar) => `- **${pillar.title}**: ${pillar.description} (${pillar.bullet})`
     ),
     "",
@@ -175,7 +195,7 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
     "",
     "## 4. Engineering Process & Onboarding Timeline",
     "### Four-Stage Delivery Process",
-    ...sp.processSteps.map((step) => `- **${step.step} — ${step.title}**: ${step.description}`),
+    ...(sp?.processSteps ?? []).map((step) => `- **${step.step} — ${step.title}**: ${step.description}`),
     "",
     "### Technical Onboarding Timeline",
     ...cp.timeline.map(
@@ -216,7 +236,7 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
     "---",
     "",
     "## 8. Frequently Asked Questions",
-    ...[...HOME_FAQS, ...sp.faqs, ...cp.faqs].flatMap((faq) => [
+    ...[...HOME_FAQS, ...(sp?.faqs ?? []), ...cp.faqs].flatMap((faq) => [
       `### ${faq.q}`,
       faq.a,
       "",

@@ -12,80 +12,18 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import FaqList from '@/components/ui/FaqList';
 import { SERVICES_COMPARISON_ROWS } from '@/lib/seo';
 import { getServicePillarHref } from '@/lib/seo-pillars';
-import { services as defaultServices, processSteps as defaultProcessSteps } from '@/lib/data';
+import { services as defaultServices } from '@/lib/data';
 import { useSiteContent } from '@/lib/site-store';
+import DevelopmentServices from '@/components/sections/DevelopmentServices';
 
 export default function ServicesPage() {
   const { content } = useSiteContent();
   const services = content.services || defaultServices;
-  const sp = content.servicesPage?.[0] || {
-    heroBadge: "",
-    heroTitle: "Software, cloud infrastructure, and AI systems built for your team",
-    heroSubtitle:
-      "We work with product and engineering teams to ship customer portals, migrate cloud databases, and build internal AI tools with clear ownership.",
-    slaMetric: "Bi-weekly",
-    slaLabel: "Release cadence",
-    faqs: [
-      {
-        id: "faq-s-1",
-        q: "How do you handle intellectual property, source repositories, and code handover?",
-        a: "All code, architecture schemas, and infrastructure configuration belong to your organization from day one. Work happens directly inside your private GitHub or GitLab repositories.",
-      },
-      {
-        id: "faq-s-2",
-        q: "What security standards and regulatory compliance frameworks do you build against?",
-        a: "We align builds with SOC2 Type II, ISO 27001, HIPAA, and GDPR requirements, integrating automated dependency checks, static analysis, and least-privilege IAM policies.",
-      },
-      {
-        id: "faq-s-3",
-        q: "How does your team integrate with our internal engineering squad?",
-        a: "We join your existing Jira or Linear board, pull request workflow, and weekly demos so architecture decisions and code context stay inside your team.",
-      },
-      {
-        id: "faq-s-4",
-        q: "What is your typical timeline from architectural discovery to production rollout?",
-        a: "Engagements usually open with a 2-week discovery and technical spike, followed by bi-weekly production releases over 6 to 12 weeks.",
-      },
-    ],
-    processSteps: defaultProcessSteps.map((ps) => ({
-      id: `ps-${ps.step}`,
-      step: ps.step,
-      title: ps.title,
-      description: ps.description,
-    })),
-  };
-
-  const processStepsList = sp.processSteps && sp.processSteps.length > 0 ? sp.processSteps : defaultProcessSteps;
-  const technicalFaqs = sp.faqs && sp.faqs.length > 0 ? sp.faqs : [];
-  const metricsList = sp.metrics && sp.metrics.length > 0 ? sp.metrics : [
-    { id: "sm-1", value: "2 weeks", label: "Discovery & proof of concept" },
-    { id: "sm-2", value: "Bi-weekly", label: "Production release cadence" },
-    { id: "sm-3", value: "100% IP", label: "Authored in your repository" },
-    { id: "sm-4", value: "Zero lock-in", label: "Standard containers & IaC" },
-  ];
-  const strategicPillars = sp.strategicPillars && sp.strategicPillars.length > 0 ? sp.strategicPillars : [
-    {
-      id: "spill-1",
-      title: "Predictable Delivery",
-      description: "Clear module boundaries, automated integration tests, and reproducible CI pipelines keep weekly releases moving without surprises.",
-      icon: "Rocket",
-      bullet: "Automated checks and staged rollouts",
-    },
-    {
-      id: "spill-2",
-      title: "Grounded AI Workflows",
-      description: "Retrieval pipelines, structured outputs, and prompt evaluations connected to your internal documents and existing permissions.",
-      icon: "Brain",
-      bullet: "Source citations and access controls",
-    },
-    {
-      id: "spill-3",
-      title: "Clean Data Pipelines",
-      description: "Event streaming, API gateways, and schema migrations designed to keep downstream warehouses and services in sync.",
-      icon: "Database",
-      bullet: "Idempotent ingestion and monitoring",
-    },
-  ];
+  const sp = content.servicesPage?.[0];
+  const processStepsList = sp?.processSteps ?? [];
+  const technicalFaqs = sp?.faqs ?? [];
+  const metricsList = sp?.metrics ?? [];
+  const strategicPillars = sp?.strategicPillars ?? [];
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
@@ -102,11 +40,11 @@ export default function ServicesPage() {
                 className="mb-6"
               />
               <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-950 leading-[1.08] [text-wrap:balance] max-w-4xl">
-                {sp.heroTitle || "Software, cloud infrastructure, and AI systems built for your team"}
+                {sp?.heroTitle || "Software, cloud infrastructure, and AI systems built for your team"}
               </h1>
 
               <p className="mt-6 font-sans text-base sm:text-lg leading-relaxed text-slate-600 max-w-2xl [text-wrap:pretty]">
-                {sp.heroSubtitle ||
+                {sp?.heroSubtitle ||
                   "We work with product and engineering teams to ship customer portals, migrate cloud databases, and build internal AI tools with clear ownership."}
               </p>
 
@@ -141,6 +79,8 @@ export default function ServicesPage() {
           </div>
         </div>
       </section>
+
+      <DevelopmentServices />
 
       {/* 2. CORE SERVICES */}
       <section id="core-services" className="py-20 sm:py-28 bg-slate-50/40 border-b border-slate-200/70">

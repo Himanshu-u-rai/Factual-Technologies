@@ -10,7 +10,7 @@ import AnimatedCounter from '@/components/ui/AnimatedCounter';
 import { ShowcaseImage } from '@/components/ui/EditorialMedia';
 import CTABanner from '@/components/layout/CTABanner';
 import { siteConfig as defaultSiteConfig, stats as defaultStats } from '@/lib/data';
-import { DEFAULT_SITE_CONTENT, useSiteContent } from '@/lib/site-store';
+import { useSiteContent } from '@/lib/site-store';
 
 export default function AboutPage() {
   const { content } = useSiteContent();
@@ -49,12 +49,10 @@ export default function AboutPage() {
     ],
   };
 
-  const topStats = (content.stats && content.stats.length > 0 ? content.stats : defaultStats).slice(0, 3);
+  const topStats = (content.stats ?? defaultStats).slice(0, 3);
   const valuesList = about.values && about.values.length > 0 ? about.values : [];
   const narrativeParagraphs =
-    about.narrativeParagraphs && about.narrativeParagraphs.length > 0
-      ? about.narrativeParagraphs
-      : [
+    about.narrativeParagraphs ?? [
           about.foundingConvictionText ||
             "Many software consultancies pitch senior leads during discovery and hand delivery off to junior staff once a contract starts. We keep our pods small and staff every engagement with experienced engineers.",
           "Our team works directly inside your issue tracker, pull requests, and staging environments—pairing with your leads rather than operating behind account managers.",
@@ -145,7 +143,7 @@ export default function AboutPage() {
                   Factual Technologies
                 </div>
                 <div>
-                  {content.contactPage?.officeAddress || content.meta?.address || "Ahmedabad, Gujarat, India"}
+                  {content.contactPage?.officeAddress || content.meta?.address || "Kutch, Gujarat, India"}
                 </div>
               </div>
               <ShowcaseImage
@@ -230,10 +228,7 @@ export default function AboutPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mt-10">
-            {(about.teamMembers && about.teamMembers.length > 0
-              ? about.teamMembers
-              : DEFAULT_SITE_CONTENT.aboutPage.teamMembers || []
-            ).map((member) => (
+            {(about.teamMembers ?? []).map((member) => (
               <article
                 key={member.id}
                 className="rounded-2xl border border-slate-200 bg-slate-50/40 p-6 flex flex-col justify-between gap-5"

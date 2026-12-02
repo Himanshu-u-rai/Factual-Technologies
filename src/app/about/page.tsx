@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
 import JsonLd from "@/components/seo/JsonLd";
-import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
+import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildAboutPageJsonLd,
   buildBreadcrumbJsonLd,
@@ -17,12 +17,13 @@ export const metadata: Metadata = buildPageMetadata({
     "About Factual Technologies",
     "Embedded Senior Engineering Pods",
     "Software Consultancy Without Handoffs",
-    "Ahmedabad Gujarat Software Engineering Studio",
+    "Kutch Gujarat Software Engineering Studio",
     "AI Evaluation and Permissions Architecture",
   ],
 });
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const content = await getPublicSiteContent();
   return (
     <>
       <JsonLd
@@ -34,7 +35,7 @@ export default function AboutPage() {
       />
       <JsonLd
         id="ld-about-page"
-        data={buildAboutPageJsonLd(DEFAULT_SITE_CONTENT.aboutPage.teamMembers)}
+        data={buildAboutPageJsonLd(content.aboutPage.teamMembers)}
       />
       <AboutClient />
     </>

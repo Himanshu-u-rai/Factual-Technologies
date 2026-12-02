@@ -13,14 +13,14 @@ export const metadata: Metadata = buildPageMetadata({
   absoluteTitle: true,
   title: `${SITE_NAME} — ${SITE_TAGLINE}`,
   description:
-    "Senior software, cloud, and AI engineers embedded inside your team to design, build, and deploy production web platforms, enterprise RAG search, and multi-cloud infrastructure.",
+    "Factual Technologies builds business websites, custom software and SaaS applications from Kutch, Gujarat, India. Explore services, project work and development scope.",
   path: "/",
   keywords: [
     "Custom Software Engineering",
     "Enterprise AI Engineering",
     "Production RAG Search",
     "Multi-Cloud Architecture Consulting",
-    "Senior Software Engineers Ahmedabad India",
+    "Senior Software Engineers Kutch India",
     "Full-Stack TypeScript Next.js Agency",
     "Kubernetes Terraform Cloud Migration",
     "Factual Technologies",

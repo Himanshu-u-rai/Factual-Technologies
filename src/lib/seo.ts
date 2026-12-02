@@ -5,14 +5,16 @@ import {
   projects as defaultProjects,
   services as defaultServices,
   techStack,
+  siteConfig,
+  type Service,
 } from "@/lib/data";
-import { CaseStudyArchitectureDetail, ServicePillarSpec, getCaseStudySlug } from "@/lib/seo-pillars";
+import { CaseStudyArchitectureDetail, ServicePillarSpec, getCaseStudySlug, SERVICE_PILLARS, DEVELOPMENT_SERVICE_SLUGS } from "@/lib/seo-pillars";
 import { ProjectContent, SiteMetaContent, TeamMemberContent } from "@/lib/site-defaults";
 
 export const SITE_URL = "https://factualtechnologies.tech";
 export const SITE_NAME = "Factual Technologies";
 export const SITE_LEGAL_NAME = "Factual Technologies";
-export const SITE_TAGLINE = "Production Software, Cloud & AI Engineering";
+export const SITE_TAGLINE = "Website, Software & SaaS Development";
 export const OG_IMAGE_PATH = "/opengraph-image";
 
 export const ORGANIZATION_ID = `${SITE_URL}/#organization`;
@@ -39,7 +41,7 @@ export const HOME_FAQS: readonly FaqEntry[] = [
   {
     id: "faq-h-1",
     q: "What does Factual Technologies specialize in?",
-    a: "Factual Technologies is a senior software, cloud, and AI engineering studio based in Ahmedabad, Gujarat, India. We embed experienced engineers directly alongside client teams to design and ship custom web platforms, internal AI search and workflow systems, and multi-cloud Kubernetes infrastructure.",
+    a: "Factual Technologies provides website development, custom software development and SaaS application development from Kutch, Gujarat, India. We also build internal AI workflows and cloud infrastructure, working with client teams from requirements through implementation and handover.",
   },
   {
     id: "faq-h-2",
@@ -242,6 +244,7 @@ export function buildOrganizationJsonLd(meta?: Partial<SiteMetaContent>): Record
   );
 
   const sameAs = resolveVerifiedSocialUrls(meta);
+  const developmentServices = SERVICE_PILLARS.filter((service) => DEVELOPMENT_SERVICE_SLUGS.some((slug) => slug === service.slug));
   const email =
     meta?.email && !meta.email.toLowerCase().endsWith(".example")
       ? meta.email
@@ -262,19 +265,18 @@ export function buildOrganizationJsonLd(meta?: Partial<SiteMetaContent>): Record
     },
     image: `${SITE_URL}${OG_IMAGE_PATH}`,
     description:
-      "Senior software, cloud, and AI engineers working alongside internal teams to design, build, and deploy production systems.",
+      `Website development, custom software and SaaS application development from ${meta?.address || siteConfig.address}, with cloud and AI engineering capabilities.`,
     slogan: SITE_TAGLINE,
     ...(sameAs.length > 0 ? { sameAs } : {}),
     address: {
       "@type": "PostalAddress",
-      streetAddress: meta?.address || "Ahmedabad, Gujarat",
-      addressLocality: "Ahmedabad",
+      addressLocality: (meta?.address || siteConfig.address).split(",")[0].trim(),
       addressRegion: "Gujarat",
       addressCountry: "IN",
     },
     areaServed: ["India", "North America", "Europe", "Global"],
     knowsAbout: allTopics,
-    serviceType: defaultServices.map((s) => s.title),
+    serviceType: [...developmentServices, ...defaultServices].map((s) => s.title),
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "engineering inquiries",
@@ -342,7 +344,10 @@ export function buildFaqJsonLd(
 }
 
 /** Returns Service OfferCatalog Schema.org payload representing core engineering practices. */
-export function buildServicesCatalogJsonLd(): Record<string, unknown> {
+export function buildServicesCatalogJsonLd(services: ReadonlyArray<Pick<Service, "title" | "description" | "capabilities"> & { enabled?: boolean; href?: string }> = defaultServices): Record<string, unknown> {
+  const developmentServices = SERVICE_PILLARS
+    .filter((service) => DEVELOPMENT_SERVICE_SLUGS.some((slug) => slug === service.slug))
+    .map((service) => ({ title: service.title, description: service.heroSummary, capabilities: service.deliverables, href: `/services/${service.slug}` }));
   return {
     "@context": "https://schema.org",
     "@type": "Service",
@@ -350,18 +355,19 @@ export function buildServicesCatalogJsonLd(): Record<string, unknown> {
     provider: {
       "@id": ORGANIZATION_ID,
     },
-    areaServed: ["United States", "North America", "Western Europe"],
+    areaServed: ["India", "Worldwide"],
     url: `${SITE_URL}/services`,
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Engineering Capabilities",
-      itemListElement: defaultServices.map((service, idx) => ({
+      itemListElement: [...developmentServices, ...services.filter((service) => service.enabled !== false)].map((service, idx) => ({
         "@type": "Offer",
         position: idx + 1,
         itemOffered: {
           "@type": "Service",
           name: service.title,
           description: service.description,
+          ...(service.href?.startsWith("/services/") ? { url: normalizeSiteUrl(service.href) } : {}),
           serviceOutput: service.capabilities.join(", "),
         },
       })),
@@ -381,7 +387,7 @@ export function buildServicePillarJsonLd(pillar: ServicePillarSpec): Record<stri
     provider: {
       "@id": ORGANIZATION_ID,
     },
-    areaServed: ["United States", "North America", "Western Europe"],
+    areaServed: ["India", "Worldwide"],
     serviceOutput: pillar.deliverables.join("; "),
   };
 }
@@ -390,7 +396,7 @@ export function buildServicePillarJsonLd(pillar: ServicePillarSpec): Record<stri
 export function buildWorkCollectionJsonLd(
   projectsList?: ReadonlyArray<ProjectContent>
 ): Record<string, unknown> {
-  const items = projectsList && projectsList.length > 0 ? projectsList : defaultProjects;
+  const items = projectsList ?? defaultProjects;
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",

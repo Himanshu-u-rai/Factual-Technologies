@@ -7,6 +7,8 @@ import Footer from "@/components/layout/Footer";
 import BackToTop from "@/components/layout/BackToTop";
 import JsonLd from "@/components/seo/JsonLd";
 import TelemetryBeacon from "@/components/seo/TelemetryBeacon";
+import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
+import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   OG_IMAGE_PATH,
   SITE_NAME,
@@ -127,11 +129,14 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export const instant = false;
+
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const content = await getPublicSiteContent();
   return (
     <html
       lang="en"
@@ -139,15 +144,17 @@ export default function RootLayout({
       className={`${poppins.variable} ${sulphurPoint.variable} ${splineSans.variable} ${alexandria.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 selection:bg-slate-200 selection:text-slate-900 font-sans">
-        <JsonLd id="ld-organization" data={buildOrganizationJsonLd()} />
-        <JsonLd id="ld-website" data={buildWebSiteJsonLd()} />
-        <Navbar />
-        <main className="flex-1 w-full">{children}</main>
-        <Footer />
-        <BackToTop />
-        <Suspense fallback={null}>
-          <TelemetryBeacon />
-        </Suspense>
+        <SiteContentProvider content={content}>
+          <JsonLd id="ld-organization" data={buildOrganizationJsonLd({ ...content.meta, address: content.contactPage.officeAddress || content.meta.address })} />
+          <JsonLd id="ld-website" data={buildWebSiteJsonLd()} />
+          <Navbar />
+          <main className="flex-1 w-full">{children}</main>
+          <Footer />
+          <BackToTop />
+          <Suspense fallback={null}>
+            <TelemetryBeacon />
+          </Suspense>
+        </SiteContentProvider>
       </body>
     </html>
   );

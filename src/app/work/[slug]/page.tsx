@@ -21,19 +21,11 @@ import {
   getCaseStudySlug,
   getServicePillarBySlug,
 } from "@/lib/seo-pillars";
-import { loadMergedSiteContent } from "@/lib/server/content";
-import { DEFAULT_SITE_CONTENT, ProjectContent } from "@/lib/site-defaults";
+import { getPublicSiteContent } from "@/lib/server/public-content";
+import { PRODUCTS } from "@/lib/products";
 
-async function loadPublicProjects(): Promise<ProjectContent[]> {
-  try {
-    const content = await loadMergedSiteContent({
-      includeUnpublishedProjects: false,
-      includeMessages: false,
-    });
-    return content.projects.length > 0 ? content.projects : DEFAULT_SITE_CONTENT.projects;
-  } catch {
-    return DEFAULT_SITE_CONTENT.projects;
-  }
+async function loadPublicProjects() {
+  return (await getPublicSiteContent()).projects;
 }
 
 export async function generateMetadata({
@@ -78,7 +70,15 @@ export default async function CaseStudyDetailPage({
   }
 
   const project = projects[idx];
-  const detail = getCaseStudyDetail(project);
+  const product = PRODUCTS.find(p => project.title.toLowerCase().startsWith(p.name.toLowerCase() + ' '));
+  const detail = product ? {
+    slug,
+    challenge: product.audience,
+    solutionArchitecture: product.workflows.map(w => `${w.title}: ${w.description}`),
+    outcomes: product.demoChecklist,
+    pillarSlug: 'custom-software-development',
+    timelineLabel: 'Product project overview',
+  } : getCaseStudyDetail(project);
   const pillar = getServicePillarBySlug(detail.pillarSlug);
   const prevProject = projects[(idx - 1 + projects.length) % projects.length];
   const nextProject = projects[(idx + 1) % projects.length];
@@ -144,7 +144,7 @@ export default async function CaseStudyDetailPage({
           <div className="max-w-5xl mx-auto px-6 lg:px-8 space-y-14">
             <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <h2 className="md:col-span-4 font-display text-2xl font-bold text-slate-950 tracking-tight">
-                Engineering Challenge
+                {product ? 'Who the product serves' : 'Engineering Challenge'}
               </h2>
               <p className="md:col-span-8 text-base sm:text-lg text-slate-700 leading-[1.7] [text-wrap:pretty]">
                 {detail.challenge}
@@ -153,7 +153,7 @@ export default async function CaseStudyDetailPage({
 
             <div className="border-t border-slate-200 pt-12 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <h2 className="md:col-span-4 font-display text-2xl font-bold text-slate-950 tracking-tight">
-                System Architecture
+                {product ? 'Product workflows' : 'System Architecture'}
               </h2>
               <ul className="md:col-span-8 space-y-4">
                 {detail.solutionArchitecture.map((step) => (
@@ -167,7 +167,7 @@ export default async function CaseStudyDetailPage({
 
             <div className="border-t border-slate-200 pt-12 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
               <h2 className="md:col-span-4 font-display text-2xl font-bold text-slate-950 tracking-tight">
-                Production Outcomes &amp; Stack
+                {product ? 'Evaluate the product' : 'Production Outcomes & Stack'}
               </h2>
               <div className="md:col-span-8 space-y-6">
                 <ul className="space-y-3">
@@ -190,7 +190,8 @@ export default async function CaseStudyDetailPage({
                   ))}
                 </div>
 
-                {pillar && (
+                {product && <Link href={`/products/${product.slug}`} className="inline-block font-semibold underline underline-offset-4">Explore {product.name} features and request a walkthrough →</Link>}
+                {!product && pillar && (
                   <div className="pt-4">
                     <Button href={`/services/${pillar.slug}`} variant="outline" size="md">
                       Explore {pillar.title} practice
