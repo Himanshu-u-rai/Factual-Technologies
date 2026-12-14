@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import AboutClient from "./AboutClient";
 import JsonLd from "@/components/seo/JsonLd";
+import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildAboutPageJsonLd,
@@ -22,8 +24,20 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default async function AboutPage() {
+async function AboutContent() {
   const content = await getPublicSiteContent();
+  return (
+    <SiteContentProvider content={content}>
+      <JsonLd
+        id="ld-about-page"
+        data={buildAboutPageJsonLd(content.aboutPage.teamMembers)}
+      />
+      <AboutClient />
+    </SiteContentProvider>
+  );
+}
+
+export default function AboutPage() {
   return (
     <>
       <JsonLd
@@ -33,11 +47,9 @@ export default async function AboutPage() {
           { name: "About", path: "/about" },
         ])}
       />
-      <JsonLd
-        id="ld-about-page"
-        data={buildAboutPageJsonLd(content.aboutPage.teamMembers)}
-      />
-      <AboutClient />
+      <Suspense fallback={<AboutClient />}>
+        <AboutContent />
+      </Suspense>
     </>
   );
 }

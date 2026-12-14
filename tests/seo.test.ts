@@ -1,3 +1,5 @@
+import fs from "node:fs";
+import path from "node:path";
 import test from "node:test";
 import assert from "node:assert/strict";
 import { buildOrganizationJsonLd, buildWorkCollectionJsonLd, buildServicesCatalogJsonLd, buildServicePillarJsonLd, normalizeSiteUrl } from "../src/lib/seo";
@@ -6,7 +8,14 @@ import { DEFAULT_SITE_CONTENT, mergeSiteContent } from "../src/lib/site-defaults
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SiteContentProvider } from "../src/components/providers/SiteContentProvider";
-import { useSiteContent, invalidateSiteStore, bootstrapSiteStore } from "../src/lib/site-store";
+import {
+  useSiteContent,
+  invalidateSiteStore,
+  bootstrapSiteStore,
+  seedPublicSiteContent,
+  getSiteContentSnapshot,
+  getSiteStoreState,
+} from "../src/lib/site-store";
 import ServicesClient from "../src/app/services/ServicesClient";
 import * as contentModule from "../src/lib/server/content";
 import * as dbModule from "../src/lib/server/db";
@@ -152,6 +161,197 @@ test("failed protected fetch keeps the admin editor locked", async (t) => {
     await bootstrapSiteStore(true);
     const html = renderToStaticMarkup(createElement(SiteContentProvider, { content: DEFAULT_SITE_CONTENT }, createElement(AdminProbe)));
     assert.match(html, /loading/);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    invalidateSiteStore();
+  }
+});
+
+test("RootLayout renders a static shell without app-wide instant opt-out and uses Suspense boundaries", () => {
+  const layoutSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
+  assert.doesNotMatch(layoutSource, /export\s+const\s+instant\s*=/);
+  assert.match(layoutSource, /<Suspense\s+fallback=\{null\}>/);
+  assert.match(layoutSource, /Kutch, Gujarat, India/);
+});
+
+test("SiteContentProvider accepts null/omitted content safely during static-shell SSR", () => {
+  const html = renderToStaticMarkup(createElement(SiteContentProvider, null, createElement(CompanyProbe)));
+  assert.match(html, /Factual Technologies: Kutch, Gujarat, India/);
+  assert.doesNotMatch(html, /Ahmedabad/);
+});
+
+test("seedPublicSiteContent strips messages on public routes and never unlocks admin editing", () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  function AdminProbe() {
+    const { isLoaded, content } = useSiteContent();
+    return createElement("p", null, `${isLoaded ? "editable" : "loading"}:${content.messages.length}`);
+  }
+
+  try {
+    const leaked = mergeSiteContent({
+      meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Public Snapshot Corp" },
+      messages: [{ id: "m1", name: "Secret", email: "s@example.com", message: "private", createdAt: "2026-12-02", read: false }],
+    });
+
+    Object.defineProperty(globalThis, "window", { configurable: true, value: { location: { pathname: "/admin" } } });
+    invalidateSiteStore();
+    seedPublicSiteContent(leaked);
+    const adminHtml = renderToStaticMarkup(createElement(SiteContentProvider, null, createElement(AdminProbe)));
+    assert.match(adminHtml, /loading:0/);
+    assert.equal(getSiteContentSnapshot().meta.name, DEFAULT_SITE_CONTENT.meta.name);
+
+    Object.defineProperty(globalThis, "window", { configurable: true, value: { location: { pathname: "/" } } });
+    invalidateSiteStore();
+    seedPublicSiteContent(leaked);
+    assert.equal(getSiteContentSnapshot().meta.name, "Public Snapshot Corp");
+    assert.deepEqual(getSiteContentSnapshot().messages, []);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    invalidateSiteStore();
+  }
+});
+
+test("transitioning from /admin to public routes scrubs messages/snapshots and 401 re-locks admin", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const mockLocation = { pathname: "/admin" };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { location: mockLocation } });
+
+  let mode: "admin-ok" | "admin-401" | "public-ok" = "admin-ok";
+  t.mock.method(globalThis, "fetch", async (input: unknown) => {
+    const url = String(input);
+    if (mode === "admin-ok" && url === "/api/admin/site-content") {
+      return new Response(
+        JSON.stringify({
+          content: {
+            ...DEFAULT_SITE_CONTENT,
+            messages: [{ id: "m-priv", name: "Lead", email: "lead@example.com", message: "NDA", createdAt: "2026-12-02", read: false }],
+          },
+          snapshots: [{ id: "snap-1", name: "Admin Snap", timestamp: "2026-12-02", author: "Admin", content: DEFAULT_SITE_CONTENT }],
+        }),
+        { status: 200 }
+      );
+    }
+    if (mode === "admin-401" && url === "/api/admin/site-content") {
+      return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    }
+    if (url === "/api/site-content") {
+      return new Response(
+        JSON.stringify({
+          content: { ...DEFAULT_SITE_CONTENT, meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Public Live" } },
+        }),
+        { status: 200 }
+      );
+    }
+    return new Response("unexpected", { status: 500 });
+  });
+
+  function ScopeProbe() {
+    const { isLoaded, content, snapshots } = useSiteContent();
+    return createElement("p", null, `${isLoaded ? "editable" : "locked"}:${content.messages.length}:${snapshots.length}:${content.meta.name}`);
+  }
+
+  try {
+    invalidateSiteStore();
+    await bootstrapSiteStore(true);
+    assert.deepEqual(getSiteStoreState(), {
+      status: "ready",
+      loadedScope: "admin",
+      readyScope: "admin",
+      snapshotsCount: 1,
+    });
+    assert.equal(getSiteContentSnapshot().messages.length, 1);
+
+    // Expired/unauthorized admin fetch must re-lock editor and scrub snapshots/messages
+    mode = "admin-401";
+    await bootstrapSiteStore(true);
+    assert.deepEqual(getSiteStoreState(), {
+      status: "ready",
+      loadedScope: "none",
+      readyScope: "none",
+      snapshotsCount: 0,
+    });
+    assert.equal(getSiteContentSnapshot().messages.length, 0);
+    const adminLockedHtml = renderToStaticMarkup(createElement(SiteContentProvider, null, createElement(ScopeProbe)));
+    assert.match(adminLockedHtml, /locked:0:0:Factual Technologies/);
+
+    // Re-authenticate admin, then transition to public route and verify scrubbing
+    mode = "admin-ok";
+    await bootstrapSiteStore(true);
+    assert.equal(getSiteStoreState().readyScope, "admin");
+    mockLocation.pathname = "/";
+    mode = "public-ok";
+    await bootstrapSiteStore(false);
+    assert.deepEqual(getSiteStoreState(), {
+      status: "ready",
+      loadedScope: "public",
+      readyScope: "public",
+      snapshotsCount: 0,
+    });
+    assert.equal(getSiteContentSnapshot().meta.name, "Public Live");
+    assert.deepEqual(getSiteContentSnapshot().messages, []);
+
+    // Navigating back to /admin before protected fetch resolves must remain locked
+    mockLocation.pathname = "/admin";
+    const lockedBeforeAdminFetch = renderToStaticMarkup(createElement(SiteContentProvider, null, createElement(ScopeProbe)));
+    assert.match(lockedBeforeAdminFetch, /locked:/);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    invalidateSiteStore();
+  }
+});
+
+test("stale public bootstrap response cannot overwrite a newer admin session", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const mockLocation = { pathname: "/" };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { location: mockLocation } });
+
+  let resolveSlowPublic!: (res: Response) => void;
+  t.mock.method(globalThis, "fetch", async (input: unknown) => {
+    const url = String(input);
+    if (url === "/api/site-content") {
+      return new Promise<Response>((resolve) => {
+        resolveSlowPublic = resolve;
+      });
+    }
+    if (url === "/api/admin/site-content") {
+      return new Response(
+        JSON.stringify({
+          content: { ...DEFAULT_SITE_CONTENT, meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Admin Auth State" } },
+          snapshots: [{ id: "snap-race", name: "Race Snap", timestamp: "2026-12-02", author: "Admin", content: DEFAULT_SITE_CONTENT }],
+        }),
+        { status: 200 }
+      );
+    }
+    return new Response("unexpected", { status: 500 });
+  });
+
+  try {
+    invalidateSiteStore();
+    const slowPublicPromise = bootstrapSiteStore(true);
+
+    // Navigate to /admin while public fetch is still in flight
+    mockLocation.pathname = "/admin";
+    await bootstrapSiteStore(true);
+    assert.equal(getSiteStoreState().readyScope, "admin");
+    assert.equal(getSiteContentSnapshot().meta.name, "Admin Auth State");
+
+    // Now resolve the stale public fetch and confirm it is ignored
+    resolveSlowPublic(
+      new Response(
+        JSON.stringify({
+          content: { ...DEFAULT_SITE_CONTENT, meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Stale Public" } },
+        }),
+        { status: 200 }
+      )
+    );
+    await slowPublicPromise;
+
+    assert.equal(getSiteStoreState().readyScope, "admin");
+    assert.equal(getSiteStoreState().snapshotsCount, 1);
+    assert.equal(getSiteContentSnapshot().meta.name, "Admin Auth State");
   } finally {
     if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
     else Reflect.deleteProperty(globalThis, "window");

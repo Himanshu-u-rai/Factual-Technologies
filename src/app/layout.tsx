@@ -8,6 +8,7 @@ import BackToTop from "@/components/layout/BackToTop";
 import JsonLd from "@/components/seo/JsonLd";
 import TelemetryBeacon from "@/components/seo/TelemetryBeacon";
 import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
+import { SiteContentHydrator } from "@/lib/site-store";
 import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   OG_IMAGE_PATH,
@@ -129,14 +130,27 @@ export const metadata: Metadata = {
   },
 };
 
-export const instant = false;
+async function PublicRootCmsLayer() {
+  const content = await getPublicSiteContent();
+  const officeAddress =
+    content.contactPage.officeAddress || content.meta.address || "Kutch, Gujarat, India";
 
-export default async function RootLayout({
+  return (
+    <>
+      <JsonLd
+        id="ld-organization"
+        data={buildOrganizationJsonLd({ ...content.meta, address: officeAddress })}
+      />
+      <SiteContentHydrator content={content} />
+    </>
+  );
+}
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const content = await getPublicSiteContent();
   return (
     <html
       lang="en"
@@ -144,9 +158,11 @@ export default async function RootLayout({
       className={`${poppins.variable} ${sulphurPoint.variable} ${splineSans.variable} ${alexandria.variable} h-full antialiased scroll-smooth`}
     >
       <body className="min-h-full flex flex-col bg-white text-slate-900 selection:bg-slate-200 selection:text-slate-900 font-sans">
-        <SiteContentProvider content={content}>
-          <JsonLd id="ld-organization" data={buildOrganizationJsonLd({ ...content.meta, address: content.contactPage.officeAddress || content.meta.address })} />
+        <SiteContentProvider content={null}>
           <JsonLd id="ld-website" data={buildWebSiteJsonLd()} />
+          <Suspense fallback={null}>
+            <PublicRootCmsLayer />
+          </Suspense>
           <Navbar />
           <main className="flex-1 w-full">{children}</main>
           <Footer />

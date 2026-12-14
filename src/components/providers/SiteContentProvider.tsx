@@ -5,7 +5,13 @@ import type { FullSiteContent } from "@/lib/site-defaults";
 
 const InitialSiteContent = createContext<FullSiteContent | null>(null);
 
-export function SiteContentProvider({ content, children }: { content: FullSiteContent; children?: ReactNode }) {
+export function SiteContentProvider({
+  content = null,
+  children,
+}: {
+  content?: FullSiteContent | null;
+  children?: ReactNode;
+}) {
   return <InitialSiteContent.Provider value={content}>{children}</InitialSiteContent.Provider>;
 }
 

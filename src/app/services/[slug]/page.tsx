@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -20,6 +21,7 @@ import {
 } from "@/lib/seo";
 import {
   SERVICE_PILLARS,
+  type ServicePillarSpec,
   getCaseStudySlug,
   getServicePillarBySlug,
 } from "@/lib/seo-pillars";
@@ -51,6 +53,109 @@ export async function generateMetadata({
   });
 }
 
+async function RelatedPillarWork({ pillar }: { pillar: ServicePillarSpec }) {
+  const [content, articles] = await Promise.all([getPublicSiteContent(), loadPublishedArticles()]);
+  const relatedProjects = content.projects.filter((p) =>
+    pillar.relatedCaseStudySlugs.includes(getCaseStudySlug(p))
+  );
+  const relatedArticles = articles.filter((a) =>
+    pillar.relatedArticleSlugs.includes(a.slug)
+  );
+
+  if (relatedProjects.length === 0 && relatedArticles.length === 0) {
+    return null;
+  }
+
+  return (
+    <section className="py-20 sm:py-28 bg-slate-50/40 border-b border-slate-200/70">
+      <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
+        {relatedProjects.length > 0 && (
+          <div>
+            <SectionHeader
+              align="left"
+              title="Representative Case Studies"
+              subtitle={`Production builds delivered under our ${pillar.title} practice.`}
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
+              {relatedProjects.map((project) => {
+                const projectSlug = getCaseStudySlug(project);
+                return (
+                  <article
+                    key={projectSlug}
+                    className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between"
+                  >
+                    <div>
+                      <ShowcaseImage
+                        src={project.image}
+                        alt={`${project.title} — ${project.metrics}`}
+                        ratio="16/10"
+                        className="!rounded-none !border-0 !border-b"
+                      />
+                      <div className="p-6 space-y-3">
+                        <h3 className="font-display text-xl font-bold text-slate-950 tracking-tight">
+                          <Link
+                            href={`/work/${projectSlug}`}
+                            className="hover:text-blue-700 transition-colors"
+                          >
+                            {project.title}
+                          </Link>
+                        </h3>
+                        <p className="text-sm text-slate-600 leading-[1.6]">
+                          {project.description}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="px-6 py-4 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold">
+                      <span className="font-mono text-slate-500">{project.category.toUpperCase()}</span>
+                      <Link
+                        href={`/work/${projectSlug}`}
+                        className="inline-flex items-center gap-1 text-slate-900 hover:text-blue-600"
+                      >
+                        Read breakdown <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {relatedArticles.length > 0 && (
+          <div>
+            <SectionHeader
+              align="left"
+              title="Related Engineering Guides"
+              subtitle="Architectural implementation notes from our engineering leads."
+            />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+              {relatedArticles.map((article) => (
+                <article
+                  key={article.slug}
+                  className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3"
+                >
+                  <div className="text-xs font-mono text-slate-500">
+                    {article.category} · {article.readingTimeMinutes} min read
+                  </div>
+                  <h3 className="font-display text-xl font-bold text-slate-950 tracking-tight">
+                    <Link
+                      href={`/blog/${article.slug}`}
+                      className="hover:text-blue-700 transition-colors"
+                    >
+                      {article.title}
+                    </Link>
+                  </h3>
+                  <p className="text-sm text-slate-600 leading-[1.6]">{article.excerpt}</p>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
 export default async function ServicePillarPage({
   params,
 }: {
@@ -62,13 +167,6 @@ export default async function ServicePillarPage({
     notFound();
   }
 
-  const [content, articles] = await Promise.all([getPublicSiteContent(), loadPublishedArticles()]);
-  const relatedProjects = content.projects.filter((p) =>
-    pillar.relatedCaseStudySlugs.includes(getCaseStudySlug(p))
-  );
-  const relatedArticles = articles.filter((a) =>
-    pillar.relatedArticleSlugs.includes(a.slug)
-  );
   const siblingPillars = SERVICE_PILLARS.filter((p) => p.slug !== pillar.slug);
 
   return (
@@ -213,92 +311,9 @@ export default async function ServicePillarPage({
         )}
 
         {/* 4. RELATED CASE STUDIES & TECHNICAL GUIDES */}
-        <section className="py-20 sm:py-28 bg-slate-50/40 border-b border-slate-200/70">
-          <div className="max-w-7xl mx-auto px-6 lg:px-8 space-y-16">
-            {relatedProjects.length > 0 && (
-              <div>
-                <SectionHeader
-                  align="left"
-                  title="Representative Case Studies"
-                  subtitle={`Production builds delivered under our ${pillar.title} practice.`}
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-8">
-                  {relatedProjects.map((project) => {
-                    const projectSlug = getCaseStudySlug(project);
-                    return (
-                      <article
-                        key={projectSlug}
-                        className="rounded-2xl border border-slate-200 bg-white overflow-hidden flex flex-col justify-between"
-                      >
-                        <div>
-                          <ShowcaseImage
-                            src={project.image}
-                            alt={`${project.title} — ${project.metrics}`}
-                            ratio="16/10"
-                            className="!rounded-none !border-0 !border-b"
-                          />
-                          <div className="p-6 space-y-3">
-                            <h3 className="font-display text-xl font-bold text-slate-950 tracking-tight">
-                              <Link
-                                href={`/work/${projectSlug}`}
-                                className="hover:text-blue-700 transition-colors"
-                              >
-                                {project.title}
-                              </Link>
-                            </h3>
-                            <p className="text-sm text-slate-600 leading-[1.6]">
-                              {project.description}
-                            </p>
-                          </div>
-                        </div>
-                        <div className="px-6 py-4 border-t border-slate-200/80 flex items-center justify-between text-xs font-semibold">
-                          <span className="font-mono text-slate-500">{project.category.toUpperCase()}</span>
-                          <Link
-                            href={`/work/${projectSlug}`}
-                            className="inline-flex items-center gap-1 text-slate-900 hover:text-blue-600"
-                          >
-                            Read breakdown <ArrowRight className="w-3.5 h-3.5" />
-                          </Link>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {relatedArticles.length > 0 && (
-              <div>
-                <SectionHeader
-                  align="left"
-                  title="Related Engineering Guides"
-                  subtitle="Architectural implementation notes from our engineering leads."
-                />
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
-                  {relatedArticles.map((article) => (
-                    <article
-                      key={article.slug}
-                      className="rounded-2xl border border-slate-200 bg-white p-6 space-y-3"
-                    >
-                      <div className="text-xs font-mono text-slate-500">
-                        {article.category} · {article.readingTimeMinutes} min read
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-slate-950 tracking-tight">
-                        <Link
-                          href={`/blog/${article.slug}`}
-                          className="hover:text-blue-700 transition-colors"
-                        >
-                          {article.title}
-                        </Link>
-                      </h3>
-                      <p className="text-sm text-slate-600 leading-[1.6]">{article.excerpt}</p>
-                    </article>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        </section>
+        <Suspense fallback={null}>
+          <RelatedPillarWork pillar={pillar} />
+        </Suspense>
 
         {/* 5. PILLAR FAQ */}
         <section className="py-20 sm:py-24 bg-white border-b border-slate-200/70">

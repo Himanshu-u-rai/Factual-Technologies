@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { OG_IMAGE_PATH, SITE_URL, normalizeSiteUrl } from "@/lib/seo";
 import { SERVICE_PILLARS, getCaseStudySlug } from "@/lib/seo-pillars";
 import { loadPublishedArticles } from "@/lib/server/articles";
-import { getPublicSiteContent } from "@/lib/server/public-content";
+import { loadPublicSiteContent } from "@/lib/server/public-content";
 import { PRODUCTS } from "@/lib/products";
 
 const FALLBACK_MODIFIED = "2026-11-26T16:00:00.000Z";
@@ -13,9 +13,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   await connection();
   const ogImageUrl = normalizeSiteUrl(OG_IMAGE_PATH);
 
-  const { projects } = await getPublicSiteContent();
-
-  const articles = await loadPublishedArticles();
+  const [{ projects }, articles] = await Promise.all([
+    loadPublicSiteContent(),
+    loadPublishedArticles(),
+  ]);
 
   const coreEntries: MetadataRoute.Sitemap = [
     { url: normalizeSiteUrl('/products'), lastModified: SERVICE_CONTENT_MODIFIED },

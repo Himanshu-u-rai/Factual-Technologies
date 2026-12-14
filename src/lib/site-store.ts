@@ -87,11 +87,22 @@ let storeSnapshot: SiteStoreSnapshot = SERVER_STORE_SNAPSHOT;
 const storeSubscribers = new Set<() => void>();
 let externalListenersAttached = false;
 let bootstrapPromise: Promise<void> | null = null;
+let bootstrapGeneration = 0;
 let loadedScope: "none" | "public" | "admin" = "none";
 let readyScope: "none" | "public" | "admin" = "none";
 let localRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingReason: string | undefined;
+
+function sanitizePublicContent(content: FullSiteContent): FullSiteContent {
+  return content.messages.length === 0 ? content : { ...content, messages: [] };
+}
+
+function dispatchSiteContentUpdated(content: FullSiteContent): void {
+  if (typeof window !== "undefined" && typeof window.dispatchEvent === "function") {
+    window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: content }));
+  }
+}
 
 function emitStoreChange(): void {
   storeSubscribers.forEach((listener) => {
@@ -114,7 +125,11 @@ function getDesiredScope(): "public" | "admin" {
 
 function subscribeSiteStore(listener: () => void): () => void {
   storeSubscribers.add(listener);
-  if (typeof window !== "undefined" && !externalListenersAttached) {
+  if (
+    typeof window !== "undefined" &&
+    !externalListenersAttached &&
+    typeof window.addEventListener === "function"
+  ) {
     externalListenersAttached = true;
     window.addEventListener(EVENT_NAME, () => {
       emitStoreChange();
@@ -129,22 +144,60 @@ function getClientStoreSnapshot(): SiteStoreSnapshot {
   return storeSnapshot;
 }
 
+/** Seeds public client state from streamed SSR content without unlocking /admin or leaking admin state. */
+export function seedPublicSiteContent(content: FullSiteContent): void {
+  if (typeof window === "undefined") return;
+  if (getDesiredScope() !== "public") return;
+  if (readyScope === "public" && storeSnapshot.status === "ready") return;
+
+  const clean = sanitizePublicContent(content);
+  if (readyScope === "admin" || loadedScope === "admin") {
+    loadedScope = "public";
+    readyScope = "none";
+  }
+  storeSnapshot = {
+    status: "ready",
+    content: clean,
+    snapshots: [],
+  };
+  emitStoreChange();
+}
+
+/**
+ * Client-side bridge rendered inside RootLayout's Suspense boundary to hydrate public
+ * CMS state after SSR without blocking the initial static shell or /admin routes.
+ */
+export function SiteContentHydrator({ content }: { content: FullSiteContent }) {
+  useEffect(() => {
+    seedPublicSiteContent(content);
+  }, [content]);
+
+  return null;
+}
+
 /** Reloads site content from PostgreSQL via /api/site-content or /api/admin/site-content. */
 export async function bootstrapSiteStore(force = false): Promise<void> {
   if (typeof window === "undefined") return;
   const desiredScope = getDesiredScope();
 
-  if (bootstrapPromise && loadedScope === desiredScope) {
+  if (!force && bootstrapPromise && loadedScope === desiredScope) {
     return bootstrapPromise;
   }
 
-  if (!force && storeSnapshot.status === "ready" && loadedScope === desiredScope) {
+  if (!force && storeSnapshot.status === "ready" && readyScope === desiredScope) {
     return;
   }
 
+  if (desiredScope === "public" && (readyScope === "admin" || loadedScope === "admin")) {
+    readyScope = "none";
+    storeSnapshot = SERVER_STORE_SNAPSHOT;
+    emitStoreChange();
+  }
+
+  const gen = ++bootstrapGeneration;
   loadedScope = desiredScope;
   const startRevision = localRevision;
-  bootstrapPromise = (async () => {
+  const activePromise = (async () => {
     try {
       const endpoint =
         desiredScope === "admin" ? "/api/admin/site-content" : "/api/site-content";
@@ -153,12 +206,18 @@ export async function bootstrapSiteStore(force = false): Promise<void> {
         credentials: "same-origin",
       });
 
+      if (gen !== bootstrapGeneration || getDesiredScope() !== desiredScope) {
+        return;
+      }
+
       if (!res.ok) {
         if (desiredScope === "admin" && res.status === 401) {
+          readyScope = "none";
+          loadedScope = "none";
           // Public auth guard handles redirect; keep safe baseline without error toast
           storeSnapshot = {
             status: "ready",
-            content: storeSnapshot.content,
+            content: sanitizePublicContent(storeSnapshot.content),
             snapshots: [],
           };
           emitStoreChange();
@@ -172,40 +231,68 @@ export async function bootstrapSiteStore(force = false): Promise<void> {
         snapshots?: SiteSnapshot[];
       };
 
+      if (gen !== bootstrapGeneration || getDesiredScope() !== desiredScope) {
+        return;
+      }
+
+      const merged = mergeSiteContent(data.content);
       const nextContent =
-        localRevision === startRevision ? mergeSiteContent(data.content) : storeSnapshot.content;
+        desiredScope === "admin"
+          ? localRevision === startRevision
+            ? merged
+            : storeSnapshot.content
+          : sanitizePublicContent(merged);
+
       storeSnapshot = {
         status: "ready",
         content: nextContent,
-        snapshots: Array.isArray(data.snapshots) ? data.snapshots : storeSnapshot.snapshots,
+        snapshots:
+          desiredScope === "admin"
+            ? Array.isArray(data.snapshots)
+              ? data.snapshots
+              : storeSnapshot.snapshots
+            : [],
       };
       readyScope = desiredScope;
       emitStoreChange();
-      window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: nextContent }));
+      dispatchSiteContentUpdated(nextContent);
     } catch (err) {
+      if (gen !== bootstrapGeneration) {
+        return;
+      }
       console.error("Failed to fetch site content from PostgreSQL:", err);
+      if (desiredScope === "admin") {
+        readyScope = "none";
+        loadedScope = "none";
+      }
       storeSnapshot = {
-        status: storeSnapshot.status === "ready" ? "ready" : "error",
-        content: storeSnapshot.content,
-        snapshots: storeSnapshot.snapshots,
+        status:
+          storeSnapshot.status === "ready" && readyScope === desiredScope ? "ready" : "error",
+        content:
+          desiredScope === "admin"
+            ? sanitizePublicContent(storeSnapshot.content)
+            : storeSnapshot.content,
+        snapshots: desiredScope === "admin" ? [] : storeSnapshot.snapshots,
       };
       emitStoreChange();
     } finally {
-      bootstrapPromise = null;
+      if (gen === bootstrapGeneration) {
+        bootstrapPromise = null;
+      }
     }
   })();
 
-  return bootstrapPromise;
+  bootstrapPromise = activePromise;
+  return activePromise;
 }
 
 /** Marks cached site content stale so next mounted view fetches fresh Postgres state cleanly. */
 export function invalidateSiteStore(): void {
+  bootstrapGeneration += 1;
+  bootstrapPromise = null;
   loadedScope = "none";
   readyScope = "none";
-  storeSnapshot = {
-    ...storeSnapshot,
-    status: "hydrating",
-  };
+  storeSnapshot = SERVER_STORE_SNAPSHOT;
   emitStoreChange();
 }
 
@@ -238,7 +325,7 @@ function saveContent(
   emitStoreChange();
 
   if (typeof window === "undefined") return;
-  window.dispatchEvent(new CustomEvent(EVENT_NAME, { detail: content }));
+  dispatchSiteContentUpdated(content);
 
   pendingReason = options?.reason || pendingReason;
   if (saveTimer) {
@@ -253,12 +340,12 @@ function saveContent(
     return;
   }
 
+  const contentToSave = content;
   saveTimer = setTimeout(() => {
-    const latestContent = storeSnapshot.content;
     const reasonToSend = pendingReason;
     pendingReason = undefined;
     saveTimer = null;
-    void persistSiteContentToServer(latestContent, reasonToSend);
+    void persistSiteContentToServer(contentToSave, reasonToSend);
   }, 250);
 }
 
@@ -274,29 +361,69 @@ export function getSiteContentSnapshot(): FullSiteContent {
   return storeSnapshot.content;
 }
 
+/** Read-only store lifecycle snapshot for diagnostics and isolation verification. */
+export function getSiteStoreState(): {
+  status: SiteStoreStatus;
+  loadedScope: "none" | "public" | "admin";
+  readyScope: "none" | "public" | "admin";
+  snapshotsCount: number;
+} {
+  return {
+    status: storeSnapshot.status,
+    loadedScope,
+    readyScope,
+    snapshotsCount: storeSnapshot.snapshots.length,
+  };
+}
+
 export function useSiteContent() {
   const initialContent = useInitialSiteContent();
-  const initialSnapshot = useMemo<SiteStoreSnapshot>(() => initialContent
-    ? { status: "ready", content: initialContent, snapshots: [] }
-    : SERVER_STORE_SNAPSHOT, [initialContent]);
+  const initialSnapshot = useMemo<SiteStoreSnapshot>(
+    () =>
+      initialContent
+        ? { status: "ready", content: sanitizePublicContent(initialContent), snapshots: [] }
+        : SERVER_STORE_SNAPSHOT,
+    [initialContent]
+  );
+  const desiredScope = getDesiredScope();
   const snapshot = useSyncExternalStore(
     subscribeSiteStore,
-    () => storeSnapshot.status === "hydrating" ? initialSnapshot : getClientStoreSnapshot(),
+    () => {
+      if (desiredScope === "admin" && readyScope !== "admin") {
+        return SERVER_STORE_SNAPSHOT;
+      }
+      if (desiredScope === "public" && readyScope === "admin") {
+        return initialSnapshot;
+      }
+      return storeSnapshot.status === "hydrating" ? initialSnapshot : getClientStoreSnapshot();
+    },
     () => initialSnapshot
   );
 
   useEffect(() => {
-    // Seed only after hydration; mutating this module during SSR would leak between requests.
-    if (initialContent && getDesiredScope() === "public" && storeSnapshot.status === "hydrating") {
-      storeSnapshot = { status: "ready", content: initialContent, snapshots: [] };
-      emitStoreChange();
+    const scope = getDesiredScope();
+    // Seed only after hydration on public routes; scrub admin-scoped data on admin -> public navigation.
+    if (scope === "public") {
+      if (readyScope === "admin" || loadedScope === "admin") {
+        bootstrapGeneration += 1;
+        bootstrapPromise = null;
+        loadedScope = "none";
+        readyScope = "none";
+        storeSnapshot = initialContent
+          ? { status: "ready", content: sanitizePublicContent(initialContent), snapshots: [] }
+          : SERVER_STORE_SNAPSHOT;
+        emitStoreChange();
+      } else if (initialContent && readyScope !== "public") {
+        storeSnapshot = { status: "ready", content: sanitizePublicContent(initialContent), snapshots: [] };
+        emitStoreChange();
+      }
     }
     void bootstrapSiteStore(false);
   }, [initialContent]);
 
   const content = snapshot.content;
   // Public SSR content omits drafts; it must never unlock the admin's full-snapshot editor.
-  const isLoaded = snapshot.status !== "hydrating" && (getDesiredScope() !== "admin" || readyScope === "admin");
+  const isLoaded = snapshot.status !== "hydrating" && (desiredScope !== "admin" || readyScope === "admin");
   const snapshots = snapshot.snapshots;
 
   const updateHero = (updates: Partial<HeroContent>) => {

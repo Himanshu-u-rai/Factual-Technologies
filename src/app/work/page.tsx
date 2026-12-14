@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import WorkClient from "./WorkClient";
 import JsonLd from "@/components/seo/JsonLd";
+import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildBreadcrumbJsonLd,
@@ -23,8 +25,17 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default async function WorkPage() {
+async function WorkContent() {
   const content = await getPublicSiteContent();
+  return (
+    <SiteContentProvider content={content}>
+      <JsonLd id="ld-work-collection" data={buildWorkCollectionJsonLd(content.projects)} />
+      <WorkClient />
+    </SiteContentProvider>
+  );
+}
+
+export default function WorkPage() {
   return (
     <>
       <JsonLd
@@ -34,8 +45,9 @@ export default async function WorkPage() {
           { name: "Work", path: "/work" },
         ])}
       />
-      <JsonLd id="ld-work-collection" data={buildWorkCollectionJsonLd(content.projects)} />
-      <WorkClient />
+      <Suspense fallback={<WorkClient />}>
+        <WorkContent />
+      </Suspense>
     </>
   );
 }

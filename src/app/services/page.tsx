@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import ServicesClient from "./ServicesClient";
 import JsonLd from "@/components/seo/JsonLd";
+import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
   buildBreadcrumbJsonLd,
@@ -24,10 +26,20 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
-export default async function ServicesPage() {
+async function ServicesContent() {
   const content = await getPublicSiteContent();
   const faqs = content.servicesPage[0]?.faqs || [];
 
+  return (
+    <SiteContentProvider content={content}>
+      <JsonLd id="ld-services-catalog" data={buildServicesCatalogJsonLd(content.services)} />
+      <JsonLd id="ld-services-faq" data={buildFaqJsonLd(faqs)} />
+      <ServicesClient />
+    </SiteContentProvider>
+  );
+}
+
+export default function ServicesPage() {
   return (
     <>
       <JsonLd
@@ -37,9 +49,9 @@ export default async function ServicesPage() {
           { name: "Services", path: "/services" },
         ])}
       />
-      <JsonLd id="ld-services-catalog" data={buildServicesCatalogJsonLd(content.services)} />
-      <JsonLd id="ld-services-faq" data={buildFaqJsonLd(faqs)} />
-      <ServicesClient />
+      <Suspense fallback={<ServicesClient />}>
+        <ServicesContent />
+      </Suspense>
     </>
   );
 }
