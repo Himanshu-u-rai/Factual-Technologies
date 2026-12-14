@@ -22,7 +22,7 @@ import {
   getServicePillarBySlug,
 } from "@/lib/seo-pillars";
 import { getPublicSiteContent } from "@/lib/server/public-content";
-import { PRODUCTS } from "@/lib/products";
+import { findProductForProject } from "@/lib/products";
 
 async function loadPublicProjects() {
   return (await getPublicSiteContent()).projects;
@@ -70,7 +70,7 @@ export default async function CaseStudyDetailPage({
   }
 
   const project = projects[idx];
-  const product = PRODUCTS.find(p => project.title.toLowerCase().startsWith(p.name.toLowerCase() + ' '));
+  const product = findProductForProject(project.title);
   const detail = product ? {
     slug,
     challenge: product.audience,
