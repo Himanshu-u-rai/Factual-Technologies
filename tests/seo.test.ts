@@ -358,3 +358,126 @@ test("stale public bootstrap response cannot overwrite a newer admin session", a
     invalidateSiteStore();
   }
 });
+
+test("RootLayout and public pages stream live CMS chrome/content and use skeleton fallbacks", () => {
+  const layoutSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
+  assert.match(layoutSource, /<Suspense\s+fallback=\{<NavbarFallback\s*\/>\}>\s*<PublicNavbarLayer\s*\/>\s*<\/Suspense>/);
+  assert.match(layoutSource, /<Suspense\s+fallback=\{<FooterFallback\s*\/>\}>\s*<PublicFooterLayer\s*\/>\s*<\/Suspense>/);
+
+  const fallbacksSource = fs.readFileSync(
+    path.join(process.cwd(), "src", "components", "layout", "SiteChromeFallbacks.tsx"),
+    "utf8"
+  );
+  assert.doesNotMatch(fallbacksSource, /useSiteContent\s*\(/);
+  assert.doesNotMatch(fallbacksSource, /site-store/);
+  assert.match(fallbacksSource, /pathname\?\.startsWith\("\/admin"\)/);
+
+  const homePageSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "page.tsx"), "utf8");
+  assert.match(homePageSource, /getPublicSiteContent/);
+  assert.match(homePageSource, /<SiteContentProvider\s+content=\{content\}>/);
+  assert.match(homePageSource, /<Suspense\s+fallback=\{<HomePageFallback\s*\/>\}>/);
+
+  const workPageSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "work", "page.tsx"), "utf8");
+  assert.match(workPageSource, /<Suspense\s+fallback=\{<WorkPageFallback\s*\/>\}>/);
+  assert.doesNotMatch(workPageSource, /fallback=\{<WorkClient\s*\/>\}/);
+
+  const aboutPageSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "about", "page.tsx"), "utf8");
+  assert.match(aboutPageSource, /<Suspense\s+fallback=\{<AboutPageFallback\s*\/>\}>/);
+  assert.doesNotMatch(aboutPageSource, /fallback=\{<AboutClient\s*\/>\}/);
+
+  const servicesPageSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "services", "page.tsx"), "utf8");
+  assert.match(servicesPageSource, /<Suspense\s+fallback=\{<ServicesPageFallback\s*\/>\}>/);
+  assert.doesNotMatch(servicesPageSource, /fallback=\{<ServicesClient\s*\/>\}/);
+});
+
+test("seedPublicSiteContent clears an in-flight admin fetch so public bootstrap still runs", async (t) => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const mockLocation = { pathname: "/admin" };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: { location: mockLocation } });
+
+  let resolveSlowAdmin!: (res: Response) => void;
+  let publicFetchCount = 0;
+  t.mock.method(globalThis, "fetch", async (input: unknown) => {
+    const url = String(input);
+    if (url === "/api/admin/site-content") {
+      return new Promise<Response>((resolve) => {
+        resolveSlowAdmin = resolve;
+      });
+    }
+    if (url === "/api/site-content") {
+      publicFetchCount += 1;
+      return new Response(
+        JSON.stringify({
+          content: { ...DEFAULT_SITE_CONTENT, meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Fresh Public After Admin" } },
+        }),
+        { status: 200 }
+      );
+    }
+    return new Response("unexpected", { status: 500 });
+  });
+
+  try {
+    invalidateSiteStore();
+    const slowAdminPromise = bootstrapSiteStore(true);
+
+    // Leave /admin while /api/admin/site-content is still pending, and run SiteContentHydrator first
+    mockLocation.pathname = "/";
+    seedPublicSiteContent(
+      mergeSiteContent({ meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Seeded Public" } })
+    );
+
+    assert.equal(getSiteStoreState().loadedScope, "none");
+    assert.equal(getSiteStoreState().readyScope, "none");
+    assert.equal(getSiteContentSnapshot().meta.name, "Seeded Public");
+
+    // Subsequent bootstrapSiteStore(false) must fetch /api/site-content instead of awaiting the stale admin promise
+    await bootstrapSiteStore(false);
+    assert.equal(publicFetchCount, 1);
+    assert.equal(getSiteStoreState().readyScope, "public");
+    assert.equal(getSiteContentSnapshot().meta.name, "Fresh Public After Admin");
+
+    // Late resolution of the cancelled admin fetch must never leak admin messages/snapshots
+    resolveSlowAdmin(
+      new Response(
+        JSON.stringify({
+          content: {
+            ...DEFAULT_SITE_CONTENT,
+            meta: { ...DEFAULT_SITE_CONTENT.meta, name: "Stale Admin Secret" },
+            messages: [{ id: "m-late", name: "Secret", email: "x@example.com", message: "NDA", createdAt: "2026-12-02", read: false }],
+          },
+          snapshots: [{ id: "snap-late", name: "Late Snap", timestamp: "2026-12-02", author: "Admin", content: DEFAULT_SITE_CONTENT }],
+        }),
+        { status: 200 }
+      )
+    );
+    await slowAdminPromise;
+
+    assert.equal(getSiteStoreState().readyScope, "public");
+    assert.equal(getSiteStoreState().snapshotsCount, 0);
+    assert.equal(getSiteContentSnapshot().meta.name, "Fresh Public After Admin");
+    assert.deepEqual(getSiteContentSnapshot().messages, []);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    invalidateSiteStore();
+  }
+});
+
+test("admin write endpoints revalidate PUBLIC_SITE_CONTENT_CACHE_TAG cleanly", () => {
+  const mutationRoutes = [
+    ["src", "app", "api", "admin", "site-content", "route.ts"],
+    ["src", "app", "api", "admin", "projects", "route.ts"],
+    ["src", "app", "api", "admin", "projects", "[id]", "route.ts"],
+    ["src", "app", "api", "admin", "snapshots", "[id]", "route.ts"],
+    ["src", "app", "api", "admin", "settings", "route.ts"],
+  ];
+
+  for (const segments of mutationRoutes) {
+    const src = fs.readFileSync(path.join(process.cwd(), ...segments), "utf8");
+    assert.match(
+      src,
+      /revalidateTag\(PUBLIC_SITE_CONTENT_CACHE_TAG,\s*\{\s*expire:\s*0\s*\}\)/,
+      `Expected immediate revalidateTag in ${segments.join("/")}`
+    );
+  }
+});

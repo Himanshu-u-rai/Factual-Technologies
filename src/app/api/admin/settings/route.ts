@@ -1,4 +1,5 @@
 import crypto from "crypto";
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import {
   AnalyticsProvider,
@@ -9,6 +10,7 @@ import {
   sanitizeInput,
 } from "@/lib/admin-types";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
+import { PUBLIC_SITE_CONTENT_CACHE_TAG } from "@/lib/server/public-content";
 import {
   clearServerRateLimits,
   getServerSettings,
@@ -462,6 +464,8 @@ export async function POST(req: Request) {
       ipAddress,
       details: `Restored baseline CMS, project, inquiry, and settings tables (${INITIAL_AUDIT_LOGS.length} reference log kept intact).`,
     });
+
+    revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
 
     return NextResponse.json({ ok: true });
   }

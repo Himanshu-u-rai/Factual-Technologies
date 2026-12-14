@@ -4,6 +4,7 @@ import { Sulphur_Point, Poppins, Spline_Sans, Alexandria } from "next/font/googl
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
+import { NavbarFallback, FooterFallback } from "@/components/layout/SiteChromeFallbacks";
 import BackToTop from "@/components/layout/BackToTop";
 import JsonLd from "@/components/seo/JsonLd";
 import TelemetryBeacon from "@/components/seo/TelemetryBeacon";
@@ -146,6 +147,24 @@ async function PublicRootCmsLayer() {
   );
 }
 
+async function PublicNavbarLayer() {
+  const content = await getPublicSiteContent();
+  return (
+    <SiteContentProvider content={content}>
+      <Navbar />
+    </SiteContentProvider>
+  );
+}
+
+async function PublicFooterLayer() {
+  const content = await getPublicSiteContent();
+  return (
+    <SiteContentProvider content={content}>
+      <Footer />
+    </SiteContentProvider>
+  );
+}
+
 export default function RootLayout({
   children,
 }: {
@@ -163,9 +182,13 @@ export default function RootLayout({
           <Suspense fallback={null}>
             <PublicRootCmsLayer />
           </Suspense>
-          <Navbar />
+          <Suspense fallback={<NavbarFallback />}>
+            <PublicNavbarLayer />
+          </Suspense>
           <main className="flex-1 w-full">{children}</main>
-          <Footer />
+          <Suspense fallback={<FooterFallback />}>
+            <PublicFooterLayer />
+          </Suspense>
           <BackToTop />
           <Suspense fallback={null}>
             <TelemetryBeacon />

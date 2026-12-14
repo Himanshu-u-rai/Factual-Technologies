@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { FullSiteContent, mergeSiteContent } from "@/lib/site-defaults";
 import { requireAdmin } from "@/lib/server/auth";
+import { PUBLIC_SITE_CONTENT_CACHE_TAG } from "@/lib/server/public-content";
 import {
   loadMergedSiteContent,
   loadSiteSnapshots,
@@ -52,6 +54,8 @@ export async function POST(
     ipAddress: getClientIp(req),
     details: `Restored CMS content from snapshot "${snap.name}" (${snap.id}).`,
   });
+
+  revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
 
   const content = await loadMergedSiteContent({
     includeUnpublishedProjects: true,

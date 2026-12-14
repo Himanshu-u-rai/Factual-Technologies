@@ -1,6 +1,8 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { CaseStudy, ProjectCategory, sanitizeInput, sanitizeSafeUrl } from "@/lib/admin-types";
 import { requireAdmin } from "@/lib/server/auth";
+import { PUBLIC_SITE_CONTENT_CACHE_TAG } from "@/lib/server/public-content";
 import { DbProjectRow, mapRowToCaseStudy } from "@/lib/server/content";
 import { getClientIp } from "@/lib/server/crypto";
 import { dbQuery, recordAuditLog } from "@/lib/server/db";
@@ -103,6 +105,8 @@ export async function PATCH(
     details: `Updated case study "${nextTitle}" (${id}).`,
   });
 
+  revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
+
   const updatedProject = mapRowToCaseStudy(updated.rows[0]);
   if (updatedProject.published) {
     void submitUrlsToIndexNow(
@@ -146,6 +150,8 @@ export async function DELETE(
     ipAddress: getClientIp(req),
     details: `Deleted case study "${del.rows[0].title}" (${id}).`,
   });
+
+  revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
 
   return NextResponse.json({ ok: true, id });
 }

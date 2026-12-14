@@ -144,20 +144,32 @@ function getClientStoreSnapshot(): SiteStoreSnapshot {
   return storeSnapshot;
 }
 
+/** Clears in-flight or active admin session state before applying public content. */
+function resetAdminScopeToPublic(nextContent: FullSiteContent | null): void {
+  bootstrapGeneration += 1;
+  bootstrapPromise = null;
+  loadedScope = "none";
+  readyScope = "none";
+  storeSnapshot = nextContent
+    ? { status: "ready", content: sanitizePublicContent(nextContent), snapshots: [] }
+    : SERVER_STORE_SNAPSHOT;
+  emitStoreChange();
+}
+
 /** Seeds public client state from streamed SSR content without unlocking /admin or leaking admin state. */
 export function seedPublicSiteContent(content: FullSiteContent): void {
   if (typeof window === "undefined") return;
   if (getDesiredScope() !== "public") return;
   if (readyScope === "public" && storeSnapshot.status === "ready") return;
 
-  const clean = sanitizePublicContent(content);
   if (readyScope === "admin" || loadedScope === "admin") {
-    loadedScope = "public";
-    readyScope = "none";
+    resetAdminScopeToPublic(content);
+    return;
   }
+
   storeSnapshot = {
     status: "ready",
-    content: clean,
+    content: sanitizePublicContent(content),
     snapshots: [],
   };
   emitStoreChange();
@@ -405,14 +417,7 @@ export function useSiteContent() {
     // Seed only after hydration on public routes; scrub admin-scoped data on admin -> public navigation.
     if (scope === "public") {
       if (readyScope === "admin" || loadedScope === "admin") {
-        bootstrapGeneration += 1;
-        bootstrapPromise = null;
-        loadedScope = "none";
-        readyScope = "none";
-        storeSnapshot = initialContent
-          ? { status: "ready", content: sanitizePublicContent(initialContent), snapshots: [] }
-          : SERVER_STORE_SNAPSHOT;
-        emitStoreChange();
+        resetAdminScopeToPublic(initialContent);
       } else if (initialContent && readyScope !== "public") {
         storeSnapshot = { status: "ready", content: sanitizePublicContent(initialContent), snapshots: [] };
         emitStoreChange();

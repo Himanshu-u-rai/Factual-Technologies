@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { stripCrlf } from "@/lib/admin-types";
+import { PUBLIC_SITE_CONTENT_CACHE_TAG } from "@/lib/server/public-content";
 import { FullSiteContent, mergeSiteContent } from "@/lib/site-defaults";
 import { requireAdmin } from "@/lib/server/auth";
 import {
@@ -85,6 +87,8 @@ export async function PUT(req: Request) {
       ipAddress: getClientIp(req),
       details: reasonText || "Saved live website content updates to PostgreSQL.",
     });
+
+    revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
 
     const refreshed = await loadMergedSiteContent({
       includeUnpublishedProjects: true,

@@ -1,5 +1,7 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/server/auth";
+import { PUBLIC_SITE_CONTENT_CACHE_TAG } from "@/lib/server/public-content";
 import { getClientIp } from "@/lib/server/crypto";
 import { dbQuery, recordAuditLog } from "@/lib/server/db";
 import {
@@ -83,6 +85,8 @@ export async function POST(req: Request) {
     ipAddress: getClientIp(req),
     details: `Created case study "${title}" (${id}).`,
   });
+
+  revalidateTag(PUBLIC_SITE_CONTENT_CACHE_TAG, { expire: 0 });
 
   // Also return refreshed site snapshots/content helpers cleanly
   void loadMergedSiteContent;

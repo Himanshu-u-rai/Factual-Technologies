@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import ServicesClient from "./ServicesClient";
 import JsonLd from "@/components/seo/JsonLd";
+import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import { SiteContentProvider } from "@/components/providers/SiteContentProvider";
 import { getPublicSiteContent } from "@/lib/server/public-content";
 import {
@@ -26,6 +27,47 @@ export const metadata: Metadata = buildPageMetadata({
   ],
 });
 
+function ServicesPageFallback() {
+  return (
+    <div className="min-h-screen bg-white text-slate-900" aria-busy="true">
+      <section className="pt-32 pb-20 sm:pt-40 sm:pb-24 border-b border-slate-200/70 bg-white">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+            <div className="lg:col-span-7">
+              <Breadcrumbs
+                items={[
+                  { name: "Home", href: "/" },
+                  { name: "Services" },
+                ]}
+                className="mb-6"
+              />
+              <div className="space-y-4 animate-pulse">
+                <div className="h-12 sm:h-16 w-5/6 rounded-xl bg-slate-100" />
+                <div className="h-5 w-full max-w-2xl rounded bg-slate-100" />
+                <div className="h-5 w-3/4 max-w-xl rounded bg-slate-100" />
+              </div>
+            </div>
+            <div className="lg:col-span-5 h-64 rounded-2xl bg-slate-100 animate-pulse" />
+          </div>
+          <div className="mt-16 pt-10 border-t border-slate-200 grid grid-cols-2 md:grid-cols-4 gap-8 animate-pulse">
+            <div className="h-12 rounded bg-slate-100" />
+            <div className="h-12 rounded bg-slate-100" />
+            <div className="h-12 rounded bg-slate-100" />
+            <div className="h-12 rounded bg-slate-100" />
+          </div>
+        </div>
+      </section>
+      <section className="py-20 sm:py-28 bg-slate-50/40 border-b border-slate-200/70">
+        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-3 gap-8 animate-pulse">
+          <div className="h-72 rounded-xl bg-white border border-slate-200/80" />
+          <div className="h-72 rounded-xl bg-white border border-slate-200/80" />
+          <div className="h-72 rounded-xl bg-white border border-slate-200/80" />
+        </div>
+      </section>
+    </div>
+  );
+}
+
 async function ServicesContent() {
   const content = await getPublicSiteContent();
   const faqs = content.servicesPage[0]?.faqs || [];
@@ -49,7 +91,7 @@ export default function ServicesPage() {
           { name: "Services", path: "/services" },
         ])}
       />
-      <Suspense fallback={<ServicesClient />}>
+      <Suspense fallback={<ServicesPageFallback />}>
         <ServicesContent />
       </Suspense>
     </>
