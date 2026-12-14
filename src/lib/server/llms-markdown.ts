@@ -29,7 +29,7 @@ async function getAuthoritativeSiteContent(): Promise<FullSiteContent> {
 function formatContactChannel(content: FullSiteContent): string[] {
   const lines: string[] = [
     `- Inquiry Form: ${normalizeSiteUrl("/contact")}`,
-    `- Location: ${content.contactPage.officeAddress || content.meta.address}`,
+    `- Location: ${content.contactPage.officeAddress || content.meta.address || "Kutch, Gujarat, India"}`,
     `- Hours: ${content.contactPage.businessHours || content.meta.phone}`,
     `- Response Time: ${content.contactPage.responseTime || "Within 4 business hours"}`,
   ];
@@ -114,7 +114,7 @@ export async function buildLlmsFullMarkdown(): Promise<string> {
     `> ${content.meta.description}`,
     "",
     `Canonical URL: ${SITE_URL}`,
-    `Headquarters: ${cp.officeAddress || content.meta.address}`,
+    `Headquarters: ${cp.officeAddress || content.meta.address || "Kutch, Gujarat, India"}`,
     `Service Regions: India and international clients`,
     "",
     "## Software Products",

@@ -2,7 +2,22 @@
 
 import React, { useState, useEffect, useSyncExternalStore } from "react";
 import Link from "next/link";
-import { Check } from "lucide-react";
+import {
+  ArrowRight,
+  Brain,
+  Check,
+  Cloud,
+  Code2,
+  Cpu,
+  Database,
+  Layers,
+  Rocket,
+  Server,
+  Shield,
+  Terminal,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import {
@@ -37,20 +52,25 @@ const marqueeCompanies = [
   "QuantumEdge",
 ];
 
-const SERVICE_VISUALS = [
-  {
-    src: "/images/engineering-pair.jpg",
-    alt: "Senior engineers collaborating on production web applications and code reviews",
-  },
-  {
-    src: "/projects/regulatory-search.jpg",
-    alt: "Internal knowledge search and citation application running on a studio laptop",
-  },
-  {
-    src: "/images/architecture-board.jpg",
-    alt: "Cloud infrastructure topology and data pipeline architecture diagram",
-  },
-];
+const SERVICE_ICON_MAP: Record<string, LucideIcon> = {
+  code: Code2,
+  brain: Brain,
+  cloud: Cloud,
+  database: Database,
+  rocket: Rocket,
+  server: Server,
+  cpu: Cpu,
+  shield: Shield,
+  workflow: Workflow,
+  terminal: Terminal,
+  layers: Layers,
+};
+
+/** Maps CMS service icon keys to Lucide icons with a consistent architectural fallback. */
+function getServiceIcon(iconName?: string): LucideIcon {
+  if (!iconName) return Layers;
+  return SERVICE_ICON_MAP[iconName.trim().toLowerCase()] ?? Layers;
+}
 
 type AutoAdvanceState = {
   index: number;
@@ -149,12 +169,14 @@ export default function HomePage() {
   const marqueeSpeed = content.techStack?.marqueeSpeed || 45;
   const reverseSpeed = content.techStack?.reverseSpeed || 45;
 
-  const servicesCarousel = useAutoAdvance(activeServices.length, 3600, 8000);
   const workCarousel = useAutoAdvance(activeProjects.length, 3400, 8000);
 
-  const safeServiceIdx = servicesCarousel.index;
-  const currentService = activeServices[safeServiceIdx];
-  const currentServiceVisual = SERVICE_VISUALS[safeServiceIdx % SERVICE_VISUALS.length];
+  const isSingleService = activeServices.length === 1;
+  const serviceGridColsClass = isSingleService
+    ? "grid-cols-1 max-w-3xl"
+    : activeServices.length === 2 || activeServices.length === 4
+    ? "grid-cols-1 md:grid-cols-2"
+    : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3";
 
   const safeWorkIdx = workCarousel.index;
   const currentProject = activeProjects[safeWorkIdx];
@@ -213,138 +235,120 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 4. SERVICES OVERVIEW (Compact auto-cycling workbench stage, pauses on hover/focus/click) */}
+      {/* 4. SERVICES OVERVIEW (Details-first, scannable multi-column practice cards) */}
       <section id="services" className="py-16 sm:py-22 bg-slate-50/40 border-b border-slate-200/70">
-        <div
-          className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12"
-          {...servicesCarousel.containerProps}
-        >
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Column: Heading + Interactive Practice Selector */}
-            <div className="lg:col-span-5 space-y-6">
-              <SectionHeader
-                align="left"
-                title="Core Engineering Services"
-                subtitle="Select a discipline to inspect deliverables and studio workflow."
-                className="!mb-0"
+        <div className="max-w-7xl mx-auto px-6 sm:px-8 lg:px-12">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-8 border-b border-slate-200">
+            <SectionHeader
+              align="left"
+              title="Core Engineering Services"
+              subtitle="Application engineering, internal AI systems, and cloud infrastructure—with deliverables and scope visible upfront."
+              className="!mb-0"
+            />
+            <Link
+              href="/services"
+              className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded shrink-0 self-start sm:self-end"
+            >
+              <span>Compare all engineering services</span>
+              <ArrowRight
+                className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                aria-hidden="true"
               />
+            </Link>
+          </div>
 
-              <div
-                role="tablist"
-                aria-label="Core engineering services"
-                className="flex flex-col gap-2 pt-2"
+          {activeServices.length === 0 ? (
+            <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <p className="text-base text-slate-600 leading-relaxed max-w-[60ch]">
+                Explore our full engineering service catalog, engagement model, and technical deliverables on the services overview page.
+              </p>
+              <Link
+                href="/services"
+                className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded shrink-0"
               >
-                {activeServices.map((service, idx) => {
-                  const isActive = idx === safeServiceIdx;
-                  return (
-                    <button
-                      key={(service as { id?: string }).id || idx}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      onClick={() => servicesCarousel.select(idx)}
-                      className={`relative overflow-hidden w-full min-h-[52px] px-4 py-3.5 rounded-xl text-left transition-all cursor-pointer flex items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                        isActive
-                          ? "bg-white text-slate-950 shadow-xs ring-1 ring-slate-200"
-                          : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
-                      }`}
-                    >
-                      <span className="font-display text-base sm:text-lg font-bold tracking-tight">
-                        {service.title}
-                      </span>
-                      <span
-                        className={`text-xs font-mono shrink-0 ${
-                          isActive ? "text-blue-600 font-semibold" : "text-slate-400"
-                        }`}
-                      >
-                        {isActive ? "Active" : "Inspect"}
-                      </span>
-                      {isActive && (
-                        <span className="absolute inset-x-0 bottom-0 h-0.5 bg-slate-100 overflow-hidden">
-                          {servicesCarousel.isAutoPlaying ? (
-                            <motion.span
-                              key={`svc-bar-${safeServiceIdx}`}
-                              initial={{ scaleX: 0 }}
-                              animate={{ scaleX: 1 }}
-                              transition={{ duration: servicesCarousel.intervalSeconds, ease: "linear" }}
-                              className="block h-full w-full origin-left bg-blue-600"
-                            />
-                          ) : (
-                            <span className="block h-full w-full bg-blue-600" />
-                          )}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="pt-1">
-                <Link
-                  href="/services"
-                  className="inline-flex items-center min-h-[44px] text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
-                >
-                  Compare all engineering services
-                </Link>
-              </div>
+                <span>View services overview</span>
+                <ArrowRight
+                  className="w-4 h-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
             </div>
-
-            {/* Right Column: Live Service Detail & Visual Panel */}
-            <div className="lg:col-span-7">
-              {currentService && (
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={safeServiceIdx}
-                    role="tabpanel"
-                    initial={{ opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.18 }}
-                    className="space-y-6"
+          ) : (
+            <div className={`mt-8 sm:mt-10 grid ${serviceGridColsClass} gap-6`}>
+              {activeServices.map((service, idx) => {
+                const ServiceIcon = getServiceIcon(service.icon);
+                const capabilities = service.capabilities ?? [];
+                const isTabletSpanCard =
+                  activeServices.length > 1 &&
+                  activeServices.length % 2 === 1 &&
+                  idx === activeServices.length - 1;
+                const capabilitiesGridClass = isSingleService
+                  ? "grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5"
+                  : isTabletSpanCard
+                  ? "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-1 gap-x-6 gap-y-2.5"
+                  : "space-y-2.5";
+                return (
+                  <article
+                    key={(service as { id?: string }).id || service.title || idx}
+                    className={`group flex flex-col justify-between rounded-2xl border border-slate-200/90 bg-white p-6 sm:p-7 transition-colors duration-150 hover:border-slate-300 ${
+                      isTabletSpanCard ? "md:col-span-2 lg:col-span-1" : ""
+                    }`.trim()}
                   >
-                    <ShowcaseImage
-                      src={currentServiceVisual.src}
-                      alt={currentServiceVisual.alt}
-                      ratio="16/9"
-                    />
-
-                    <div className="space-y-4">
-                      <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
-                        <h3 className="font-display text-2xl font-bold text-slate-950 tracking-tight">
-                          {currentService.title}
-                        </h3>
+                    <div>
+                      <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-900 flex items-center justify-center transition-colors duration-150 group-hover:border-blue-200 group-hover:bg-blue-50/60 group-hover:text-blue-600">
+                        <ServiceIcon className="w-5 h-5" aria-hidden="true" />
                       </div>
 
-                      <p className="text-base font-normal text-slate-600 leading-[1.6] max-w-[60ch]">
-                        {currentService.description}
+                      <h3 className="mt-5 font-display text-xl sm:text-[22px] font-bold tracking-tight text-slate-950 leading-snug">
+                        {service.title}
+                      </h3>
+
+                      <p className="mt-2.5 text-sm sm:text-[15px] font-normal text-slate-600 leading-[1.6] [text-wrap:pretty]">
+                        {service.description}
                       </p>
 
-                      <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2.5 pt-3 border-t border-slate-200/80">
-                        {currentService.capabilities.map((cap, cIdx) => (
-                          <li
-                            key={cIdx}
-                            className="flex items-start gap-2.5 text-sm text-slate-700"
-                          >
-                            <Check className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
-                            <span>{cap}</span>
-                          </li>
-                        ))}
-                      </ul>
-
-                      <div className="pt-2">
-                        <Link
-                          href={getServicePillarHref(currentService.title)}
-                          className="min-h-[44px] inline-flex items-center text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 rounded"
-                        >
-                          Explore {currentService.title} architecture
-                        </Link>
-                      </div>
+                      {capabilities.length > 0 && (
+                        <div className="mt-6 pt-5 border-t border-slate-200/80">
+                          <p className="text-xs font-semibold uppercase tracking-wider text-slate-600 mb-3">
+                            Key deliverables
+                          </p>
+                          <ul className={capabilitiesGridClass}>
+                            {capabilities.map((cap, cIdx) => (
+                              <li
+                                key={cIdx}
+                                className="flex items-start gap-2.5 text-sm text-slate-700 leading-snug"
+                              >
+                                <Check
+                                  className="w-4 h-4 text-blue-600 shrink-0 mt-0.5"
+                                  aria-hidden="true"
+                                />
+                                <span>{cap}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
                     </div>
-                  </motion.div>
-                </AnimatePresence>
-              )}
+
+                    <div className="mt-6 pt-4 border-t border-slate-100">
+                      <Link
+                        href={getServicePillarHref(service.title)}
+                        className="group/link inline-flex items-center justify-between gap-2 w-full min-h-[44px] text-sm font-semibold text-slate-950 hover:text-blue-600 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 rounded"
+                      >
+                        <span className="underline underline-offset-4 decoration-slate-300 group-hover/link:decoration-blue-600 transition-colors">
+                          Explore {service.title}
+                        </span>
+                        <ArrowRight
+                          className="w-4 h-4 shrink-0 text-slate-500 group-hover/link:text-blue-600 group-hover/link:translate-x-0.5 transition-all"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </div>
+                  </article>
+                );
+              })}
             </div>
-          </div>
+          )}
         </div>
       </section>
 

@@ -1,33 +1,37 @@
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { notFound } from 'next/navigation';
-import { PRODUCTS, getProduct, buildProductJsonLd, getPublishedProductCase } from '@/lib/products';
+import { PRODUCTS, type ProductSpec, getProduct, buildProductJsonLd, getPublishedProductCase } from '@/lib/products';
 import { buildPageMetadata, buildBreadcrumbJsonLd, buildFaqJsonLd } from '@/lib/seo';
 import { getPublicSiteContent } from '@/lib/server/public-content';
 import JsonLd from '@/components/seo/JsonLd';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { ShowcaseImage } from '@/components/ui/EditorialMedia';
 
-export const instant = false;
-
 export function generateStaticParams() {
   return PRODUCTS.map(p => ({slug:p.slug}));
+}
+
+async function ProductCaseStudyLink({ product }: { product: ProductSpec }) {
+  const { projects } = await getPublicSiteContent();
+  const caseHref = getPublishedProductCase(product, projects);
+  if (!caseHref) return null;
+  return <Link href={caseHref} className="mt-6 block font-semibold underline underline-offset-4">Read the {product.name} project overview →</Link>;
 }
 
 export async function generateMetadata({params}:{params:Promise<{slug:string}>}): Promise<Metadata> {
   const {slug} = await params;
   const p = getProduct(slug);
   if (!p) notFound();
-  return buildPageMetadata({title:p.title,description:p.description,path:`/products/${p.slug}`,imagePath:p.image});
+  return buildPageMetadata({title:p.title,description:p.description,path:`/products/${p.slug}`,imagePath:p.image,absoluteTitle:true});
 }
 
 export default async function ProductPage({params}:{params:Promise<{slug:string}>}) {
   const {slug} = await params;
   const p = getProduct(slug);
   if (!p) notFound();
-  const {projects} = await getPublicSiteContent();
-  const caseHref = getPublishedProductCase(p,projects);
   const inquiryHref = `/contact?product=${p.slug}#inquiry-form`;
   return <>
     <JsonLd id="ld-product" data={buildProductJsonLd(p)} />
@@ -93,7 +97,9 @@ export default async function ProductPage({params}:{params:Promise<{slug:string}
         <div>
           <h2 className="font-display text-3xl font-bold tracking-tight">See it with your workflow.</h2>
           <p className="mt-5 leading-relaxed text-slate-600">A useful demo should answer how {p.name} fits your business. Bring anonymised examples and use this checklist to evaluate the product before deciding.</p>
-          {caseHref && <Link href={caseHref} className="mt-6 block font-semibold underline underline-offset-4">Read the {p.name} project overview →</Link>}
+          <Suspense fallback={null}>
+            <ProductCaseStudyLink product={p} />
+          </Suspense>
           {p.website && <a href={p.website} className="mt-4 block font-semibold underline underline-offset-4">Visit the {p.name} website →</a>}
         </div>
         <ol className="space-y-5">

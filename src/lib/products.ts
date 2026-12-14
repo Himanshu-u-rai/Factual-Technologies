@@ -25,7 +25,7 @@ export interface ProductSpec {
   };
 }
 
-// Editorial catalogue, independent of CMS portfolio entries. Sources: docs/product-search-evidence.md.
+// Editorial catalogue, independent of CMS portfolio entries.
 export const PRODUCTS: ProductSpec[] = [
   {
     slug: 'sancharone', name: 'SancharOne', category: 'Transport management software',
@@ -151,17 +151,30 @@ export function getProductInquiryMessage(slug: string): string {
   return product ? `I would like a ${product.name} walkthrough.\n\nOur business and locations:\nCurrent workflow or software:\nWhat we need to see in the demo:\n` : '';
 }
 
+/** Matches a portfolio project title to its catalog product using a case-insensitive word-boundary prefix. */
+export function findProductForProject(projectTitle: string): ProductSpec | undefined {
+  const normalized = (projectTitle || '').trim();
+  if (!normalized) return undefined;
+  return PRODUCTS.find((product) => {
+    const escapedName = product.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    return new RegExp(`^${escapedName}(?:\\b|\\s|—|-|:|$)`, 'i').test(normalized);
+  });
+}
+
+/** Resolves the published case-study path for a catalog product when a matching CMS project exists. */
 export function getPublishedProductCase(product: ProductSpec, projects: {title: string}[]): string | undefined {
-  const project = projects.find(p => p.title.toLowerCase().startsWith(`${product.name.toLowerCase()} `));
+  const project = projects.find((p) => findProductForProject(p.title)?.slug === product.slug);
   return project ? `/work/${getCaseStudySlug(project)}` : undefined;
 }
 
 export function buildProductJsonLd(product: ProductSpec) {
+  const sameAs = [product.website].filter((url): url is string => Boolean(url));
   return {
     '@context': 'https://schema.org', '@type': 'SoftwareApplication',
     '@id': normalizeSiteUrl(`/products/${product.slug}#software`),
     name: product.name, description: product.description,
     url: normalizeSiteUrl(`/products/${product.slug}`),
+    ...(sameAs.length > 0 ? { sameAs } : {}),
     applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
     featureList: product.workflows.map(w => w.title),
     image: normalizeSiteUrl(product.image),
