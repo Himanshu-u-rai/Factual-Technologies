@@ -1171,7 +1171,53 @@ test("WorkflowStage defaults showcase AI tools and render real brand SVG paths w
 
 test("DesignShowcase Masonry defaults, sanitizer bounds, homepage SSR & 17-control admin customizer", () => {
   assert.equal(Object.keys(MASONRY_PRESETS).length, 6);
-  assert.equal(DEFAULT_DESIGN_GALLERY.items.length, 12);
+  assert.equal(DEFAULT_DESIGN_GALLERY.items.length, 8);
+
+  const upgradedLegacyGallery = sanitizeDesignGallery({
+    items: [
+      {
+        id: "dg-1",
+        img: "/projects/jewelflows-showcase.png",
+        width: 620,
+        height: 410,
+        title: "JewelFlows ERP Suite",
+        description: "Legacy",
+      },
+      {
+        id: "dg-9",
+        img: "/products/demo-2026-12-02/jewelflows-saved-draft.jpg",
+        width: 560,
+        height: 420,
+        title: "Legacy duplicate",
+        description: "Legacy",
+      },
+    ],
+  });
+  assert.equal(upgradedLegacyGallery.items.length, 8);
+  assert.equal(upgradedLegacyGallery.items[0]?.img, "/design-work/dg-1.jpg");
+
+  const customGallery = sanitizeDesignGallery({
+    items: [
+      {
+        id: "dg-1",
+        img: "/projects/jewelflows-showcase.png",
+        width: 620,
+        height: 410,
+        title: "JewelFlows ERP Suite",
+        description: "Legacy",
+      },
+      {
+        id: "custom-1",
+        img: "/uploads/custom-shot.jpg",
+        width: 600,
+        height: 400,
+        title: "Custom",
+        description: "Keep custom",
+      },
+    ],
+  });
+  assert.equal(customGallery.items[0]?.img, "/design-work/dg-1.jpg");
+  assert.equal(customGallery.items[1]?.img, "/uploads/custom-shot.jpg");
 
   // Check sanitizer clamps out-of-range numerics and strips dangerous javascript: URIs
   const sanitized = sanitizeDesignGallery({

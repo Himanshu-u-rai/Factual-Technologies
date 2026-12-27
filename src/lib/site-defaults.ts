@@ -1436,25 +1436,25 @@ export const MASONRY_PRESETS: Record<MasonryPreset, MasonryPresetValues> = {
 export const DEFAULT_DESIGN_GALLERY_ITEMS: DesignGalleryItem[] = [
   {
     id: "dg-1",
-    img: "/projects/jewelflows-showcase.png",
-    width: 620,
-    height: 410,
+    img: "/design-work/dg-1.jpg",
+    width: 600,
+    height: 400,
     title: "JewelFlows ERP Suite",
     description: "Multi-branch bullion pricing, RFID tagging, and GST invoicing dashboard.",
     url: "/products/jewelflows",
   },
   {
     id: "dg-2",
-    img: "/projects/regulatory-search.jpg",
-    width: 480,
-    height: 620,
+    img: "/design-work/dg-2.jpg",
+    width: 450,
+    height: 563,
     title: "Compliance RAG Workbench",
     description: "Permission-scoped retrieval pipeline highlighting verified primary filings.",
     url: "/work/regulatory-and-technical-knowledge-search",
   },
   {
     id: "dg-3",
-    img: "/projects/restroone-kds.png",
+    img: "/design-work/dg-3.jpg",
     width: 540,
     height: 480,
     title: "RestroOne Kitchen Display",
@@ -1463,7 +1463,7 @@ export const DEFAULT_DESIGN_GALLERY_ITEMS: DesignGalleryItem[] = [
   },
   {
     id: "dg-4",
-    img: "/projects/sancharone-dashboard.png",
+    img: "/design-work/dg-4.jpg",
     width: 600,
     height: 400,
     title: "SancharOne Dispatch Portal",
@@ -1472,26 +1472,26 @@ export const DEFAULT_DESIGN_GALLERY_ITEMS: DesignGalleryItem[] = [
   },
   {
     id: "dg-5",
-    img: "/projects/portfolio-portal.jpg",
-    width: 480,
-    height: 600,
+    img: "/design-work/dg-5.jpg",
+    width: 450,
+    height: 563,
     title: "Institutional Portfolio Portal",
     description: "Typed Next.js and GraphQL ledger reporting built for clarity.",
     url: "/work/institutional-portfolio-reporting-portal",
   },
   {
     id: "dg-6",
-    img: "/projects/field-dispatch.jpg",
-    width: 460,
-    height: 580,
+    img: "/design-work/dg-6.jpg",
+    width: 480,
+    height: 540,
     title: "Field Operations Dispatch App",
     description: "Offline-first inspection sync and conflict resolution for field crews.",
     url: "/work/field-operations-dispatch-app",
   },
   {
     id: "dg-7",
-    img: "/projects/cloud-pipeline.jpg",
-    width: 620,
+    img: "/design-work/dg-7.jpg",
+    width: 600,
     height: 400,
     title: "Multi-Region Kafka Cutover",
     description: "Zero-downtime settlement replication and observability telemetry.",
@@ -1499,50 +1499,29 @@ export const DEFAULT_DESIGN_GALLERY_ITEMS: DesignGalleryItem[] = [
   },
   {
     id: "dg-8",
-    img: "/projects/clinical-triage.jpg",
-    width: 500,
-    height: 520,
+    img: "/design-work/dg-8.jpg",
+    width: 540,
+    height: 460,
     title: "Clinical Intake Triage System",
     description: "Structured diagnostic scoring with strict role-based audit trails.",
     url: "/services/ai-systems-automation",
   },
-  {
-    id: "dg-9",
-    img: "/products/demo-2026-12-02/jewelflows-saved-draft.jpg",
-    width: 560,
-    height: 420,
-    title: "JewelFlows Appraisal & Estimate",
-    description: "Karat valuation calculation and barcode print handoff.",
-    url: "/products/jewelflows",
-  },
-  {
-    id: "dg-10",
-    img: "/projects/retail-checkout.jpg",
-    width: 480,
-    height: 580,
-    title: "Headless Retail Checkout",
-    description: "Concurrent cart reservations and sub-80ms payment orchestration.",
-    url: "/services/custom-software-development",
-  },
-  {
-    id: "dg-11",
-    img: "/products/demo-2026-12-02/sancharone-booked.jpg",
-    width: 580,
-    height: 400,
-    title: "SancharOne Seat Confirmation",
-    description: "Atomic seat inventory lock and automated QR boarding pass flow.",
-    url: "/products/sancharone",
-  },
-  {
-    id: "dg-12",
-    img: "/products/demo-2026-12-02/restroone-ready.jpg",
-    width: 520,
-    height: 440,
-    title: "RestroOne Order Ready Feed",
-    description: "Floor-to-kitchen ticket completion and runner dispatch.",
-    url: "/products/restroone",
-  },
 ];
+
+const LEGACY_DESIGN_GALLERY_PATHS = new Set<string>([
+  "/projects/jewelflows-showcase.png",
+  "/projects/regulatory-search.jpg",
+  "/projects/restroone-kds.png",
+  "/projects/sancharone-dashboard.png",
+  "/projects/portfolio-portal.jpg",
+  "/projects/field-dispatch.jpg",
+  "/projects/cloud-pipeline.jpg",
+  "/projects/clinical-triage.jpg",
+  "/products/demo-2026-12-02/jewelflows-saved-draft.jpg",
+  "/projects/retail-checkout.jpg",
+  "/products/demo-2026-12-02/sancharone-booked.jpg",
+  "/products/demo-2026-12-02/restroone-ready.jpg",
+]);
 
 export const DEFAULT_DESIGN_GALLERY: DesignGalleryConfig = {
   enabled: true,
@@ -1600,15 +1579,22 @@ export function sanitizeDesignGallery(raw?: Partial<DesignGalleryConfig> | null)
       : DEFAULT_DESIGN_GALLERY.captions;
 
   const itemsSource = Array.isArray(raw?.items) ? raw.items : DEFAULT_DESIGN_GALLERY.items;
-  const sanitizedItems: DesignGalleryItem[] = itemsSource
+  const isUntouchedLegacySet =
+    itemsSource.length > 0 &&
+    itemsSource.every((item) => typeof item?.img === "string" && LEGACY_DESIGN_GALLERY_PATHS.has(item.img));
+  const normalizedSource = isUntouchedLegacySet ? DEFAULT_DESIGN_GALLERY_ITEMS : itemsSource;
+  const sanitizedItems: DesignGalleryItem[] = normalizedSource
     .slice(0, 24)
     .map((item, idx) => {
       const fallback = DEFAULT_DESIGN_GALLERY_ITEMS[idx % DEFAULT_DESIGN_GALLERY_ITEMS.length];
+      const byId = DEFAULT_DESIGN_GALLERY_ITEMS.find((d) => d.id === item?.id);
+      const isLegacyItem =
+        typeof item?.img === "string" && LEGACY_DESIGN_GALLERY_PATHS.has(item.img) && byId;
       return {
         id: typeof item?.id === "string" && item.id.trim() ? item.id.trim() : `dg-${idx + 1}`,
-        img: sanitizeSafeUrl(item?.img, fallback.img),
-        width: Math.round(clampFinite(item?.width, 180, 1600, fallback.width)),
-        height: Math.round(clampFinite(item?.height, 180, 1600, fallback.height)),
+        img: isLegacyItem ? byId.img : sanitizeSafeUrl(item?.img, fallback.img),
+        width: isLegacyItem ? byId.width : Math.round(clampFinite(item?.width, 180, 1600, fallback.width)),
+        height: isLegacyItem ? byId.height : Math.round(clampFinite(item?.height, 180, 1600, fallback.height)),
         title: typeof item?.title === "string" ? item.title : fallback.title,
         description: typeof item?.description === "string" ? item.description : fallback.description,
         url: item?.url ? sanitizeSafeUrl(item.url, "/work") : undefined,
