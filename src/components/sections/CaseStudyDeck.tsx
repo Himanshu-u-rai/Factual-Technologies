@@ -118,11 +118,11 @@ function CaseStudyCard({
 
   return (
     <article
-      className={`bg-white text-slate-950 rounded-[28px] border border-white/15 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] grid grid-cols-1 lg:grid-cols-12 p-3 gap-0 lg:gap-8 xl:gap-10 overflow-hidden ${
+      className={`bg-white text-slate-950 rounded-[28px] border border-white/15 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] p-3 gap-0 lg:gap-8 xl:gap-10 overflow-hidden ${
         fillHeight ? "h-full" : ""
       }`}
     >
-      <div className="lg:col-span-6 relative rounded-[20px] bg-slate-100 overflow-hidden aspect-[16/10] lg:aspect-auto lg:h-full">
+      <div className="lg:col-span-6 relative min-h-0 rounded-[20px] bg-slate-100 overflow-hidden aspect-[16/10] lg:aspect-auto lg:h-full">
         <Image
           src={project.image || "/projects/regulatory-search.jpg"}
           alt={project.title}
@@ -132,7 +132,7 @@ function CaseStudyCard({
         />
       </div>
 
-      <div className="lg:col-span-6 p-4 sm:p-6 xl:p-7 flex flex-col justify-between gap-3 sm:gap-4">
+      <div className="lg:col-span-6 min-h-0 p-4 sm:p-5 xl:p-6 flex flex-col justify-between gap-3">
         <div className="space-y-2.5 sm:space-y-3">
           <div
             className="w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center shrink-0 shadow-[0_12px_24px_-10px_rgba(15,23,42,0.35)]"
@@ -156,13 +156,13 @@ function CaseStudyCard({
           </p>
         </div>
 
-        <div className="pt-3 border-t border-slate-100 space-y-3">
+        <div className="pt-3 border-t border-slate-100 space-y-2.5">
           <div className="min-w-0 space-y-0.5">
             <div
               className={`font-display font-semibold text-slate-950 tracking-tight tabular-nums ${
                 callout.isCompactValue
                   ? "text-2xl sm:text-3xl leading-none"
-                  : "text-xl sm:text-2xl leading-snug"
+                  : "text-lg sm:text-xl leading-snug line-clamp-2"
               }`}
             >
               {callout.value}
@@ -335,9 +335,9 @@ export default function CaseStudyDeck({ config, projects }: CaseStudyDeckProps) 
             className="hidden lg:block relative"
             style={{ height: `${spacerHeightVh}vh` }}
           >
-            <div className="lg:sticky lg:top-[84px] h-[490px] xl:h-[520px] flex items-start justify-center">
+            <div className="lg:sticky lg:top-[84px] h-[540px] xl:h-[550px] flex items-start justify-center">
               <div
-                className="relative z-10 w-full max-w-[1120px] mx-auto h-[440px] xl:h-[460px]"
+                className="relative z-10 w-full max-w-[1120px] mx-auto h-[490px] xl:h-[500px]"
                 style={{ perspective: "1200px" }}
               >
                 {projects.map((project, idx) => (
