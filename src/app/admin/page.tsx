@@ -82,6 +82,7 @@ import DepthCarouselCustomizer from "@/components/admin/DepthCarouselCustomizer"
 import DriftWallCustomizer from "@/components/admin/DriftWallCustomizer";
 import PreloaderCustomizer from "@/components/admin/PreloaderCustomizer";
 import DesignGalleryCustomizer from "@/components/admin/DesignGalleryCustomizer";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 import HomeExperienceEditors, {
   TestimonialsSectionSettings,
 } from "@/components/admin/HomeExperienceEditors";
@@ -2459,13 +2460,18 @@ export default function AdminWebsiteControllerPage() {
 
               <div className="space-y-1">
                 <label className="text-[11px] font-semibold text-slate-600 uppercase">Preview Image Path / URL</label>
-                <input
-                  type="text"
-                  value={project.image || ""}
-                  onChange={(e) => handleUpdateProject(project.id, { image: e.target.value })}
-                  className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-xs font-mono bg-white"
-                  placeholder="/projects/regulatory-search.jpg"
-                />
+                <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+                  <input
+                    type="text"
+                    value={project.image || ""}
+                    onChange={(e) => handleUpdateProject(project.id, { image: e.target.value })}
+                    className="flex-1 min-w-0 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-xs font-mono bg-white"
+                    placeholder="/projects/regulatory-search.jpg"
+                  />
+                  <ImageUploadButton
+                    onUploaded={(url) => handleUpdateProject(project.id, { image: url })}
+                  />
+                </div>
               </div>
 
                   <div className="space-y-1">

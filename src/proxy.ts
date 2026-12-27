@@ -110,6 +110,10 @@ export async function proxy(req: NextRequest) {
       }
     }
 
+    if (req.method === "GET" && pathname.startsWith("/api/media/")) {
+      return NextResponse.next();
+    }
+
     return applySensitiveResponseHeaders(NextResponse.next());
   }
 

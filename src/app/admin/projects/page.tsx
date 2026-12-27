@@ -37,6 +37,7 @@ import {
   CaseStudy,
   ProjectCategory,
 } from "@/lib/admin-store";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
 interface CategoryOption {
   label: string;
@@ -1109,14 +1110,20 @@ export default function ProjectsCMSPage() {
                     <label htmlFor={`${idPrefix}-image`} className="block text-xs font-semibold text-slate-700 mb-1">
                       Showcase Cover Image URL
                     </label>
-                    <input
-                      id={`${idPrefix}-image`}
-                      type="text"
-                      value={formData.image}
-                      onChange={(e) => updateFormFields({ image: e.target.value })}
-                      placeholder={isCreating ? "https://..." : undefined}
-                      className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
-                    />
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+                      <input
+                        id={`${idPrefix}-image`}
+                        type="text"
+                        value={formData.image}
+                        onChange={(e) => updateFormFields({ image: e.target.value })}
+                        placeholder={isCreating ? "https://..." : undefined}
+                        className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                      />
+                      <ImageUploadButton
+                        size="lg"
+                        onUploaded={(url) => updateFormFields({ image: url })}
+                      />
+                    </div>
                   </div>
 
                   {/* Live Card Showcase Preview */}

@@ -71,6 +71,11 @@ const nextConfig: NextConfig = {
         source: "/api/:path*",
         headers: [
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
+        ],
+      },
+      {
+        source: "/api/:path((?!media/).*)",
+        headers: [
           { key: "Cache-Control", value: "no-store, private" },
         ],
       },

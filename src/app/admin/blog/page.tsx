@@ -40,6 +40,7 @@ import {
 } from "lucide-react";
 
 import MarkdownArticle from "@/components/blog/MarkdownArticle";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 import { ARCHITECTS } from "@/lib/admin-types";
 import {
   ARTICLE_CATEGORIES,
@@ -1650,13 +1651,18 @@ export default function AdminBlogPage() {
                           </button>
                         ))}
                       </div>
-                      <input
-                        type="text"
-                        value={form.coverImage}
-                        onChange={(e) => setForm((p) => ({ ...p, coverImage: e.target.value }))}
-                        placeholder="/projects/regulatory-search.jpg or https://..."
-                        className="w-full min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-xs"
-                      />
+                      <div className="flex flex-col sm:flex-row sm:items-start gap-2">
+                        <input
+                          type="text"
+                          value={form.coverImage}
+                          onChange={(e) => setForm((p) => ({ ...p, coverImage: e.target.value }))}
+                          placeholder="/projects/regulatory-search.jpg or https://..."
+                          className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 font-mono text-xs"
+                        />
+                        <ImageUploadButton
+                          onUploaded={(url) => setForm((p) => ({ ...p, coverImage: url }))}
+                        />
+                      </div>
                       <input
                         type="text"
                         value={form.coverImageAlt}

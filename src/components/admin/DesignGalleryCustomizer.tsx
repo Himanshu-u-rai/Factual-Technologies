@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Plus, RotateCcw, Trash2 } from "lucide-react";
 import Masonry from "@/components/ui/Masonry";
+import ImageUploadButton from "@/components/admin/ImageUploadButton";
 import {
   DEFAULT_DESIGN_GALLERY_ITEMS,
   MASONRY_PRESETS,
@@ -108,6 +109,14 @@ const SWITCHES: Array<{ key: BooleanField; label: string }> = [
 ];
 
 const LOCAL_ASSET_LIBRARY: Array<{ label: string; path: string }> = [
+  { label: "JewelFlows ERP Suite", path: "/design-work/dg-1.jpg" },
+  { label: "Compliance RAG Workbench", path: "/design-work/dg-2.jpg" },
+  { label: "RestroOne Kitchen Display", path: "/design-work/dg-3.jpg" },
+  { label: "SancharOne Dispatch Portal", path: "/design-work/dg-4.jpg" },
+  { label: "Institutional Portfolio Portal", path: "/design-work/dg-5.jpg" },
+  { label: "Field Operations Dispatch App", path: "/design-work/dg-6.jpg" },
+  { label: "Multi-Region Kafka Cutover", path: "/design-work/dg-7.jpg" },
+  { label: "Clinical Intake Triage System", path: "/design-work/dg-8.jpg" },
   { label: "JewelFlows ERP Showcase", path: "/projects/jewelflows-showcase.png" },
   { label: "Compliance RAG Workbench", path: "/projects/regulatory-search.jpg" },
   { label: "RestroOne Kitchen Display", path: "/projects/restroone-kds.png" },
@@ -479,7 +488,7 @@ export default function DesignGalleryCustomizer({
                     src={item.img}
                     alt={item.title || "Showcase shot"}
                     fill
-                    unoptimized={!item.img.startsWith("/")}
+                    unoptimized={!item.img.startsWith("/") || item.img.startsWith("/api/media/")}
                     sizes="56px"
                     className="object-cover"
                   />
@@ -535,6 +544,16 @@ export default function DesignGalleryCustomizer({
                     className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 font-mono"
                   />
                 </label>
+              </div>
+
+              <div className="flex flex-wrap items-start gap-2">
+                <ImageUploadButton
+                  size="sm"
+                  onUploaded={(url) => updateItem(idx, { img: url })}
+                />
+                <span className="text-[11px] text-slate-400 self-center">
+                  JPEG, PNG, WebP, or AVIF (max 1.8 MB)
+                </span>
               </div>
 
               <label className="block space-y-1 text-[11px] font-semibold text-slate-600">
