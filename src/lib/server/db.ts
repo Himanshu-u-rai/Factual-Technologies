@@ -11,6 +11,7 @@ import {
 } from "@/lib/admin-types";
 import { INITIAL_ARTICLES } from "@/lib/articles-shared";
 import { ARTICLES_2027 } from "@/lib/articles-2027";
+import { ARTICLES_DEC_2026 } from "@/lib/articles-dec2026";
 import { ARTICLES_LATEST_2026 } from "@/lib/articles-latest-2026";
 import { DEFAULT_SITE_CONTENT } from "@/lib/site-defaults";
 
@@ -189,6 +190,18 @@ const SCHEMA_SQL = `
     views INTEGER NOT NULL DEFAULT 1,
     PRIMARY KEY (day, path, source_domain)
   );
+
+  CREATE TABLE IF NOT EXISTS consent_logs (
+    id TEXT PRIMARY KEY,
+    policy_version TEXT NOT NULL,
+    decision TEXT NOT NULL CHECK (decision IN ('accept_all', 'essential_only', 'custom', 'withdrawn', 'form_inquiry')),
+    essential_consent BOOLEAN NOT NULL DEFAULT true,
+    analytics_consent BOOLEAN NOT NULL DEFAULT false,
+    policy_accepted BOOLEAN NOT NULL DEFAULT true,
+    source TEXT NOT NULL DEFAULT 'banner',
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  );
+  CREATE INDEX IF NOT EXISTS idx_consent_logs_created ON consent_logs(created_at DESC);
 `;
 
 async function initializeDatabase(client: PoolClient): Promise<void> {
@@ -284,7 +297,12 @@ async function initializeDatabase(client: PoolClient): Promise<void> {
     // Seed baseline engineering blog guides only on empty articles table
     const articlesCheck = await client.query("SELECT COUNT(*)::int AS cnt FROM articles");
     if ((articlesCheck.rows[0]?.cnt ?? 0) === 0) {
-      for (const art of [...ARTICLES_LATEST_2026, ...ARTICLES_2027, ...INITIAL_ARTICLES]) {
+      for (const art of [
+        ...ARTICLES_DEC_2026,
+        ...ARTICLES_LATEST_2026,
+        ...ARTICLES_2027,
+        ...INITIAL_ARTICLES,
+      ]) {
         await client.query(
           `INSERT INTO articles (
             id, slug, title, subtitle, excerpt, content_markdown, category, tags,

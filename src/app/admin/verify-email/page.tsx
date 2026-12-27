@@ -1,10 +1,15 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AlertCircle, CheckCircle2, Mail } from "lucide-react";
-import Logo from "@/components/ui/Logo";
+import {
+  PiCheckCircleDuotone as CheckCircle2,
+  PiEnvelopeDuotone as Mail,
+  PiWarningCircleDuotone as AlertCircle,
+} from "react-icons/pi";
+import AdminAuthShell from "@/components/admin/AdminAuthShell";
+import Button from "@/components/ui/Button";
+import { Input } from "@/components/ui/FormControls";
 
 type VerifyState =
   | { status: "verifying" }
@@ -153,12 +158,14 @@ function VerifyEmailContent() {
           </p>
         </div>
 
-        <Link
+        <Button
           href="/admin/login?verified=1"
-          className="w-full min-h-[48px] rounded-full bg-slate-950 hover:bg-slate-800 text-white font-medium text-sm inline-flex items-center justify-center transition-colors"
+          variant="primary"
+          size="lg"
+          className="w-full"
         >
           Continue to Admin Sign In
-        </Link>
+        </Button>
       </div>
     );
   }
@@ -181,23 +188,24 @@ function VerifyEmailContent() {
             <Mail className="w-3.5 h-3.5 text-slate-500" />
             <span>Request a fresh verification email</span>
           </label>
-          <input
+          <Input
             id="resend-email"
             type="email"
             value={resendEmail}
             onChange={(e) => setResendEmail(e.target.value)}
             placeholder="name@company.com"
-            className="min-h-[46px] rounded-xl bg-white border border-slate-300 px-4 py-2.5 w-full text-base text-slate-950 focus:border-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
+          size="md"
           disabled={resendInfo.loading}
-          className="w-full min-h-[46px] rounded-full bg-slate-950 hover:bg-slate-800 text-white font-medium text-sm cursor-pointer disabled:opacity-60"
+          className="w-full"
         >
           {resendInfo.loading ? "Sending..." : "Send new verification link"}
-        </button>
+        </Button>
 
         {resendInfo.message && (
           <p className="text-xs font-medium text-slate-700">{resendInfo.message}</p>
@@ -214,32 +222,18 @@ function VerifyEmailContent() {
 
 export default function VerifyEmailPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans admin-scope">
-      <header className="w-full border-b border-slate-200/70">
-        <div className="max-w-6xl mx-auto px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
-          <Link href="/" className="p-1 rounded-lg">
-            <Logo size="md" variant="light" />
-          </Link>
-          <Link
-            href="/admin/login"
-            className="min-h-[44px] inline-flex items-center px-3 text-sm font-medium text-slate-600 hover:text-slate-950 underline underline-offset-4"
-          >
-            Admin Sign In
-          </Link>
-        </div>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center py-12 px-6">
-        <div className="w-full max-w-md border-t-2 border-slate-950 pt-8">
-          <Suspense
-            fallback={
-              <div className="w-7 h-7 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-            }
-          >
-            <VerifyEmailContent />
-          </Suspense>
-        </div>
-      </main>
-    </div>
+    <AdminAuthShell
+      securityLabel="EMAIL_VERIFICATION // BOOTSTRAP_LOCK"
+      backHref="/admin/login"
+      backLabel="Admin Sign In"
+    >
+      <Suspense
+        fallback={
+          <div className="w-7 h-7 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
+        }
+      >
+        <VerifyEmailContent />
+      </Suspense>
+    </AdminAuthShell>
   );
 }

@@ -28,9 +28,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 function WorkPageFallback() {
   return (
-    <div className="min-h-screen bg-white text-slate-900" aria-busy="true">
-      <section className="pt-32 pb-16 sm:pt-40 sm:pb-20 border-b border-slate-200/70 bg-white">
-        <div className="max-w-5xl mx-auto px-6">
+    <div className="min-h-screen w-full bg-transparent text-slate-900 overflow-x-clip" aria-busy="true">
+      <section className="pt-24 pb-10 sm:pt-32 sm:pb-16 lg:pt-36 lg:pb-20 border-b border-slate-200/70 bg-transparent">
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12">
           <Breadcrumbs
             items={[
               { name: "Home", href: "/" },
@@ -45,11 +45,11 @@ function WorkPageFallback() {
           </div>
         </div>
       </section>
-      <section className="py-16 sm:py-24 bg-slate-50/40 border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-pulse">
-          <div className="h-80 rounded-2xl bg-white border border-slate-200/80" />
-          <div className="h-80 rounded-2xl bg-white border border-slate-200/80" />
-          <div className="h-80 rounded-2xl bg-white border border-slate-200/80" />
+      <section className="py-12 sm:py-20 bg-[#050814]">
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 animate-pulse">
+          <div className="h-80 rounded-[24px] bg-white/[0.06] border border-white/10" />
+          <div className="h-80 rounded-[24px] bg-white/[0.06] border border-white/10" />
+          <div className="h-80 rounded-[24px] bg-white/[0.06] border border-white/10" />
         </div>
       </section>
     </div>

@@ -88,6 +88,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.8,
       images: [ogImageUrl],
     },
+    {
+      url: normalizeSiteUrl("/privacy"),
+      lastModified: FALLBACK_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
+    {
+      url: normalizeSiteUrl("/terms"),
+      lastModified: FALLBACK_MODIFIED,
+      changeFrequency: "monthly",
+      priority: 0.6,
+    },
   ];
 
   return coreEntries;

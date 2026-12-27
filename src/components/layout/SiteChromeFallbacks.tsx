@@ -11,27 +11,37 @@ export function NavbarFallback() {
   }
 
   return (
-    <header
-      aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-50 pt-2 sm:pt-3 px-4 sm:px-6 pointer-events-none"
-    >
-      <div className="relative max-w-6xl mx-auto">
-        <div className="rounded-full backdrop-blur-xs bg-white/80 border border-slate-200/60 px-4 sm:px-6 py-2.5 sm:py-3 flex items-center justify-between">
-          <Logo size="md" variant="light" />
-          <div className="hidden md:flex items-center gap-6">
-            <span className="h-4 w-12 rounded-full bg-slate-100" />
-            <span className="h-4 w-14 rounded-full bg-slate-100" />
-            <span className="h-4 w-10 rounded-full bg-slate-100" />
-            <span className="h-4 w-12 rounded-full bg-slate-100" />
-            <span className="h-4 w-14 rounded-full bg-slate-100" />
+    <>
+      <header
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 z-40 pt-3 sm:pt-4 pointer-events-none"
+      >
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 flex items-center justify-between gap-3">
+          <div className="inline-flex items-center shrink-0 px-2.5 sm:px-3.5 py-1.5 -ml-2.5 sm:-ml-3.5">
+            <Logo size="md" variant="light" />
           </div>
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:block h-9 w-28 rounded-full bg-slate-900/10" />
-            <span className="md:hidden w-[44px] h-[44px]" />
+          <span className="h-11 w-28 rounded-full bg-slate-900/10" />
+        </div>
+      </header>
+      <div
+        aria-hidden="true"
+        className="fixed bottom-4 sm:bottom-6 inset-x-0 z-50 px-4 pointer-events-none flex justify-center"
+      >
+        <div className="w-[314px] sm:w-[340px] h-[52px] sm:h-[54px] rounded-full bg-[#09090b] px-5 flex items-center justify-between shadow-[0_14px_34px_rgba(2,6,23,0.28)]">
+          <div className="inline-flex items-center gap-2.5 shrink-0 leading-none">
+            <Logo variant="dark" size="sm" showText={false} className="[&>div]:!h-[22px]" />
+            <span className="font-sans text-[15px] sm:text-base font-semibold tracking-tight text-white leading-none">
+              Factual
+            </span>
+          </div>
+          <div className="flex items-center gap-3 leading-none">
+            <span className="font-sans text-[13px] sm:text-sm font-medium tabular-nums text-white/85">0%</span>
+            <span className="h-4 w-px bg-white/25" />
+            <span className="text-[13px] sm:text-sm font-medium text-white/95">Menu</span>
           </div>
         </div>
       </div>
-    </header>
+    </>
   );
 }
 
@@ -47,8 +57,8 @@ export function FooterFallback() {
       aria-hidden="true"
       className="w-full bg-slate-950 text-slate-400 border-t border-slate-800"
     >
-      <div className="max-w-7xl mx-auto px-6 py-16 lg:py-20">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-8 animate-pulse">
+      <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 pt-12 pb-24 lg:pt-20 lg:pb-28">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-12 lg:gap-10 xl:gap-14 animate-pulse">
           <div className="lg:col-span-4 space-y-5">
             <Logo size="lg" variant="dark" />
             <div className="space-y-2 max-w-sm">

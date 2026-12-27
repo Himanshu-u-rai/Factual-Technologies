@@ -653,7 +653,7 @@ export default function MorphingWaveAnimation({
       animRefs.current.rafId = requestAnimationFrame(render);
     };
 
-    animRefs.current.rafId = requestAnimationFrame(render);
+    render(0);
 
     return () => {
       if (animRefs.current.rafId) {
@@ -696,13 +696,14 @@ export default function MorphingWaveAnimation({
 
   return (
     <div
-      className={`relative w-full h-full flex items-center justify-center select-none ${className}`}
+      className={`relative w-full h-full flex items-center justify-center select-none overflow-visible ${className}`}
     >
       <svg
         ref={svgRef}
         viewBox="-285 -285 570 570"
         preserveAspectRatio="xMidYMid meet"
-        className="w-full h-full max-h-[660px] select-none cursor-grab active:cursor-grabbing touch-none"
+        style={{ overflow: 'visible' }}
+        className="w-full h-full max-h-[660px] overflow-visible select-none cursor-grab active:cursor-grabbing touch-none"
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture?.(e.pointerId);
           onPointerDown(e.clientX, e.clientY);
@@ -718,10 +719,10 @@ export default function MorphingWaveAnimation({
         <defs>
           <filter
             id="wave-soft-glow"
-            x="-20%"
-            y="-20%"
-            width="140%"
-            height="140%"
+            x="-60%"
+            y="-60%"
+            width="220%"
+            height="220%"
           >
             <feDropShadow
               dx="0"

@@ -59,7 +59,6 @@ let memorySmtpStatus: SmtpStatusInfo = {
   from: "",
   hasAuth: false,
 };
-let memoryHydrated = false;
 let hydrateInFlight: Promise<boolean> | null = null;
 let lastTouchSentAt = 0;
 
@@ -81,10 +80,6 @@ export function subscribe(listener: () => void): () => void {
   };
 }
 
-export function isAdminHydrated(): boolean {
-  return memoryHydrated;
-}
-
 export function getSmtpStatusClient(): SmtpStatusInfo {
   return memorySmtpStatus;
 }
@@ -104,7 +99,6 @@ export async function hydrateAdminStore(force = false): Promise<boolean> {
       if (!sessionRes.ok) {
         memorySession = null;
         memoryUser = null;
-        memoryHydrated = true;
         notify();
         return false;
       }
@@ -120,7 +114,6 @@ export async function hydrateAdminStore(force = false): Promise<boolean> {
       if (!sessionData.authenticated || !resolvedUser) {
         memorySession = null;
         memoryUser = null;
-        memoryHydrated = true;
         notify();
         return false;
       }
@@ -168,12 +161,10 @@ export async function hydrateAdminStore(force = false): Promise<boolean> {
         }
       }
 
-      memoryHydrated = true;
       notify();
       return true;
     } catch (err) {
       console.error("Failed to hydrate admin store:", err);
-      memoryHydrated = true;
       notify();
       return false;
     } finally {
@@ -286,7 +277,6 @@ export async function extendSession(): Promise<void> {
 export async function logout(): Promise<void> {
   memorySession = null;
   memoryUser = null;
-  memoryHydrated = false;
   try {
     await fetch("/api/auth/logout", {
       method: "POST",
@@ -304,12 +294,15 @@ export function getInquiries(): Inquiry[] {
   return memoryInquiries;
 }
 
-export function getInquiryById(id: string): Inquiry | undefined {
-  return memoryInquiries.find((item) => item.id === id);
-}
-
 export async function addInquiry(
-  inquiry: Partial<Inquiry> & { name: string; email: string; message: string; company?: string }
+  inquiry: Partial<Inquiry> & {
+    name: string;
+    email: string;
+    message: string;
+    company?: string;
+    consentAccepted?: boolean;
+    consentVersion?: string;
+  }
 ): Promise<Inquiry | null> {
   const endpoint = isAuthenticated() ? "/api/admin/inquiries" : "/api/inquiries";
   const res = await fetch(endpoint, {
@@ -377,8 +370,6 @@ export function updateInquiryArchitect(id: string, architect: string): void {
   );
 }
 
-export const assignInquiryArchitect = updateInquiryArchitect;
-
 export function updateInquiryPriority(id: string, priority: InquiryPriority): void {
   void patchInquiry(id, { priority }, (item) => ({ ...item, priority }));
 }
@@ -435,10 +426,6 @@ export function deleteInquiry(id: string): void {
 
 export function getProjects(): CaseStudy[] {
   return memoryProjects;
-}
-
-export function getProjectById(id: string): CaseStudy | undefined {
-  return memoryProjects.find((item) => item.id === id);
 }
 
 export function addProject(project: Omit<CaseStudy, "id" | "updatedAt">): CaseStudy {

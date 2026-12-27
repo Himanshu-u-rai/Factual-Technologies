@@ -4,9 +4,12 @@ import { cache } from "react";
 import { cacheLife, cacheTag } from "next/cache";
 import { connection } from "next/server";
 import { loadMergedSiteContent } from "@/lib/server/content";
+import { loadPublishedArticles } from "@/lib/server/articles";
+import type { BlogArticle } from "@/lib/articles-shared";
 import { DEFAULT_SITE_CONTENT, type FullSiteContent } from "@/lib/site-defaults";
 
 export const PUBLIC_SITE_CONTENT_CACHE_TAG = "public-site-content";
+export const PUBLIC_ARTICLES_CACHE_TAG = "public-articles";
 
 async function fetchSanitizedPublicContent(): Promise<{
   content: FullSiteContent;
@@ -63,4 +66,25 @@ export const getPublicSiteContent = cache(async (): Promise<FullSiteContent> => 
     return DEFAULT_SITE_CONTENT;
   }
   return getCachedPublicSiteContent();
+});
+
+async function getCachedPublicHomeArticles(limit: number): Promise<BlogArticle[]> {
+  "use cache";
+  cacheTag(PUBLIC_ARTICLES_CACHE_TAG);
+  const articles = await loadPublishedArticles();
+  cacheLife({
+    stale: 60,
+    revalidate: 15,
+    expire: 600,
+  });
+  return articles.slice(0, limit);
+}
+
+/** Loads latest published articles for homepage Insights with cacheComponents safety. */
+export const getPublicHomeArticles = cache(async (limit = 6): Promise<BlogArticle[]> => {
+  if (!process.env.DATABASE_URL) {
+    await connection();
+    return loadPublishedArticles().then((items) => items.slice(0, limit));
+  }
+  return getCachedPublicHomeArticles(limit);
 });

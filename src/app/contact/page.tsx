@@ -28,9 +28,9 @@ export const metadata: Metadata = buildPageMetadata({
 
 function ContactPageFallback() {
   return (
-    <div className="w-full bg-white text-slate-900">
-      <section className="pt-32 pb-16 sm:pt-40 sm:pb-20 border-b border-slate-200/70 bg-white">
-        <div className="max-w-5xl mx-auto px-6">
+    <div className="w-full overflow-x-clip bg-transparent text-slate-900" aria-busy="true">
+      <section className="pt-28 pb-14 sm:pt-36 sm:pb-24 bg-[#F8FAFC]/70 border-b border-slate-200/80">
+        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12">
           <Breadcrumbs
             items={[
               { name: "Home", href: "/" },
@@ -38,19 +38,18 @@ function ContactPageFallback() {
             ]}
             className="mb-6"
           />
-          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-slate-950 leading-[1.08] [text-wrap:balance] max-w-3xl">
-            Tell us what you are building
-          </h1>
-          <p className="mt-6 font-sans text-base sm:text-lg leading-relaxed text-slate-600 max-w-2xl [text-wrap:pretty]">
-            Share your technical goals, timeline, and stack. An engineering partner will reply within four business hours.
-          </p>
-        </div>
-      </section>
-      <section className="py-16 sm:py-24 bg-slate-50/40 border-b border-slate-200/70">
-        <div className="max-w-7xl mx-auto px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 animate-pulse">
-            <div className="lg:col-span-5 h-96 rounded-2xl bg-slate-100" />
-            <div className="lg:col-span-7 h-[520px] bg-white border-t-2 border-slate-200 p-7 sm:p-10" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 xl:gap-16 items-start animate-pulse">
+            <div className="lg:col-span-5 space-y-6">
+              <div className="h-7 w-52 rounded-full bg-slate-200/70" />
+              <h1 className="font-display text-4xl sm:text-5xl font-semibold tracking-tight text-slate-950 leading-[1.07]">
+                Tell us what you are building
+              </h1>
+              <p className="font-sans text-base sm:text-lg leading-relaxed text-slate-600 max-w-xl">
+                Share your technical goals, timeline, and stack. An engineering partner will reply within four business hours.
+              </p>
+              <div className="h-72 rounded-2xl sm:rounded-[24px] bg-slate-900/10" />
+            </div>
+            <div className="lg:col-span-7 h-[640px] rounded-2xl sm:rounded-[24px] bg-white border border-slate-200/80 p-6 sm:p-10" />
           </div>
         </div>
       </section>

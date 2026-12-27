@@ -62,6 +62,8 @@ test("validatePasswordStrength and sanitizeSafeUrl enforce security constraints"
 
   assert.equal(sanitizeSafeUrl("https://factualtechnologies.tech/blog"), "https://factualtechnologies.tech/blog");
   assert.equal(sanitizeSafeUrl("/work/case-study"), "/work/case-study");
+  assert.equal(sanitizeSafeUrl("#suite-comparison"), "#suite-comparison");
+  assert.equal(sanitizeSafeUrl("#<script>alert(1)", ""), "");
   assert.equal(sanitizeSafeUrl("javascript:alert(1)", ""), "");
   assert.equal(sanitizeSafeUrl("javajavascript:script:alert(1)", ""), "");
   assert.equal(sanitizeSafeUrl("data:text/html,<script>alert(1)</script>", ""), "");

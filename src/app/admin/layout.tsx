@@ -1,44 +1,41 @@
 'use client';
 
-import React, { useEffect, useState, useCallback, useRef } from "react";
+import React, { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Inbox,
-  FolderKanban,
-  ShieldCheck,
-  Settings as SettingsIcon,
-  ExternalLink,
-  LogOut,
-  Menu,
-  X,
-  ChevronRight,
-  Shield,
-  Activity,
-  CheckCircle2,
-  AlertTriangle,
-  Clock,
-  Search,
-  Command,
-  Sliders,
-  Eye,
-  RefreshCcw,
-  Compass,
-  FileText,
-  Key,
-  User,
-  Building,
   ChevronDown,
-  BarChart3,
-  Briefcase,
-  Layers,
-  Globe,
-  Mail,
-  History,
-  Phone,
-  BookOpen,
+  ChevronRight,
+  Command,
+  ExternalLink,
+  Menu,
+  RefreshCcw,
+  Search,
+  X,
 } from "lucide-react";
+import {
+  PiBookOpenTextDuotone as BookOpen,
+  PiBriefcaseDuotone as Briefcase,
+  PiChartBarDuotone as BarChart3,
+  PiClockCounterClockwiseDuotone as History,
+  PiCompassDuotone as Compass,
+  PiEnvelopeDuotone as Mail,
+  PiFileTextDuotone as FileText,
+  PiFoldersDuotone as FolderKanban,
+  PiGearSixDuotone as SettingsIcon,
+  PiGlobeDuotone as Globe,
+  PiKeyDuotone as Key,
+  PiPhoneCallDuotone as Phone,
+  PiShieldCheckDuotone as ShieldCheck,
+  PiShieldDuotone as Shield,
+  PiSignOutDuotone as LogOut,
+  PiSlidersHorizontalDuotone as Sliders,
+  PiSquaresFourDuotone as LayoutDashboard,
+  PiStackDuotone as Layers,
+  PiTrayDuotone as Inbox,
+  PiUserCircleDuotone as User,
+  PiWarningDuotone as AlertTriangle,
+} from "react-icons/pi";
 import {
   isAuthenticated,
   hydrateAdminStore,
@@ -54,6 +51,7 @@ import {
   AdminUserProfile,
 } from "@/lib/admin-store";
 import { bootstrapSiteStore } from "@/lib/site-store";
+import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
 
 interface AdminLayoutProps {
@@ -363,6 +361,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       label: "Global Layout & Banner",
       route: "Site-Wide",
       icon: Globe,
+      badge: null,
+    },
+    {
+      tab: "legal_compliance",
+      label: "Legal, Privacy & DPDP",
+      route: "/privacy & /terms",
+      icon: ShieldCheck,
       badge: null,
     },
     {
@@ -686,7 +691,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               <span className="font-bold text-slate-950 font-display tracking-tight text-base group-hover:text-blue-600 transition-colors">
                 Factual
               </span>
-              <span className="text-[10px] font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md">
+              <span className="text-xs font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md">
                 Console
               </span>
             </div>
@@ -695,7 +700,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
         {/* Navigation List */}
         <div className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto custom-scrollbar">
-          <div className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+          <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
             Navigation
           </div>
 
@@ -728,7 +733,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[10px] px-2 py-0.5 rounded-md tabular-nums font-semibold transition-colors ${
+                  className={`text-xs px-2 py-0.5 rounded-md tabular-nums font-semibold transition-colors ${
                     pathname === "/admin"
                       ? "bg-blue-600 text-white"
                       : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -756,7 +761,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                       key={subpage.tab}
                       type="button"
                       onClick={() => handleSelectSubpage(subpage.tab)}
-                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
+                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
                         isSubActive
                           ? "bg-blue-50 text-blue-700 font-bold border border-blue-200/80 shadow-2xs"
                           : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70 border border-transparent"
@@ -764,7 +769,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <SubIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${
+                          className={`w-4 h-4 shrink-0 ${
                             isSubActive ? "text-blue-600" : "text-slate-400"
                           }`}
                         />
@@ -773,7 +778,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                       {subpage.badge && (
                         <span
-                          className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
+                          className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
                             isSubActive
                               ? "bg-blue-600 text-white"
                               : "bg-slate-100 text-slate-600 border border-slate-200/70"
@@ -902,7 +907,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
               <span className="font-bold text-slate-950 font-display tracking-tight text-base">
                 Factual
               </span>
-              <span className="font-mono text-[10px] font-bold uppercase text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+              <span className="font-mono text-xs font-bold uppercase text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
                 Console
               </span>
             </div>
@@ -944,7 +949,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
               <div className="flex items-center gap-2">
                 <span
-                  className={`text-[10px] font-mono px-2 py-0.5 rounded-full font-semibold ${
+                  className={`text-xs font-mono px-2 py-0.5 rounded-full font-semibold ${
                     pathname === "/admin"
                       ? "bg-blue-600 text-white"
                       : "bg-blue-50 text-blue-700 border border-blue-200"
@@ -972,7 +977,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                       key={subpage.tab}
                       type="button"
                       onClick={() => handleSelectSubpage(subpage.tab)}
-                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-left transition-all cursor-pointer ${
+                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-left transition-all cursor-pointer ${
                         isSubActive
                           ? "bg-blue-50 text-blue-700 font-bold border border-blue-200/80"
                           : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
@@ -980,7 +985,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <SubIcon
-                          className={`w-3.5 h-3.5 shrink-0 ${
+                          className={`w-4 h-4 shrink-0 ${
                             isSubActive ? "text-blue-600" : "text-slate-400"
                           }`}
                         />
@@ -989,7 +994,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
                       {subpage.badge && (
                         <span
-                          className={`text-[9px] font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
+                          className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
                             isSubActive
                               ? "bg-blue-600 text-white"
                               : "bg-slate-100 text-slate-600 border border-slate-200/70"
@@ -1121,7 +1126,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page Content Viewport */}
-        <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-7xl w-full mx-auto">
+        <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-[1360px] w-full mx-auto">
           {children}
         </main>
       </div>
@@ -1153,20 +1158,22 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </p>
 
             <div className="flex items-center justify-end gap-3 pt-2">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={handleConfirmLogout}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/80 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 Log Out Now
-              </button>
-              <button
+              </Button>
+              <Button
                 type="button"
+                variant="primary"
+                size="sm"
                 onClick={handleExtendSession}
-                className="min-h-[44px] px-5 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-xs transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2"
               >
                 Extend Session
-              </button>
+              </Button>
             </div>
           </div>
         </div>
@@ -1191,17 +1198,18 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">
-              <button
+              <Button
                 type="button"
+                variant="outline"
+                size="sm"
                 onClick={() => setActiveOverlay("none")}
-                className="min-h-[40px] px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50 transition-colors cursor-pointer"
               >
                 Cancel
-              </button>
+              </Button>
               <button
                 type="button"
                 onClick={handleConfirmLogout}
-                className="min-h-[40px] px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+                className="min-h-[44px] px-5 py-2 rounded-full bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs sm:text-sm font-medium shadow-xs transition-colors cursor-pointer"
               >
                 Confirm Sign Out
               </button>

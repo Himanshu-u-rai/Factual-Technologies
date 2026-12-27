@@ -18,15 +18,15 @@ export function Logo({
 }: LogoProps) {
   // Dimensions for the mark
   const dimensions = {
-    sm: { width: 24, height: 31, logoH: 'h-6', text: 'text-base' },
-    md: { width: 30, height: 39, logoH: 'h-7', text: 'text-lg' },
-    lg: { width: 38, height: 49, logoH: 'h-9', text: 'text-xl' },
+    sm: { width: 28, height: 36, logoH: 'h-7', text: 'text-[17px]' },
+    md: { width: 35, height: 45, logoH: 'h-8 sm:h-9', text: 'text-[17px] sm:text-xl' },
+    lg: { width: 42, height: 54, logoH: 'h-10', text: 'text-xl sm:text-[22px]' },
   }[size];
 
   const isDark = variant === 'dark';
 
   return (
-    <div className={`inline-flex items-center gap-3 select-none ${className}`}>
+    <div className={`inline-flex items-center gap-2.5 sm:gap-3 select-none ${className}`}>
       {/* 3D Isometric "F" Mark */}
       <div className={`relative flex items-center justify-center shrink-0 ${dimensions.logoH}`}>
         <Image
@@ -35,15 +35,15 @@ export function Logo({
           width={dimensions.width}
           height={dimensions.height}
           priority
-          className="object-contain h-full w-auto transition-transform duration-200 group-hover:scale-105"
+          className="object-contain h-full w-auto"
         />
       </div>
 
       {/* Wordmark */}
       {showText && (
-        <div className="flex items-baseline tracking-tight">
+        <div className="flex items-baseline tracking-tight whitespace-nowrap leading-tight">
           <span
-            className={`font-bold transition-colors ${
+            className={`font-semibold transition-colors ${
               isDark ? 'text-white' : 'text-slate-900 group-hover:text-black'
             } ${dimensions.text}`}
           >

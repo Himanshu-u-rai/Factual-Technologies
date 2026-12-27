@@ -131,7 +131,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
           className="my-6 rounded-xl border border-slate-200 bg-slate-950 text-slate-100 overflow-hidden"
         >
           {lang && (
-            <div className="px-4 py-1.5 bg-slate-900 border-b border-slate-800 text-[11px] font-mono uppercase tracking-wider text-slate-400">
+            <div className="px-4 py-1.5 bg-slate-900 border-b border-slate-800 text-xs font-medium tracking-[0.01em] text-slate-300">
               {lang}
             </div>
           )}
@@ -158,7 +158,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
           <h2
             key={keyCounter++}
             id={id}
-            className="scroll-mt-28 font-display text-2xl sm:text-3xl font-bold text-slate-950 tracking-tight mt-10 mb-4"
+            className="scroll-mt-28 font-display text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight mt-10 mb-4"
           >
             {renderInlineTokens(headingMatch[2])}
           </h2>
@@ -168,7 +168,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
           <h3
             key={keyCounter++}
             id={id}
-            className="scroll-mt-28 font-display text-xl font-bold text-slate-950 tracking-tight mt-8 mb-3"
+            className="scroll-mt-28 font-display text-xl font-semibold text-slate-950 tracking-tight mt-8 mb-3"
           >
             {renderInlineTokens(headingMatch[2])}
           </h3>
@@ -260,7 +260,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
       blocks.push(
         <blockquote
           key={keyCounter++}
-          className="my-6 border-l-2 border-slate-900 pl-5 py-1 text-slate-800 italic text-base sm:text-lg leading-[1.65]"
+          className="my-6 border-l-2 border-slate-900 pl-5 py-1 text-slate-800 font-medium text-base sm:text-lg leading-[1.65]"
         >
           {renderInlineTokens(quoteLines.join(" "))}
         </blockquote>

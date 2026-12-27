@@ -3,61 +3,191 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useInitialSiteContent } from "@/components/providers/SiteContentProvider";
 import {
+  DEFAULT_APPROACH,
+  DEFAULT_BOX_GRID,
+  DEFAULT_DEPTH_CAROUSEL,
+  DEFAULT_DRIFT_WALL,
+  DEFAULT_ENGAGEMENT_BENEFITS,
+  DEFAULT_FAQ_INTRO,
+  DEFAULT_LATEST_INSIGHTS,
+  DEFAULT_MANIFESTO,
+  DEFAULT_PRELOADER,
+  DEFAULT_SCROLL_STACK,
   DEFAULT_SITE_CONTENT,
+  DEFAULT_DESIGN_GALLERY,
+  DEFAULT_DESIGN_GALLERY_ITEMS,
+  DEFAULT_TESTIMONIALS_SECTION,
+  DEFAULT_WORKFLOW_STAGE,
+  DEFAULT_WORK_CARD,
+  DEFAULT_WORK_SECTION,
+  MASONRY_PRESETS,
+  SCROLL_STACK_PRESETS,
   mergeSiteContent,
   type AboutPageContent,
   type AboutValueContent,
+  type ApproachCardItem,
+  type ApproachCardTheme,
+  type ApproachSectionConfig,
+  type ApproachVisualKind,
+  type BoxGridConfig,
   type ContactPageContent,
   type ContactTimelineContent,
   type CTABannerContent,
+  type DataPurposeItem,
+  type DesignGalleryConfig,
+  type DesignGalleryItem,
+  type DriftWallConfig,
+  type DriftWallDirection,
+  type EngagementBenefitItem,
+  type EngagementBenefitsConfig,
   type FAQContent,
+  type FaqIntroConfig,
+  type DepthCarouselConfig,
+  type DepthCarouselEase,
+  type DepthCarouselTiltDirection,
   type FullSiteContent,
   type HeroContent,
   type InboundMessage,
+  type LatestInsightsConfig,
+  type LegalComplianceContent,
+  type ManifestoBadgeItem,
+  type ManifestoBadgeTone,
+  type ManifestoMetricItem,
+  type ManifestoSectionConfig,
+  type MasonryAnimateFrom,
+  type MasonryCaptionsMode,
+  type MasonryColumnsMode,
+  type MasonryHoverEffect,
+  type MasonryPreset,
+  type MasonryPresetValues,
   type NavLinkContent,
+  type PreloaderConfig,
+  type PreloaderCounterPosition,
+  type PreloaderProgressPosition,
+  type PreloaderReducedFallback,
+  type PreloaderSlideDirection,
+  type PreloaderStairsDirection,
+  type PreloaderStairsFrom,
+  type PreloaderTheme,
+  type PreloaderVariant,
   type ProcessStepContent,
   type ProjectContent,
+  type ScrollStackConfig,
+  type ScrollStackPreset,
+  type ScrollStackPresetValues,
   type ServiceContent,
   type ServiceMetricContent,
   type ServicesPageContent,
+  type ShapeGridShape,
   type SiteMetaContent,
   type SiteSnapshot,
-  type StatContent,
   type StrategicPillarContent,
   type TechStackContent,
   type TestimonialContent,
+  type TestimonialsSectionConfig,
+  type TiltedCardAxis,
+  type TiltedCardConfig,
   type VisionMissionContent,
   type WaveAnimationConfig,
   type WorkPageContent,
+  type WorkSectionConfig,
+  type WorkflowMiniCard,
+  type WorkflowStageConfig,
+  type WorkflowTabItem,
 } from "@/lib/site-defaults";
 
 export {
+  DEFAULT_APPROACH,
+  DEFAULT_BOX_GRID,
+  DEFAULT_DEPTH_CAROUSEL,
+  DEFAULT_DRIFT_WALL,
+  DEFAULT_ENGAGEMENT_BENEFITS,
+  DEFAULT_FAQ_INTRO,
+  DEFAULT_LATEST_INSIGHTS,
+  DEFAULT_MANIFESTO,
+  DEFAULT_PRELOADER,
+  DEFAULT_SCROLL_STACK,
   DEFAULT_SITE_CONTENT,
+  DEFAULT_DESIGN_GALLERY,
+  DEFAULT_DESIGN_GALLERY_ITEMS,
+  DEFAULT_TESTIMONIALS_SECTION,
+  DEFAULT_WORKFLOW_STAGE,
+  DEFAULT_WORK_CARD,
+  DEFAULT_WORK_SECTION,
+  MASONRY_PRESETS,
+  SCROLL_STACK_PRESETS,
   mergeSiteContent,
   type AboutPageContent,
   type AboutValueContent,
+  type ApproachCardItem,
+  type ApproachCardTheme,
+  type ApproachSectionConfig,
+  type ApproachVisualKind,
+  type BoxGridConfig,
   type ContactPageContent,
   type ContactTimelineContent,
   type CTABannerContent,
+  type DataPurposeItem,
+  type DesignGalleryConfig,
+  type DesignGalleryItem,
+  type DriftWallConfig,
+  type DriftWallDirection,
+  type EngagementBenefitItem,
+  type EngagementBenefitsConfig,
   type FAQContent,
+  type FaqIntroConfig,
+  type DepthCarouselConfig,
+  type DepthCarouselEase,
+  type DepthCarouselTiltDirection,
   type FullSiteContent,
   type HeroContent,
   type InboundMessage,
+  type LatestInsightsConfig,
+  type LegalComplianceContent,
+  type ManifestoBadgeItem,
+  type ManifestoBadgeTone,
+  type ManifestoMetricItem,
+  type ManifestoSectionConfig,
+  type MasonryAnimateFrom,
+  type MasonryCaptionsMode,
+  type MasonryColumnsMode,
+  type MasonryHoverEffect,
+  type MasonryPreset,
+  type MasonryPresetValues,
   type NavLinkContent,
+  type PreloaderConfig,
+  type PreloaderCounterPosition,
+  type PreloaderProgressPosition,
+  type PreloaderReducedFallback,
+  type PreloaderSlideDirection,
+  type PreloaderStairsDirection,
+  type PreloaderStairsFrom,
+  type PreloaderTheme,
+  type PreloaderVariant,
   type ProcessStepContent,
   type ProjectContent,
+  type ScrollStackConfig,
+  type ScrollStackPreset,
+  type ScrollStackPresetValues,
   type ServiceContent,
   type ServiceMetricContent,
   type ServicesPageContent,
+  type ShapeGridShape,
   type SiteMetaContent,
   type SiteSnapshot,
-  type StatContent,
   type StrategicPillarContent,
   type TechStackContent,
   type TestimonialContent,
+  type TestimonialsSectionConfig,
+  type TiltedCardAxis,
+  type TiltedCardConfig,
   type VisionMissionContent,
   type WaveAnimationConfig,
   type WorkPageContent,
+  type WorkSectionConfig,
+  type WorkflowMiniCard,
+  type WorkflowStageConfig,
+  type WorkflowTabItem,
 };
 
 const EVENT_NAME = "factual:site_content_updated";
@@ -435,24 +565,6 @@ export function useSiteContent() {
     mutateContent((current) => ({ ...current, hero: { ...current.hero, ...updates } }));
   };
 
-  const updateStats = (stats: StatContent[]) => {
-    mutateContent((current) => ({ ...current, stats }));
-  };
-
-  const addStat = (stat: Omit<StatContent, "id">) => {
-    mutateContent((current) => ({
-      ...current,
-      stats: [...current.stats, { ...stat, id: `stat-${Date.now()}` }],
-    }));
-  };
-
-  const deleteStat = (id: string) => {
-    mutateContent((current) => ({
-      ...current,
-      stats: current.stats.filter((s) => s.id !== id),
-    }));
-  };
-
   const updateServices = (services: ServiceContent[]) => {
     mutateContent((current) => ({ ...current, services }));
   };
@@ -752,6 +864,93 @@ export function useSiteContent() {
     }));
   };
 
+  const updateDepthCarousel = (updates: Partial<DepthCarouselConfig>) =>
+    updateSection("depthCarousel", DEFAULT_DEPTH_CAROUSEL, updates);
+
+  const updateScrollStack = (updates: Partial<ScrollStackConfig>) => {
+    mutateContent((current) => ({
+      ...current,
+      scrollStack: {
+        ...(current.scrollStack || DEFAULT_SCROLL_STACK),
+        ...updates,
+      },
+    }));
+  };
+
+  const updateSection = <
+    K extends
+      | "boxGrid"
+      | "workCard"
+      | "preloader"
+      | "depthCarousel"
+      | "manifesto"
+      | "approach"
+      | "workflowStage"
+      | "workSection"
+      | "designGallery"
+      | "testimonialsSection"
+      | "engagementBenefits"
+      | "latestInsights"
+      | "faqIntro",
+  >(
+    key: K,
+    fallback: NonNullable<FullSiteContent[K]>,
+    updates: Partial<NonNullable<FullSiteContent[K]>>
+  ) => {
+    mutateContent((current) => ({
+      ...current,
+      [key]: {
+        ...(current[key] || fallback),
+        ...updates,
+      },
+    }));
+  };
+
+  const updateBoxGrid = (updates: Partial<BoxGridConfig>) =>
+    updateSection("boxGrid", DEFAULT_BOX_GRID, updates);
+
+  const updateWorkCard = (updates: Partial<TiltedCardConfig>) =>
+    updateSection("workCard", DEFAULT_WORK_CARD, updates);
+
+  const updatePreloader = (updates: Partial<PreloaderConfig>) =>
+    updateSection("preloader", DEFAULT_PRELOADER, updates);
+
+  const updateManifesto = (updates: Partial<ManifestoSectionConfig>) =>
+    updateSection("manifesto", DEFAULT_MANIFESTO, updates);
+
+  const updateApproach = (updates: Partial<ApproachSectionConfig>) =>
+    updateSection("approach", DEFAULT_APPROACH, updates);
+
+  const updateWorkflowStage = (updates: Partial<WorkflowStageConfig>) =>
+    updateSection("workflowStage", DEFAULT_WORKFLOW_STAGE, updates);
+
+  const updateWorkSection = (updates: Partial<WorkSectionConfig>) =>
+    updateSection("workSection", DEFAULT_WORK_SECTION, updates);
+  const updateDesignGallery = (updates: Partial<DesignGalleryConfig>) =>
+    updateSection("designGallery", DEFAULT_DESIGN_GALLERY, updates);
+
+  const updateTestimonialsSection = (updates: Partial<TestimonialsSectionConfig>) =>
+    updateSection("testimonialsSection", DEFAULT_TESTIMONIALS_SECTION, updates);
+
+  const updateEngagementBenefits = (updates: Partial<EngagementBenefitsConfig>) =>
+    updateSection("engagementBenefits", DEFAULT_ENGAGEMENT_BENEFITS, updates);
+
+  const updateLatestInsights = (updates: Partial<LatestInsightsConfig>) =>
+    updateSection("latestInsights", DEFAULT_LATEST_INSIGHTS, updates);
+
+  const updateFaqIntro = (updates: Partial<FaqIntroConfig>) =>
+    updateSection("faqIntro", DEFAULT_FAQ_INTRO, updates);
+
+  const updateDriftWall = (updates: Partial<DriftWallConfig>) => {
+    mutateContent((current) => ({
+      ...current,
+      driftWall: {
+        ...(current.driftWall || DEFAULT_DRIFT_WALL),
+        ...updates,
+      },
+    }));
+  };
+
   const updateClients = (clients: string[]) => {
     mutateContent((current) => ({ ...current, clients }));
   };
@@ -761,6 +960,19 @@ export function useSiteContent() {
       ...current,
       meta: { ...current.meta, ...metaUpdates },
     }));
+  };
+
+  const updateLegal = (
+    legalUpdates: Partial<LegalComplianceContent>,
+    options?: { immediate?: boolean; reason?: string }
+  ) => {
+    mutateContent(
+      (current) => ({
+        ...current,
+        legal: { ...current.legal, ...legalUpdates },
+      }),
+      options
+    );
   };
 
   const addNavLink = (link: Omit<NavLinkContent, "id">) => {
@@ -997,9 +1209,6 @@ export function useSiteContent() {
     isLoaded,
     snapshots,
     updateHero,
-    updateStats,
-    addStat,
-    deleteStat,
     updateServices,
     addService,
     deleteService,
@@ -1032,8 +1241,24 @@ export function useSiteContent() {
     deleteTestimonial,
     updateCtaBanner,
     updateTechStack,
+    updateDepthCarousel,
+    updateScrollStack,
+    updateDriftWall,
+    updateBoxGrid,
+    updateWorkCard,
+    updatePreloader,
+    updateManifesto,
+    updateApproach,
+    updateWorkflowStage,
+    updateWorkSection,
+    updateDesignGallery,
+    updateTestimonialsSection,
+    updateEngagementBenefits,
+    updateLatestInsights,
+    updateFaqIntro,
     updateClients,
     updateMeta,
+    updateLegal,
     addNavLink,
     updateNavLink,
     deleteNavLink,

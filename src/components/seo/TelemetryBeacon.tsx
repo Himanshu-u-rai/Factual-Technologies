@@ -1,20 +1,34 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
+import { CONSENT_CHANGED_EVENT, hasAnalyticsConsent } from "@/lib/legal";
+import { useSiteContent } from "@/lib/site-store";
 
 /**
  * First-party privacy-safe route & referrer beacon (zero cookies, zero IPs, zero third-party requests).
- * Feeds the Admin SEO & AI Referral breakdown across Google, ChatGPT, Perplexity, Claude, and Bing.
+ * Respects India DPDP opt-in consent whenever the site consent notice banner is active.
  */
 export default function TelemetryBeacon() {
   const pathname = usePathname();
+  const { content } = useSiteContent();
+  const legal = content.legal;
   const lastTrackedRef = useRef<string | null>(null);
+  const [consentTick, setConsentTick] = useState(0);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onConsentChange = () => setConsentTick((prev) => prev + 1);
+    window.addEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+    return () => window.removeEventListener(CONSENT_CHANGED_EVENT, onConsentChange);
+  }, []);
 
   useEffect(() => {
     if (!pathname || pathname.startsWith("/admin")) return;
-    if (lastTrackedRef.current === pathname) return;
-    lastTrackedRef.current = pathname;
+    if (!hasAnalyticsConsent(legal.policyVersion, legal.bannerEnabled !== false)) return;
+    const trackKey = `${pathname}:${legal.policyVersion}`;
+    if (lastTrackedRef.current === trackKey) return;
+    lastTrackedRef.current = trackKey;
 
     const searchParams =
       typeof window !== "undefined" ? new URLSearchParams(window.location.search) : null;
@@ -31,7 +45,7 @@ export default function TelemetryBeacon() {
       }),
       keepalive: true,
     }).catch(() => {});
-  }, [pathname]);
+  }, [pathname, legal.policyVersion, legal.bannerEnabled, consentTick]);
 
   return null;
 }

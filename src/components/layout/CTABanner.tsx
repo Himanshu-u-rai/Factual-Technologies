@@ -3,6 +3,7 @@
 import React from 'react';
 import { Check } from 'lucide-react';
 import Button from '@/components/ui/Button';
+import { ClipReveal, ScrollStage } from '@/components/motion-primitives';
 
 export interface CTABannerProps {
   badge?: string;
@@ -35,48 +36,56 @@ export function CTABanner({
   ];
 
   return (
-    <div className={`w-full max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 ${className}`.trim()}>
-      <div className="rounded-2xl bg-slate-950 text-white p-8 sm:p-12 md:p-14 border border-slate-800">
-        <div className="max-w-2xl">
-          <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-white leading-[1.15] [text-wrap:balance]">
-            {title}
-          </h2>
+    <div className={`max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 py-10 sm:py-20 ${className}`.trim()}>
+      <ScrollStage>
+        <div className="rounded-2xl sm:rounded-3xl bg-slate-950 text-white p-6 sm:p-10 lg:p-14 border border-slate-800 hover:border-slate-700 transition-colors duration-300">
+          <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-8 lg:gap-12">
+            <div className="max-w-2xl">
+              <ClipReveal duration={0.6}>
+                <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-semibold tracking-tight text-white leading-[1.12] [text-wrap:balance]">
+                  {title}
+                </h2>
+              </ClipReveal>
 
-          <p className="mt-4 font-sans text-base sm:text-lg text-slate-300 max-w-xl leading-relaxed [text-wrap:pretty]">
-            {displayDescription}
-          </p>
+              <ClipReveal delay={0.08} duration={0.58}>
+                <p className="mt-4 font-sans text-base sm:text-lg text-slate-200 max-w-2xl leading-relaxed [text-wrap:pretty]">
+                  {displayDescription}
+                </p>
+              </ClipReveal>
+            </div>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-            <Button
-              href={buttonHref}
-              variant="inverted"
-              size="lg"
-              className="w-full sm:w-auto"
-            >
-              {buttonText}
-            </Button>
-            {secondaryCtaText && (
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0 lg:pb-1">
               <Button
-                href={secondaryCtaHref}
-                variant="outline-dark"
+                href={buttonHref}
+                variant="inverted"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                {secondaryCtaText}
+                {buttonText}
               </Button>
-            )}
+              {secondaryCtaText && (
+                <Button
+                  href={secondaryCtaHref}
+                  variant="outline-dark"
+                  size="lg"
+                  className="w-full sm:w-auto"
+                >
+                  {secondaryCtaText}
+                </Button>
+              )}
+            </div>
           </div>
 
-          <div className="mt-10 pt-6 border-t border-slate-800/80 flex flex-wrap items-center gap-x-8 gap-y-3 text-sm text-slate-300">
+          <div className="mt-10 pt-6 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-8 text-sm sm:text-base text-slate-200">
             {highlights.map((item, idx) => (
-              <div key={idx} className="flex items-center gap-2">
-                <Check className="w-4 h-4 text-slate-400 shrink-0" />
+              <div key={idx} className="flex items-center gap-2.5">
+                <Check className="w-4 h-4 text-blue-400 shrink-0" />
                 <span>{item}</span>
               </div>
             ))}
           </div>
         </div>
-      </div>
+      </ScrollStage>
     </div>
   );
 }

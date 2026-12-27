@@ -13,12 +13,6 @@ export interface NavLink {
   href: string;
 }
 
-export interface StatItem {
-  value: string;
-  label: string;
-}
-export type Stat = StatItem;
-
 export interface Service {
   title: string;
   description: string;
@@ -50,7 +44,6 @@ export interface TechStackCategory {
   name: string;
   items: string[];
 }
-export type TechCategory = TechStackCategory;
 
 export interface ProcessStep {
   step: string;
@@ -74,13 +67,6 @@ export const navLinks: NavLink[] = [
   { label: "Blog", href: "/blog" },
   { label: "About", href: "/about" },
   { label: "Contact", href: "/contact" },
-];
-
-export const stats: StatItem[] = [
-  { value: "Senior", label: "Staff & principal engineers on every project" },
-  { value: "Weekly", label: "Working staging builds, zero account layers" },
-  { value: "Full IP", label: "Code authored directly in your repositories" },
-  { value: "SOC2", label: "Security checks integrated into CI pipelines" },
 ];
 
 export const services: Service[] = [

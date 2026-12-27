@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
+import { revalidateTag } from "next/cache";
 import { BlogArticle } from "@/lib/articles-shared";
+import { PUBLIC_ARTICLES_CACHE_TAG } from "@/lib/server/public-content";
 import { requireAdmin } from "@/lib/server/auth";
 import {
   DbArticleRow,
@@ -87,6 +89,7 @@ export async function POST(req: Request) {
   );
 
   const created = mapRowToBlogArticle(inserted.rows[0]);
+  revalidateTag(PUBLIC_ARTICLES_CACHE_TAG, { expire: 0 });
   await recordAuditLog({
     actor: auth.admin.email,
     category: "CMS",

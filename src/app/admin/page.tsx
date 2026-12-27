@@ -1,7 +1,8 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, useRef, useCallback } from "react";
-import Link from "next/link";
+import Button from "@/components/ui/Button";
+import SpotlightCard from "@/components/ui/SpotlightCard";
 import {
   BarChart3,
   Briefcase,
@@ -40,19 +41,52 @@ import {
   AlertTriangle,
   Copy,
   ChevronDown,
+  ShieldCheck,
 } from "lucide-react";
 import {
+  DEFAULT_APPROACH,
+  DEFAULT_BOX_GRID,
+  DEFAULT_DEPTH_CAROUSEL,
+  DEFAULT_DRIFT_WALL,
+  DEFAULT_ENGAGEMENT_BENEFITS,
+  DEFAULT_FAQ_INTRO,
+  DEFAULT_DESIGN_GALLERY,
+  DEFAULT_LATEST_INSIGHTS,
+  DEFAULT_MANIFESTO,
+  DEFAULT_PRELOADER,
+  DEFAULT_SCROLL_STACK,
+  DEFAULT_TESTIMONIALS_SECTION,
+  DEFAULT_WORKFLOW_STAGE,
+  DEFAULT_WORK_CARD,
+  DEFAULT_WORK_SECTION,
   useSiteContent,
-  StatContent,
   ServiceContent,
   ProjectContent,
   FAQContent,
+  BoxGridConfig,
+  DepthCarouselConfig,
+  DesignGalleryConfig,
+  DriftWallConfig,
+  PreloaderConfig,
+  ScrollStackConfig,
+  TiltedCardConfig,
   ProcessStepContent,
   AboutValueContent,
   WaveAnimationConfig,
   SiteSnapshot,
 } from "@/lib/site-store";
 import MorphingWaveAnimation, { SHAPES } from "@/components/animations/MorphingWaveAnimation";
+import LegalComplianceEditor from "@/components/admin/LegalComplianceEditor";
+import BoxGridCustomizer from "@/components/admin/BoxGridCustomizer";
+import DepthCarouselCustomizer from "@/components/admin/DepthCarouselCustomizer";
+import DriftWallCustomizer from "@/components/admin/DriftWallCustomizer";
+import PreloaderCustomizer from "@/components/admin/PreloaderCustomizer";
+import DesignGalleryCustomizer from "@/components/admin/DesignGalleryCustomizer";
+import HomeExperienceEditors, {
+  TestimonialsSectionSettings,
+} from "@/components/admin/HomeExperienceEditors";
+import ScrollStackCustomizer from "@/components/admin/ScrollStackCustomizer";
+import TiltedCardCustomizer from "@/components/admin/TiltedCardCustomizer";
 
 type ActiveTab =
   | "hero"
@@ -62,6 +96,7 @@ type ActiveTab =
   | "about_page"
   | "contact_page"
   | "site_meta"
+  | "legal_compliance"
   | "messages"
   | "backup_restore";
 
@@ -78,9 +113,6 @@ export default function AdminWebsiteControllerPage() {
     isLoaded,
     snapshots,
     updateHero,
-    updateStats,
-    addStat,
-    deleteStat,
     updateServices,
     addService,
     deleteService,
@@ -112,7 +144,21 @@ export default function AdminWebsiteControllerPage() {
     addTestimonial,
     deleteTestimonial,
     updateCtaBanner,
-    updateTechStack,
+    updateDepthCarousel,
+    updateScrollStack,
+    updateDriftWall,
+    updateBoxGrid,
+    updateWorkCard,
+    updatePreloader,
+    updateManifesto,
+    updateApproach,
+    updateWorkflowStage,
+    updateWorkSection,
+    updateDesignGallery,
+    updateTestimonialsSection,
+    updateEngagementBenefits,
+    updateLatestInsights,
+    updateFaqIntro,
     updateClients,
     updateMeta,
     addNavLink,
@@ -155,6 +201,11 @@ export default function AdminWebsiteControllerPage() {
     role: "",
     company: "",
     avatar: "",
+    rating: 5,
+    metricOneValue: "",
+    metricOneLabel: "",
+    metricTwoValue: "",
+    metricTwoLabel: "",
   });
 
   // Device Preview Emulator Mode
@@ -214,6 +265,7 @@ export default function AdminWebsiteControllerPage() {
           "about_page",
           "contact_page",
           "site_meta",
+          "legal_compliance",
           "messages",
           "backup_restore",
         ].includes(tab)
@@ -286,7 +338,6 @@ export default function AdminWebsiteControllerPage() {
     strokeWidth: 1.55,
   };
 
-  const stats = content.stats || [];
   const services = content.services || [];
   const sp = content.servicesPage?.[0] || {
     heroBadge: "Engineering Capabilities",
@@ -326,7 +377,21 @@ export default function AdminWebsiteControllerPage() {
     faqs: [],
   };
 
-  const techStack = content.techStack || { marqueeSpeed: 45, reverseSpeed: 45 };
+  const depthCarousel = content.depthCarousel || DEFAULT_DEPTH_CAROUSEL;
+  const scrollStack = content.scrollStack || DEFAULT_SCROLL_STACK;
+  const driftWall = content.driftWall || DEFAULT_DRIFT_WALL;
+  const boxGrid = content.boxGrid ?? DEFAULT_BOX_GRID;
+  const workCard = content.workCard ?? DEFAULT_WORK_CARD;
+  const preloader = content.preloader ?? DEFAULT_PRELOADER;
+  const manifesto = content.manifesto || DEFAULT_MANIFESTO;
+  const approach = content.approach || DEFAULT_APPROACH;
+  const workflowStage = content.workflowStage || DEFAULT_WORKFLOW_STAGE;
+  const workSection = content.workSection || DEFAULT_WORK_SECTION;
+  const designGallery = content.designGallery || DEFAULT_DESIGN_GALLERY;
+  const testimonialsSection = content.testimonialsSection || DEFAULT_TESTIMONIALS_SECTION;
+  const engagementBenefits = content.engagementBenefits || DEFAULT_ENGAGEMENT_BENEFITS;
+  const latestInsights = content.latestInsights || DEFAULT_LATEST_INSIGHTS;
+  const faqIntro = content.faqIntro || DEFAULT_FAQ_INTRO;
   const clients = content.clients || [];
   const meta = content.meta;
   const messages = content.messages || [];
@@ -356,13 +421,13 @@ export default function AdminWebsiteControllerPage() {
     },
     {
       id: "home_sections",
-      title: "Homepage Sections & Marquee",
+      title: "Homepage Sections & DriftWall",
       category: "Homepage Sections",
       route: "/ (Body)",
       liveUrl: "/",
-      description: "Impact metrics, capability pillars, client logo marquee speed, and testimonials",
+      description: "Engineering Services ScrollStack, Software Products DepthCarousel, Tech Stack DriftWall, logos, and testimonials",
       icon: BarChart3,
-      badge: `${stats.length} Stats`,
+      badge: null,
     },
     {
       id: "services_page",
@@ -415,6 +480,16 @@ export default function AdminWebsiteControllerPage() {
       badge: null,
     },
     {
+      id: "legal_compliance",
+      title: "Legal, Privacy & Terms (India DPDP)",
+      category: "Site Systems & Ingestion",
+      route: "/privacy & /terms",
+      liveUrl: "/privacy",
+      description: "DPDP consent banner, policy version, grievance officer, data schedule, and consent logs",
+      icon: ShieldCheck,
+      badge: `v${content.legal?.policyVersion || "2026.1"}`,
+    },
+    {
       id: "messages",
       title: "Inbound Messages & Leads",
       category: "Site Systems & Ingestion",
@@ -436,7 +511,7 @@ export default function AdminWebsiteControllerPage() {
       icon: History,
       badge: `${snapshots.length} saved`,
     },
-  ], [stats.length, projects.length, messages, snapshots.length]);
+  ], [projects.length, messages, snapshots.length, content.legal?.policyVersion]);
 
   const activeController = pageControllers.find((c) => c.id === activeTab) || pageControllers[0];
   const ActiveControllerIcon = activeController.icon;
@@ -468,6 +543,66 @@ export default function AdminWebsiteControllerPage() {
     showToast("3D Wave parameter updated.");
   };
 
+  const handleUpdateDepthCarousel = (updates: Partial<DepthCarouselConfig>) => {
+    updateDepthCarousel(updates);
+    showToast("DepthCarousel setting updated.");
+  };
+
+  const handleResetDepthCarousel = () => {
+    updateDepthCarousel(DEFAULT_DEPTH_CAROUSEL);
+    showToast("DepthCarousel restored to default presets.");
+  };
+
+  const handleUpdateScrollStack = (updates: Partial<ScrollStackConfig>) => {
+    updateScrollStack(updates);
+    showToast("ScrollStack setting updated.");
+  };
+
+  const handleResetScrollStack = () => {
+    updateScrollStack(DEFAULT_SCROLL_STACK);
+    showToast("ScrollStack restored to default settings.");
+  };
+
+  const handleUpdateDriftWall = (updates: Partial<DriftWallConfig>) => {
+    updateDriftWall(updates);
+    showToast("DriftWall setting updated.");
+  };
+
+  const handleResetDriftWall = () => {
+    updateDriftWall(DEFAULT_DRIFT_WALL);
+    showToast("DriftWall restored to default settings.");
+  };
+
+  const handleUpdateBoxGrid = (updates: Partial<BoxGridConfig>) => {
+    updateBoxGrid(updates);
+    showToast("Global BoxGrid background updated.");
+  };
+
+  const handleResetBoxGrid = () => {
+    updateBoxGrid(DEFAULT_BOX_GRID);
+    showToast("Global BoxGrid background restored to default settings.");
+  };
+
+  const handleUpdateWorkCard = (updates: Partial<TiltedCardConfig>) => {
+    updateWorkCard(updates);
+    showToast("Work TiltedCard setting updated.");
+  };
+
+  const handleResetWorkCard = () => {
+    updateWorkCard(DEFAULT_WORK_CARD);
+    showToast("Work TiltedCard restored to default settings.");
+  };
+
+  const handleUpdatePreloader = (updates: Partial<PreloaderConfig>) => {
+    updatePreloader(updates);
+    showToast("Site Preloader setting updated.");
+  };
+
+  const handleResetPreloader = () => {
+    updatePreloader(DEFAULT_PRELOADER);
+    showToast("Site Preloader restored to default settings.");
+  };
+
   // Rotating phrases helpers
   const handleAddPhrase = () => {
     const newPhrases = [...hero.rotatingPhrases, "autonomous workflows"];
@@ -485,12 +620,6 @@ export default function AdminWebsiteControllerPage() {
     const newPhrases = hero.rotatingPhrases.filter((_, i) => i !== index);
     updateHero({ rotatingPhrases: newPhrases });
     showToast("Rotating phrase removed.");
-  };
-
-  // Stats helpers
-  const handleUpdateStat = (id: string, field: "value" | "label", val: string) => {
-    const updated = stats.map((s) => (s.id === id ? { ...s, [field]: val } : s));
-    updateStats(updated);
   };
 
   // Services helpers
@@ -811,7 +940,7 @@ export default function AdminWebsiteControllerPage() {
   const unreadMessagesCount = messages.filter((m) => !m.read).length;
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8 pb-20 font-sans">
+    <div className="max-w-[1360px] mx-auto space-y-8 pb-20 font-sans">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-800 text-sm animate-in fade-in slide-in-from-bottom-2">
@@ -821,60 +950,63 @@ export default function AdminWebsiteControllerPage() {
       )}
 
       {/* Top Header */}
-      <div className="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
-            {activeController.title}
-          </h1>
+      <SpotlightCard className="p-5 sm:p-6">
+        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+          <div>
+            <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
+              {activeController.title}
+            </h1>
+          </div>
+
+          {/* Action Buttons */}
+          <div className="flex items-center gap-2 shrink-0 flex-wrap">
+            <Button
+              href={activeController.liveUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              variant="outline"
+              size="sm"
+              title={`Open live route ${activeController.liveUrl} in new tab`}
+              icon={<ExternalLink className="w-3.5 h-3.5 text-slate-400" />}
+            >
+              Live Route
+            </Button>
+
+            <Button
+              type="button"
+              onClick={() => setModalState({ kind: "preview" })}
+              variant="outline"
+              size="sm"
+              title="Preview live site on desktop, tablet, or mobile"
+            >
+              <Monitor className="w-3.5 h-3.5 text-slate-500" />
+              <span>Device Preview</span>
+            </Button>
+
+            <Button
+              type="button"
+              onClick={handleExportJSON}
+              variant="outline"
+              size="sm"
+              title="Download full JSON configuration backup"
+            >
+              <Download className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Backup</span>
+            </Button>
+
+            <Button
+              type="button"
+              onClick={handleReset}
+              variant="outline"
+              size="sm"
+              title="Reset to initial default website content"
+            >
+              <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
+              <span className="hidden sm:inline">Reset</span>
+            </Button>
+          </div>
         </div>
-
-        {/* Action Buttons */}
-        <div className="flex items-center gap-2 shrink-0 flex-wrap">
-          {/* Target Live Route Link */}
-          <Link
-            href={activeController.liveUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 hover:text-slate-950 font-medium text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-            title={`Open live route ${activeController.liveUrl} in new tab`}
-          >
-            <span>Live Route</span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-400" />
-          </Link>
-
-          {/* Live Device Emulator Modal Trigger */}
-          <button
-            type="button"
-            onClick={() => setModalState({ kind: "preview" })}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-50 font-medium text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
-            title="Preview live site on desktop, tablet, or mobile"
-          >
-            <Monitor className="w-3.5 h-3.5 text-slate-500" />
-            <span>Device Preview</span>
-          </button>
-
-          {/* Export Backup JSON */}
-          <button
-            type="button"
-            onClick={handleExportJSON}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 text-slate-700 hover:text-slate-950 hover:bg-slate-50 font-medium text-xs sm:text-sm transition-colors flex items-center gap-2 cursor-pointer shadow-2xs"
-            title="Download full JSON configuration backup"
-          >
-            <Download className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Backup</span>
-          </button>
-
-          {/* Reset Baseline */}
-          <button
-            onClick={handleReset}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50 font-medium text-xs sm:text-sm transition-colors flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 cursor-pointer"
-            title="Reset to initial default website content"
-          >
-            <RotateCcw className="w-3.5 h-3.5 text-slate-500" />
-            <span className="hidden sm:inline">Reset</span>
-          </button>
-        </div>
-      </div>
+      </SpotlightCard>
 
       {/* TAB 1: HERO & 3D WAVE CONTROLLER */}
       {activeTab === "hero" && (
@@ -894,7 +1026,7 @@ export default function AdminWebsiteControllerPage() {
                 value={hero.headlinePrefix}
                 onChange={(e) => updateHero({ headlinePrefix: e.target.value })}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-                placeholder="We build"
+                placeholder="We solve"
               />
             </div>
 
@@ -1282,7 +1414,7 @@ export default function AdminWebsiteControllerPage() {
                     <MorphingWaveAnimation
                       config={waveConfig}
                       forceShape={waveConfig.activeShape}
-                      className="w-full h-full"
+                      className="w-full h-full p-5 sm:p-7"
                     />
                   </div>
 
@@ -1304,132 +1436,14 @@ export default function AdminWebsiteControllerPage() {
       {/* TAB 2: HOMEPAGE SECTIONS */}
       {activeTab === "home_sections" && (
         <div className="space-y-8 animate-in fade-in duration-200">
-          {/* Impact Numbers */}
+          {/* Client Ticker Logos */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="border-b border-slate-100 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <h2 className="text-lg font-bold text-slate-950">Homepage Impact Metrics ({stats.length} Cards)</h2>
-                <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-                  Displays the authoritative counter statistics directly below the hero.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  addStat({ value: "100%", label: "New Metric" });
-                  showToast("New impact metric added.");
-                }}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Metric</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              {stats.map((s) => (
-                <div key={s.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3 relative group">
-                  {stats.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        requestDelete(
-                          "Delete Impact Metric",
-                          `Are you sure you want to remove metric "${s.label}"?`,
-                          () => {
-                            deleteStat(s.id);
-                            showToast("Impact metric deleted.");
-                          }
-                        )
-                      }
-                      className="absolute top-3 right-3 text-slate-400 hover:text-rose-600 transition-colors cursor-pointer p-1 rounded-md hover:bg-slate-200/50"
-                      title="Delete Metric"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase">Metric Value</label>
-                    <input
-                      type="text"
-                      value={s.value}
-                      onChange={(e) => handleUpdateStat(s.id, "value", e.target.value)}
-                      className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-base font-bold text-slate-900 bg-white"
-                      placeholder="e.g. Bi-weekly"
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <label className="text-[11px] font-bold text-slate-500 uppercase">Metric Label</label>
-                    <input
-                      type="text"
-                      value={s.label}
-                      onChange={(e) => handleUpdateStat(s.id, "label", e.target.value)}
-                      className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white"
-                      placeholder="Uptime SLA Guarantee"
-                    />
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Dual Marquee & Tech Stack Controls */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-base font-bold text-slate-950">Marquee Speeds &amp; Client Logos</h2>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-                <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-slate-700">Row 1 Marquee Speed (Tech Stack)</span>
-                  <span className="tabular-nums font-semibold text-slate-700">{techStack.marqueeSpeed}s</span>
-                </div>
-                <input
-                  type="range"
-                  min="15"
-                  max="90"
-                  step="5"
-                  value={techStack.marqueeSpeed}
-                  onChange={(e) => updateTechStack({ marqueeSpeed: parseInt(e.target.value, 10) })}
-                  className="w-full accent-blue-600 cursor-pointer"
-                />
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>Fast (15s)</span>
-                  <span>Normal (45s)</span>
-                  <span>Slow (90s)</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-                <div className="flex justify-between text-xs font-semibold">
-                  <span className="text-slate-700">Row 2 Reverse Marquee Speed</span>
-                  <span className="tabular-nums font-semibold text-slate-700">{techStack.reverseSpeed}s</span>
-                </div>
-                <input
-                  type="range"
-                  min="15"
-                  max="90"
-                  step="5"
-                  value={techStack.reverseSpeed}
-                  onChange={(e) => updateTechStack({ reverseSpeed: parseInt(e.target.value, 10) })}
-                  className="w-full accent-blue-600 cursor-pointer"
-                />
-                <div className="flex justify-between text-xs text-slate-500">
-                  <span>Fast (15s)</span>
-                  <span>Normal (45s)</span>
-                  <span>Slow (90s)</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Client Ticker Logos */}
-            <div className="space-y-3 pt-2">
+            <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                  <h2 className="text-base font-bold text-slate-950">
                     Client Ticker Logos ({clients.length})
-                  </h3>
+                  </h2>
                   <p className="text-xs text-slate-500">
                     Trusted partner names rendered in the client logo ticker.
                   </p>
@@ -1471,6 +1485,107 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
 
+          {/* Homepage Interactive Narrative & Experience Modules */}
+          <HomeExperienceEditors
+            manifesto={manifesto}
+            onChangeManifesto={(u) => {
+              updateManifesto(u);
+              showToast("Manifesto section updated.");
+            }}
+            onResetManifesto={() => {
+              updateManifesto(DEFAULT_MANIFESTO);
+              showToast("Manifesto restored to default settings.");
+            }}
+            approach={approach}
+            onChangeApproach={(u) => {
+              updateApproach(u);
+              showToast("Horizontal Approach section updated.");
+            }}
+            onResetApproach={() => {
+              updateApproach(DEFAULT_APPROACH);
+              showToast("Approach section restored to default settings.");
+            }}
+            workflowStage={workflowStage}
+            onChangeWorkflowStage={(u) => {
+              updateWorkflowStage(u);
+              showToast("Workflow Stage updated.");
+            }}
+            onResetWorkflowStage={() => {
+              updateWorkflowStage(DEFAULT_WORKFLOW_STAGE);
+              showToast("Workflow Stage restored to default settings.");
+            }}
+            workSection={workSection}
+            onChangeWorkSection={(u) => {
+              updateWorkSection(u);
+              showToast("Featured Case Studies deck updated.");
+            }}
+            onResetWorkSection={() => {
+              updateWorkSection(DEFAULT_WORK_SECTION);
+              showToast("Featured Case Studies deck restored to default settings.");
+            }}
+            engagementBenefits={engagementBenefits}
+            onChangeEngagementBenefits={(u) => {
+              updateEngagementBenefits(u);
+              showToast("Engagement Benefits updated.");
+            }}
+            onResetEngagementBenefits={() => {
+              updateEngagementBenefits(DEFAULT_ENGAGEMENT_BENEFITS);
+              showToast("Engagement Benefits restored to default settings.");
+            }}
+            latestInsights={latestInsights}
+            onChangeLatestInsights={(u) => {
+              updateLatestInsights(u);
+              showToast("Latest Insights setting updated.");
+            }}
+            onResetLatestInsights={() => {
+              updateLatestInsights(DEFAULT_LATEST_INSIGHTS);
+              showToast("Latest Insights restored to default settings.");
+            }}
+            faqIntro={faqIntro}
+            onChangeFaqIntro={(u) => {
+              updateFaqIntro(u);
+              showToast("FAQ Intro Call Card updated.");
+            }}
+            onResetFaqIntro={() => {
+              updateFaqIntro(DEFAULT_FAQ_INTRO);
+              showToast("FAQ Intro Call Card restored to default settings.");
+            }}
+          />
+
+          {/* Latest Design Work (ReactBits Masonry Customizer — All 17 Controls) */}
+          <DesignGalleryCustomizer
+            config={designGallery}
+            onChange={(u: Partial<DesignGalleryConfig>) => {
+              updateDesignGallery(u);
+              showToast("Latest Design Work showcase updated.");
+            }}
+            onReset={() => {
+              updateDesignGallery(DEFAULT_DESIGN_GALLERY);
+              showToast("Latest Design Work showcase restored to defaults.");
+            }}
+          />
+
+          {/* Core Technology Stack DriftWall Customizer (All 20 Controls) */}
+          <DriftWallCustomizer
+            config={driftWall}
+            onChange={handleUpdateDriftWall}
+            onReset={handleResetDriftWall}
+          />
+
+          {/* Engineering Services ScrollStack Customizer */}
+          <ScrollStackCustomizer
+            config={scrollStack}
+            onChange={handleUpdateScrollStack}
+            onReset={handleResetScrollStack}
+          />
+
+          {/* Software Products DepthCarousel Customizer (All 19 3D Rail Controls) */}
+          <DepthCarouselCustomizer
+            config={depthCarousel}
+            onChange={handleUpdateDepthCarousel}
+            onReset={handleResetDepthCarousel}
+          />
+
           {/* Client Testimonials CMS */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
@@ -1492,6 +1607,18 @@ export default function AdminWebsiteControllerPage() {
                 <span>Add Testimonial</span>
               </button>
             </div>
+
+            <TestimonialsSectionSettings
+              config={testimonialsSection}
+              onChange={(u) => {
+                updateTestimonialsSection(u);
+                showToast("Testimonials carousel setting updated.");
+              }}
+              onReset={() => {
+                updateTestimonialsSection(DEFAULT_TESTIMONIALS_SECTION);
+                showToast("Testimonials carousel restored to defaults.");
+              }}
+            />
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {testimonials.map((t, idx) => (
@@ -1593,6 +1720,79 @@ export default function AdminWebsiteControllerPage() {
                         }}
                         className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono text-slate-700 bg-white"
                       />
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="space-y-1">
+                        <label className="text-[11px] font-bold text-slate-500 uppercase">Rating (1-5)</label>
+                        <input
+                          type="number"
+                          min={1}
+                          max={5}
+                          value={t.rating ?? 5}
+                          onChange={(e) => {
+                            const updated = [...testimonials];
+                            updated[idx] = { ...t, rating: Math.min(5, Math.max(1, Number(e.target.value) || 5)) };
+                            updateTestimonials(updated);
+                          }}
+                          className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-bold"
+                        />
+                      </div>
+                      <div className="col-span-2 space-y-1">
+                        <label className="text-[11px] font-bold text-slate-500 uppercase">KPI 1 Value / Label</label>
+                        <div className="flex gap-1.5">
+                          <input
+                            type="text"
+                            value={t.metricOneValue || ""}
+                            placeholder="Weekly"
+                            onChange={(e) => {
+                              const updated = [...testimonials];
+                              updated[idx] = { ...t, metricOneValue: e.target.value };
+                              updateTestimonials(updated);
+                            }}
+                            className="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white"
+                          />
+                          <input
+                            type="text"
+                            value={t.metricOneLabel || ""}
+                            placeholder="Staging releases"
+                            onChange={(e) => {
+                              const updated = [...testimonials];
+                              updated[idx] = { ...t, metricOneLabel: e.target.value };
+                              updateTestimonials(updated);
+                            }}
+                            className="flex-1 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <label className="text-[11px] font-bold text-slate-500 uppercase">KPI 2 Value / Label</label>
+                      <div className="flex gap-1.5">
+                        <input
+                          type="text"
+                          value={t.metricTwoValue || ""}
+                          placeholder="100%"
+                          onChange={(e) => {
+                            const updated = [...testimonials];
+                            updated[idx] = { ...t, metricTwoValue: e.target.value };
+                            updateTestimonials(updated);
+                          }}
+                          className="w-24 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white"
+                        />
+                        <input
+                          type="text"
+                          value={t.metricTwoLabel || ""}
+                          placeholder="Settlement SLA"
+                          onChange={(e) => {
+                            const updated = [...testimonials];
+                            updated[idx] = { ...t, metricTwoLabel: e.target.value };
+                            updateTestimonials(updated);
+                          }}
+                          className="flex-1 px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white"
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -2124,6 +2324,13 @@ export default function AdminWebsiteControllerPage() {
               />
             </div>
           </div>
+
+          {/* Work Case Studies TiltedCard Customizer (All 17 Controls) */}
+          <TiltedCardCustomizer
+            config={workCard}
+            onChange={handleUpdateWorkCard}
+            onReset={handleResetWorkCard}
+          />
 
           {/* Case Studies Portfolio CMS */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
@@ -2953,6 +3160,20 @@ export default function AdminWebsiteControllerPage() {
       {/* TAB 7: GLOBAL LAYOUT & BANNER */}
       {activeTab === "site_meta" && (
         <div className="space-y-8 animate-in fade-in duration-200">
+          {/* Global Website BoxGrid Background Customizer (All 9 Controls) */}
+          <BoxGridCustomizer
+            config={boxGrid}
+            onChange={handleUpdateBoxGrid}
+            onReset={handleResetBoxGrid}
+          />
+
+          {/* Sitewide ReactBits Pro Preloader Customizer */}
+          <PreloaderCustomizer
+            config={preloader}
+            onChange={handleUpdatePreloader}
+            onReset={handleResetPreloader}
+          />
+
           {/* Main Navigation Menu Links CRUD */}
           <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
@@ -3124,6 +3345,9 @@ export default function AdminWebsiteControllerPage() {
           </div>
         </div>
       )}
+
+      {/* LEGAL, PRIVACY & INDIA DPDP COMPLIANCE */}
+      {activeTab === "legal_compliance" && <LegalComplianceEditor onNotify={showToast} />}
 
       {/* TAB 8: INBOUND INQUIRIES INBOX */}
       {activeTab === "messages" && (
@@ -3541,8 +3765,24 @@ export default function AdminWebsiteControllerPage() {
                   role: newTestimonialData.role.trim() || "Technology Executive",
                   company: newTestimonialData.company.trim() || "Enterprise Client",
                   avatar: newTestimonialData.avatar.trim() || undefined,
+                  rating: Math.min(5, Math.max(1, Number(newTestimonialData.rating) || 5)),
+                  metricOneValue: newTestimonialData.metricOneValue.trim() || undefined,
+                  metricOneLabel: newTestimonialData.metricOneLabel.trim() || undefined,
+                  metricTwoValue: newTestimonialData.metricTwoValue.trim() || undefined,
+                  metricTwoLabel: newTestimonialData.metricTwoLabel.trim() || undefined,
                 });
-                setNewTestimonialData({ quote: "", author: "", role: "", company: "", avatar: "" });
+                setNewTestimonialData({
+                  quote: "",
+                  author: "",
+                  role: "",
+                  company: "",
+                  avatar: "",
+                  rating: 5,
+                  metricOneValue: "",
+                  metricOneLabel: "",
+                  metricTwoValue: "",
+                  metricTwoLabel: "",
+                });
                 closeAllModals();
                 showToast("Testimonial recorded and published to homepage");
               }}
@@ -3604,6 +3844,49 @@ export default function AdminWebsiteControllerPage() {
                   placeholder="/avatars/hannah-morales.jpg"
                   className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono text-slate-900 bg-slate-50 focus:bg-white"
                 />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700">KPI 1 (e.g. 42%)</label>
+                  <input
+                    type="text"
+                    value={newTestimonialData.metricOneValue}
+                    onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricOneValue: e.target.value })}
+                    placeholder="42%"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50 focus:bg-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700">KPI 1 Label</label>
+                  <input
+                    type="text"
+                    value={newTestimonialData.metricOneLabel}
+                    onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricOneLabel: e.target.value })}
+                    placeholder="Faster checkout speed"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 bg-slate-50 focus:bg-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700">KPI 2 (optional)</label>
+                  <input
+                    type="text"
+                    value={newTestimonialData.metricTwoValue}
+                    onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricTwoValue: e.target.value })}
+                    placeholder="99.9%"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50 focus:bg-white"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-slate-700">KPI 2 Label</label>
+                  <input
+                    type="text"
+                    value={newTestimonialData.metricTwoLabel}
+                    onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricTwoLabel: e.target.value })}
+                    placeholder="Staging uptime"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-900 bg-slate-50 focus:bg-white"
+                  />
+                </div>
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-3 border-t border-slate-100">

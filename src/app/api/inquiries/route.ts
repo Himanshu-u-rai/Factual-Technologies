@@ -1,6 +1,8 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { ARCHITECTS, InquiryPriority, sanitizeInput, stripCrlf } from "@/lib/admin-types";
 import { getServerSettings } from "@/lib/server/auth";
+import { loadMergedSiteContent } from "@/lib/server/content";
 import { getClientIp } from "@/lib/server/crypto";
 import { dbQuery, recordAuditLog } from "@/lib/server/db";
 import { sendInquiryAlertEmail } from "@/lib/server/mailer";
@@ -33,6 +35,8 @@ export async function POST(req: Request) {
       priority?: string;
       tags?: string[];
       estimatedValue?: string;
+      consentAccepted?: boolean;
+      consentVersion?: string;
     } | null;
 
     const name = stripCrlf(sanitizeInput(typeof body?.name === "string" ? body.name : ""));
@@ -55,6 +59,22 @@ export async function POST(req: Request) {
     if (message.length < 10) {
       return NextResponse.json(
         { error: "Please share at least 10 characters about your project." },
+        { status: 400 }
+      );
+    }
+
+    const siteContent = await loadMergedSiteContent({
+      includeUnpublishedProjects: false,
+      includeMessages: false,
+    });
+    const legal = siteContent.legal;
+    const consentAccepted = body?.consentAccepted === true;
+    const rawVersion = typeof body?.consentVersion === "string" ? body.consentVersion.trim() : "";
+    const consentVersion = /^[a-zA-Z0-9._-]{1,32}$/.test(rawVersion) ? rawVersion : legal.policyVersion;
+
+    if (legal.requireFormConsent !== false && !consentAccepted) {
+      return NextResponse.json(
+        { error: "Please accept the Privacy Notice and Terms of Service before submitting." },
         { status: 400 }
       );
     }
@@ -89,13 +109,22 @@ export async function POST(req: Request) {
       ]
     );
 
+    if (consentAccepted) {
+      await dbQuery(
+        `INSERT INTO consent_logs
+           (id, policy_version, decision, essential_consent, analytics_consent, policy_accepted, source)
+         VALUES ($1, $2, 'form_inquiry', true, false, true, 'contact_form')`,
+        [`CNS-${crypto.randomUUID()}`, consentVersion]
+      );
+    }
+
     const ipAddress = getClientIp(req);
     await recordAuditLog({
       actor: "Public Intake",
       category: "Inquiry",
       action: "Inbound Lead Captured",
       ipAddress,
-      details: `Received inquiry ${id} from ${name} (${company}).`,
+      details: `Received inquiry ${id} from ${name} (${company})${consentAccepted ? ` [DPDP Consent v${consentVersion}]` : ""}.`,
     });
 
     if (settings.alertEmail && EMAIL_RE.test(settings.alertEmail)) {

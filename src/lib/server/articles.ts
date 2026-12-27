@@ -2,6 +2,7 @@ import "server-only";
 
 import { sanitizeInput, sanitizeSafeUrl } from "@/lib/admin-types";
 import { ARTICLES_2027 } from "@/lib/articles-2027";
+import { ARTICLES_DEC_2026 } from "@/lib/articles-dec2026";
 import { ARTICLES_LATEST_2026 } from "@/lib/articles-latest-2026";
 import {
   ArticleFaqItem,
@@ -15,7 +16,12 @@ import {
 } from "@/lib/articles-shared";
 import { dbQuery } from "@/lib/server/db";
 
-const ALL_SEED_ARTICLES = [...ARTICLES_LATEST_2026, ...ARTICLES_2027, ...INITIAL_ARTICLES];
+const ALL_SEED_ARTICLES = [
+  ...ARTICLES_DEC_2026,
+  ...ARTICLES_LATEST_2026,
+  ...ARTICLES_2027,
+  ...INITIAL_ARTICLES,
+];
 
 export interface DbArticleRow {
   id: string;

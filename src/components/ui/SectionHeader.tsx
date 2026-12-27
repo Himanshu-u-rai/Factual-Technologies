@@ -1,6 +1,7 @@
 'use client';
 
 import React from "react";
+import { ClipReveal } from "@/components/motion-primitives";
 
 export interface SectionHeaderProps {
   badge?: string;
@@ -63,14 +64,18 @@ export function SectionHeader({
   return (
     <div className={containerClasses}>
       {title ? (
-        <HeadingTag className="font-display text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-slate-950 leading-[1.12] [text-wrap:balance]">
-          {renderTitle()}
-        </HeadingTag>
+        <ClipReveal duration={0.6}>
+          <HeadingTag className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-slate-950 leading-[1.12] [text-wrap:balance]">
+            {renderTitle()}
+          </HeadingTag>
+        </ClipReveal>
       ) : null}
       {subtitle && (
-        <p className="mt-4 font-sans font-normal text-base sm:text-[17px] text-slate-600 max-w-[65ch] leading-[1.6] [text-wrap:pretty]">
-          {subtitle}
-        </p>
+        <ClipReveal delay={0.08} duration={0.58}>
+          <p className="mt-4 font-sans font-normal text-base sm:text-[17px] text-slate-600 max-w-[65ch] leading-[1.6] [text-wrap:pretty]">
+            {subtitle}
+          </p>
+        </ClipReveal>
       )}
     </div>
   );

@@ -1,10 +1,10 @@
 'use client';
 
 import React, { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle } from "lucide-react";
-import Logo from "@/components/ui/Logo";
+import AdminAuthShell from "@/components/admin/AdminAuthShell";
+import Button from "@/components/ui/Button";
+import { FormAlert, Input } from "@/components/ui/FormControls";
 
 function ResetPasswordForm() {
   const router = useRouter();
@@ -68,22 +68,14 @@ function ResetPasswordForm() {
         </p>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs flex items-start gap-2.5"
-        >
-          <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600" />
-          <span>{error}</span>
-        </div>
-      )}
+      {error && <FormAlert variant="error">{error}</FormAlert>}
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         <div className="space-y-1.5">
           <label htmlFor="password" className="block text-sm font-medium text-slate-800">
             New Password <span className="text-xs font-normal text-slate-500">(10+ chars, upper/lower/number/symbol)</span>
           </label>
-          <input
+          <Input
             id="password"
             type="password"
             autoComplete="new-password"
@@ -91,7 +83,6 @@ function ResetPasswordForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="Enter new password"
-            className="min-h-[46px] rounded-xl bg-white border border-slate-300 px-4 py-2.5 w-full text-base text-slate-950 focus:border-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950"
           />
         </div>
 
@@ -99,7 +90,7 @@ function ResetPasswordForm() {
           <label htmlFor="confirmPassword" className="block text-sm font-medium text-slate-800">
             Confirm Password
           </label>
-          <input
+          <Input
             id="confirmPassword"
             type="password"
             autoComplete="new-password"
@@ -107,17 +98,18 @@ function ResetPasswordForm() {
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Re-enter new password"
-            className="min-h-[46px] rounded-xl bg-white border border-slate-300 px-4 py-2.5 w-full text-base text-slate-950 focus:border-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950"
           />
         </div>
 
-        <button
+        <Button
           type="submit"
+          variant="primary"
+          size="lg"
           disabled={submitting}
-          className="w-full min-h-[48px] rounded-full bg-slate-950 hover:bg-slate-800 text-white font-medium text-sm cursor-pointer disabled:opacity-60"
+          className="w-full"
         >
           {submitting ? "Updating password..." : "Update password"}
-        </button>
+        </Button>
       </form>
     </div>
   );
@@ -125,32 +117,18 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <div className="min-h-screen bg-white text-slate-900 flex flex-col font-sans admin-scope">
-      <header className="w-full border-b border-slate-200/70">
-        <div className="max-w-6xl mx-auto px-6 py-4 sm:py-5 flex items-center justify-between gap-4">
-          <Link href="/" className="p-1 rounded-lg">
-            <Logo size="md" variant="light" />
-          </Link>
-          <Link
-            href="/admin/login"
-            className="min-h-[44px] inline-flex items-center px-3 text-sm font-medium text-slate-600 hover:text-slate-950 underline underline-offset-4"
-          >
-            Back to sign in
-          </Link>
-        </div>
-      </header>
-
-      <main className="flex-1 flex items-center justify-center py-12 px-6">
-        <div className="w-full max-w-md border-t-2 border-slate-950 pt-8">
-          <Suspense
-            fallback={
-              <div className="w-7 h-7 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-            }
-          >
-            <ResetPasswordForm />
-          </Suspense>
-        </div>
-      </main>
-    </div>
+    <AdminAuthShell
+      securityLabel="CREDENTIALS_RESET // SESSION_ROTATION"
+      backHref="/admin/login"
+      backLabel="Back to sign in"
+    >
+      <Suspense
+        fallback={
+          <div className="w-7 h-7 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
+        }
+      >
+        <ResetPasswordForm />
+      </Suspense>
+    </AdminAuthShell>
   );
 }

@@ -158,33 +158,6 @@ export const INITIAL_INQUIRIES: Inquiry[] = [
   },
 ];
 
-export const INITIAL_PROJECTS: CaseStudy[] = [
-  {
-    id: "cs-1",
-    title: "Autonomous Fleet Intelligence Platform",
-    category: "ai",
-    metrics: "Fleet document search",
-    description:
-      "Multi-agent retrieval workflow indexing vehicle diagnostics and compliance records for operations teams.",
-    tags: ["RAG", "Multi-Agent", "Vector DB", "TypeScript"],
-    image: "/projects/regulatory-search.jpg",
-    published: true,
-    updatedAt: "2026-11-23T12:00:00Z",
-  },
-  {
-    id: "cs-2",
-    title: "High-Frequency Financial Settlement Gateway",
-    category: "cloud",
-    metrics: "Automated daily reconciliation",
-    description:
-      "Event-streaming pipeline migrating an on-prem settlement ledger onto Kafka and PostgreSQL.",
-    tags: ["Kafka", "Kubernetes", "PostgreSQL", "Go"],
-    image: "/projects/cloud-pipeline.jpg",
-    published: true,
-    updatedAt: "2026-11-23T10:00:00Z",
-  },
-];
-
 export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   {
     id: "log-1",
@@ -245,6 +218,10 @@ export function sanitizeSafeUrl(
   if (!raw) return fallback;
 
   if (allowRelative && raw.startsWith("/") && !raw.startsWith("//") && !raw.startsWith("/\\")) {
+    return raw;
+  }
+
+  if (allowRelative && /^#[A-Za-z][A-Za-z0-9_-]*$/.test(raw)) {
     return raw;
   }
 
