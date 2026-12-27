@@ -680,12 +680,6 @@ export default function WorkflowStage({ config }: WorkflowStageProps) {
                       }`}
                     >
                       <span>{tab.tabLabel}</span>
-                      {isSelected && (
-                        <span
-                          aria-hidden="true"
-                          className="hidden sm:block absolute left-1/2 -bottom-2.5 -translate-x-1/2 w-4 h-4 bg-white rotate-45 rounded-[2px]"
-                        />
-                      )}
                     </button>
                   );
                 })}

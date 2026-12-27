@@ -62,7 +62,7 @@ export default function TestimonialsCarousel({
     <section
       id="testimonials"
       aria-label="Client testimonials"
-      className="py-12 sm:py-26 bg-slate-50/60"
+      className="py-12 sm:py-26 bg-[#060913] text-white"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       onFocusCapture={() => setPaused(true)}
@@ -77,11 +77,11 @@ export default function TestimonialsCarousel({
           <KineticHeading
             text={cfg.headline}
             highlight={cfg.gradientHighlight}
-            tone="light"
-            className="font-display text-3xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-slate-950 leading-[1.12]"
+            tone="dark"
+            className="font-display text-3xl sm:text-4xl lg:text-[46px] font-semibold tracking-tight text-white leading-[1.12]"
           />
           {cfg.subtitle && (
-            <p className="text-base text-slate-600 max-w-xl mx-auto">
+            <p className="text-base text-slate-300 max-w-xl mx-auto">
               {cfg.subtitle}
             </p>
           )}
@@ -94,14 +94,14 @@ export default function TestimonialsCarousel({
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous testimonial"
-              className="hidden md:flex w-11 h-11 rounded-full bg-white border border-slate-200 hover:border-slate-300 shadow-xs items-center justify-center text-slate-700 hover:text-slate-950 transition-[color,border-color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer"
+              className="hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 items-center justify-center text-slate-200 hover:text-white transition-[color,background-color,border-color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
           )}
 
           {/* Main Spotlight Card */}
-          <div className="flex-1 rounded-[28px] bg-white border border-slate-200/80 shadow-[0_24px_64px_-28px_rgba(15,23,42,0.12)] p-6 sm:p-10 overflow-hidden">
+          <div className="flex-1 rounded-[28px] bg-slate-900/90 border border-white/12 shadow-[0_28px_72px_-28px_rgba(0,0,0,0.65)] p-6 sm:p-10 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={current.id || safeIdx}
@@ -127,7 +127,7 @@ export default function TestimonialsCarousel({
                   {/* Header: Avatar + Identity + Star Rating */}
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     <div className="flex items-center gap-3.5">
-                      <div className="relative w-12 h-12 rounded-full bg-slate-200 text-slate-800 font-display font-semibold text-sm flex items-center justify-center overflow-hidden border border-slate-200 shrink-0">
+                      <div className="relative w-12 h-12 rounded-full bg-slate-800 text-slate-100 font-display font-semibold text-sm flex items-center justify-center overflow-hidden border border-white/15 shrink-0">
                         {current.avatar ? (
                           <Image
                             src={current.avatar}
@@ -142,10 +142,10 @@ export default function TestimonialsCarousel({
                         )}
                       </div>
                       <div>
-                        <div className="text-base font-semibold text-slate-950">
+                        <div className="text-base font-semibold text-white">
                           {current.author}
                         </div>
-                        <div className="text-xs sm:text-sm text-slate-600">
+                        <div className="text-xs sm:text-sm text-slate-300">
                           {[current.role, current.company].filter(Boolean).join(", ")}
                         </div>
                       </div>
@@ -155,15 +155,15 @@ export default function TestimonialsCarousel({
                       className="inline-flex items-center gap-2"
                       aria-label={`${rating} out of 5 rating`}
                     >
-                      <span className="text-xs font-semibold tabular-nums text-slate-700">
+                      <span className="text-xs font-semibold tabular-nums text-slate-300">
                         {rating}/5
                       </span>
-                      <div className="flex items-center gap-0.5 text-slate-900">
+                      <div className="flex items-center gap-0.5 text-white">
                         {Array.from({ length: 5 }).map((_, i) => (
                           <Star
                             key={i}
                             className={`w-4 h-4 ${
-                              i < rating ? "fill-slate-900 text-slate-900" : "text-slate-200"
+                              i < rating ? "fill-white text-white" : "text-slate-700"
                             }`}
                             aria-hidden="true"
                           />
@@ -173,30 +173,30 @@ export default function TestimonialsCarousel({
                   </div>
 
                   {/* Editorial Quote */}
-                  <blockquote className="text-lg sm:text-2xl lg:text-[23px] xl:text-[25px] font-medium text-slate-900 leading-[1.4] tracking-tight max-w-3xl">
+                  <blockquote className="text-lg sm:text-2xl lg:text-[23px] xl:text-[25px] font-medium text-slate-100 leading-[1.4] tracking-tight max-w-3xl">
                     &ldquo;{current.quote}&rdquo;
                   </blockquote>
                 </div>
 
                 {/* Dual Engineering KPI Footer / Sidebar */}
                 {hasMetrics && (
-                  <div className="lg:col-span-4 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-slate-100 lg:pl-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
+                  <div className="lg:col-span-4 pt-6 lg:pt-0 border-t lg:border-t-0 lg:border-l border-white/10 lg:pl-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-6">
                     {current.metricOneValue && (
                       <div>
-                        <div className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-950 tabular-nums">
+                        <div className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white tabular-nums">
                           {current.metricOneValue}
                         </div>
-                        <div className="text-sm text-slate-600 mt-1">
+                        <div className="text-sm text-slate-300 mt-1">
                           {current.metricOneLabel}
                         </div>
                       </div>
                     )}
                     {current.metricTwoValue && (
                       <div>
-                        <div className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-slate-950 tabular-nums">
+                        <div className="font-display text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-tight text-white tabular-nums">
                           {current.metricTwoValue}
                         </div>
-                        <div className="text-sm text-slate-600 mt-1">
+                        <div className="text-sm text-slate-300 mt-1">
                           {current.metricTwoLabel}
                         </div>
                       </div>
@@ -213,7 +213,7 @@ export default function TestimonialsCarousel({
               type="button"
               onClick={() => go(1)}
               aria-label="Next testimonial"
-              className="hidden md:flex w-11 h-11 rounded-full bg-white border border-slate-200 hover:border-slate-300 shadow-xs items-center justify-center text-slate-700 hover:text-slate-950 transition-[color,border-color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer"
+              className="hidden md:flex w-11 h-11 rounded-full bg-white/10 hover:bg-white/15 border border-white/15 items-center justify-center text-slate-200 hover:text-white transition-[color,background-color,border-color,transform] duration-200 active:scale-95 shrink-0 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -227,7 +227,7 @@ export default function TestimonialsCarousel({
               type="button"
               onClick={() => go(-1)}
               aria-label="Previous testimonial mobile"
-              className="md:hidden w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer"
+              className="md:hidden w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -245,8 +245,8 @@ export default function TestimonialsCarousel({
                   aria-current={idx === safeIdx ? "true" : undefined}
                   className={`h-2 rounded-full transition-[width,background-color] duration-300 cursor-pointer ${
                     idx === safeIdx
-                      ? "w-7 bg-slate-950"
-                      : "w-2 bg-slate-300 hover:bg-slate-400"
+                      ? "w-7 bg-white"
+                      : "w-2 bg-white/25 hover:bg-white/45"
                   }`}
                 />
               ))}
@@ -256,7 +256,7 @@ export default function TestimonialsCarousel({
               type="button"
               onClick={() => go(1)}
               aria-label="Next testimonial mobile"
-              className="md:hidden w-9 h-9 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-700 cursor-pointer"
+              className="md:hidden w-9 h-9 rounded-full bg-white/10 border border-white/15 flex items-center justify-center text-slate-200 cursor-pointer"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
