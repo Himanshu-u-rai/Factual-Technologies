@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { sanitizeInput } from "@/lib/admin-types";
 import { requireAdmin } from "@/lib/server/auth";
@@ -29,7 +30,7 @@ export async function POST(req: Request) {
     includeMessages: false,
   });
 
-  const id = `snap-${Date.now()}`;
+  const id = `snap-${randomUUID()}`;
   await dbQuery(
     `INSERT INTO site_snapshots (id, name, author, content)
      VALUES ($1, $2, $3, $4::jsonb)`,

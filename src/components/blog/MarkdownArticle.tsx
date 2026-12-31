@@ -135,7 +135,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
               {lang}
             </div>
           )}
-          <pre className="p-4 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed">
+          <pre className="p-5 overflow-x-auto text-sm font-mono leading-relaxed">
             <code>{codeLines.join("\n")}</code>
           </pre>
         </div>
@@ -158,7 +158,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
           <h2
             key={keyCounter++}
             id={id}
-            className="scroll-mt-28 font-display text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight mt-10 mb-4"
+            className="scroll-mt-28 font-display text-2xl sm:text-3xl font-semibold text-slate-950 tracking-tight mt-12 mb-4 pt-6 border-t border-slate-100 first:mt-0 first:pt-0 first:border-t-0"
           >
             {renderInlineTokens(headingMatch[2])}
           </h2>
@@ -168,7 +168,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
           <h3
             key={keyCounter++}
             id={id}
-            className="scroll-mt-28 font-display text-xl font-semibold text-slate-950 tracking-tight mt-8 mb-3"
+            className="scroll-mt-28 font-display text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight mt-9 mb-3"
           >
             {renderInlineTokens(headingMatch[2])}
           </h3>
@@ -278,7 +278,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
       blocks.push(
         <ul key={keyCounter++} className="my-5 space-y-2.5 pl-6 list-disc marker:text-slate-400">
           {items.map((item, idx) => (
-            <li key={idx} className="text-slate-700 text-base leading-[1.7]">
+            <li key={idx} className="text-slate-800 text-base sm:text-[17px] leading-[1.72]">
               {renderInlineTokens(item)}
             </li>
           ))}
@@ -297,7 +297,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
       blocks.push(
         <ol key={keyCounter++} className="my-5 space-y-2.5 pl-6 list-decimal marker:text-slate-500 marker:font-mono marker:text-sm">
           {items.map((item, idx) => (
-            <li key={idx} className="text-slate-700 text-base leading-[1.7]">
+            <li key={idx} className="text-slate-800 text-base sm:text-[17px] leading-[1.72]">
               {renderInlineTokens(item)}
             </li>
           ))}
@@ -317,7 +317,7 @@ export default function MarkdownArticle({ markdown }: MarkdownArticleProps) {
       i++;
     }
     blocks.push(
-      <p key={keyCounter++} className="my-4 text-slate-700 text-base sm:text-[17px] leading-[1.75] [text-wrap:pretty]">
+      <p key={keyCounter++} className="my-5 text-slate-800 text-base sm:text-[18px] leading-[1.78] [text-wrap:pretty]">
         {renderInlineTokens(paraLines.join(" "))}
       </p>
     );

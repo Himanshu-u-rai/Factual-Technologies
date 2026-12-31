@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Plus, RotateCcw, Trash2, ExternalLink } from "lucide-react";
+import { HOME_FAQS } from "@/lib/seo";
 import {
   DEFAULT_APPROACH,
   DEFAULT_ENGAGEMENT_BENEFITS,
@@ -75,17 +76,17 @@ function EditorCard({
   enabled,
   onToggleEnabled,
   onReset,
-  resetLabel = "Reset Section",
+  resetLabel ="Reset Section",
   children,
 }: EditorCardProps) {
   return (
     <div
       id={id}
-      className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6"
+      className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <h2 className="text-lg font-bold text-slate-950">{title}</h2>
+          <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +112,17 @@ function EditorCard({
   );
 }
 
+export type HomeExperienceSectionKey =
+  |"manifesto"
+  |"approach"
+  |"workflow"
+  |"work_deck"
+  |"engagement"
+  |"insights"
+  |"faq";
+
 interface HomeExperienceEditorsProps {
+  only?: HomeExperienceSectionKey;
   manifesto: ManifestoSectionConfig;
   onChangeManifesto: (u: Partial<ManifestoSectionConfig>) => void;
   onResetManifesto: () => void;
@@ -143,6 +154,7 @@ interface HomeExperienceEditorsProps {
 
 /** Modular CMS editors for Manifesto, Horizontal Approach, 4-Tab Workflow, Engagement Benefits, Insights, and FAQ Intro Card. */
 export default function HomeExperienceEditors({
+  only,
   manifesto,
   onChangeManifesto,
   onResetManifesto,
@@ -174,10 +186,12 @@ export default function HomeExperienceEditors({
   const safeApIdx = Math.min(activeApproachIdx, Math.max(0, approach.cards.length - 1));
   const currentApCard = approach.cards[safeApIdx] || DEFAULT_APPROACH.cards[0];
 
+  const show = (key: HomeExperienceSectionKey) => !only || only === key;
+
   return (
     <div className="space-y-8">
       {/* 1. Scroll-Scrub Manifesto & Benchmarks */}
-      <EditorCard
+      {show("manifesto") && <EditorCard
         id="manifesto-customizer"
         title="Scroll-Scrub Manifesto & Benchmarks"
         subtitle="Sticky word-by-word ink reveal, floating tilted badges, and animated 4-column benchmark strip."
@@ -200,7 +214,7 @@ export default function HomeExperienceEditors({
               />
             </div>
 
-            <div className="lg:col-span-4 p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3">
+            <div className="lg:col-span-4 p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
               <div className="flex justify-between text-xs font-semibold">
                 <label htmlFor="mf-pin" className="text-slate-700">
                   Scroll Pin Travel
@@ -236,14 +250,14 @@ export default function HomeExperienceEditors({
 
           {/* Floating Badges Editor */}
           <div className="space-y-2">
-            <div className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+            <div className="text-xs font-semibold text-slate-700">
               Floating Tilted Badges ({manifesto.badges.length})
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {manifesto.badges.map((b, i) => (
                 <div
                   key={b.id || i}
-                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2"
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
                 >
                   <input
                     type="text"
@@ -293,7 +307,7 @@ export default function HomeExperienceEditors({
           {/* 4-Column Benchmark Metrics Editor */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
-              <div className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+              <div className="text-xs font-semibold text-slate-700">
                 Benchmark Metrics ({manifesto.metrics.length})
               </div>
               {manifesto.metrics.length < 6 && (
@@ -317,7 +331,7 @@ export default function HomeExperienceEditors({
               {manifesto.metrics.map((m, i) => (
                 <div
                   key={m.id || i}
-                  className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2"
+                  className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
                 >
                   <div className="flex items-center gap-1.5">
                     <input
@@ -329,7 +343,7 @@ export default function HomeExperienceEditors({
                         next[i] = { ...m, value: e.target.value };
                         onChangeManifesto({ metrics: next });
                       }}
-                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-950"
+                      className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-950"
                     />
                     {manifesto.metrics.length > 1 && (
                       <button
@@ -362,10 +376,10 @@ export default function HomeExperienceEditors({
             </div>
           </div>
         </div>
-      </EditorCard>
+      </EditorCard>}
 
       {/* 2. Sticky Horizontal Approach Track */}
-      <EditorCard
+      {show("approach") && <EditorCard
         id="approach-customizer"
         title="Sticky Horizontal Approach Track"
         subtitle="Obsidian pinned scroll track with alternating notched Light/Obsidian cards and animated widgets."
@@ -396,7 +410,7 @@ export default function HomeExperienceEditors({
                 type="text"
                 value={approach.headline}
                 onChange={(e) => onChangeApproach({ headline: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900"
               />
             </div>
             <div className="space-y-1">
@@ -426,7 +440,7 @@ export default function HomeExperienceEditors({
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700"
               />
             </div>
-            <div className="lg:col-span-4 p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div className="lg:col-span-4 p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div className="flex justify-between text-xs font-semibold">
                 <label htmlFor="ap-travel">Horizontal Scroll Travel</label>
                 <span className="tabular-nums">{approach.trackScrollVh}vh</span>
@@ -459,15 +473,15 @@ export default function HomeExperienceEditors({
                     : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                 }`}
               >
-                Card {i + 1}: {card.title.split(" ").slice(0, 3).join(" ")}
+                Card {i + 1}: {card.title.split("").slice(0, 3).join("")}
               </button>
             ))}
           </div>
 
           {/* Selected Approach Card Details */}
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Card Title</label>
+              <label className="text-xs font-semibold text-slate-500">Card Title</label>
               <input
                 type="text"
                 value={currentApCard.title}
@@ -476,11 +490,11 @@ export default function HomeExperienceEditors({
                   next[safeApIdx] = { ...currentApCard, title: e.target.value };
                   onChangeApproach({ cards: next });
                 }}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold text-slate-900"
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-900"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Badge Pill</label>
+              <label className="text-xs font-semibold text-slate-500">Badge Pill</label>
               <input
                 type="text"
                 value={currentApCard.badgeText}
@@ -493,7 +507,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1 sm:col-span-3">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Card Description</label>
+              <label className="text-xs font-semibold text-slate-500">Card Description</label>
               <input
                 type="text"
                 value={currentApCard.subtitle}
@@ -506,7 +520,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Metric Readout</label>
+              <label className="text-xs font-semibold text-slate-500">Metric Readout</label>
               <input
                 type="text"
                 value={currentApCard.metricValue}
@@ -515,11 +529,11 @@ export default function HomeExperienceEditors({
                   next[safeApIdx] = { ...currentApCard, metricValue: e.target.value };
                   onChangeApproach({ cards: next });
                 }}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold"
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Card Surface</label>
+              <label className="text-xs font-semibold text-slate-500">Card Surface</label>
               <select
                 value={currentApCard.theme}
                 onChange={(e) => {
@@ -534,7 +548,7 @@ export default function HomeExperienceEditors({
               </select>
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Live Visual Widget</label>
+              <label className="text-xs font-semibold text-slate-500">Live Visual Widget</label>
               <select
                 value={currentApCard.visualKind}
                 onChange={(e) => {
@@ -552,10 +566,10 @@ export default function HomeExperienceEditors({
             </div>
           </div>
         </div>
-      </EditorCard>
+      </EditorCard>}
 
       {/* 3. Engineering & AI Workflow 4-Tab Stage */}
-      <EditorCard
+      {show("workflow") && <EditorCard
         id="workflow-customizer"
         title="Engineering & AI Workflow Stage (4-Tab Switcher)"
         subtitle="Dark-to-light backdrop transition with connected 4-phase switcher, tech badges, and UI mockups."
@@ -574,7 +588,7 @@ export default function HomeExperienceEditors({
                 type="text"
                 value={workflowStage.headline}
                 onChange={(e) => onChangeWorkflowStage({ headline: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900"
               />
             </div>
             <div className="space-y-1">
@@ -601,7 +615,7 @@ export default function HomeExperienceEditors({
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs text-slate-700"
               />
             </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-1.5">
+            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
               <div className="flex justify-between text-xs font-semibold">
                 <label htmlFor="wf-pin">Sticky Pin Scroll Travel</label>
                 <span className="tabular-nums">{workflowStage.pinScrollVh ?? 320}vh</span>
@@ -638,9 +652,9 @@ export default function HomeExperienceEditors({
             ))}
           </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Tab Pill Label</label>
+              <label className="text-xs font-semibold text-slate-500">Tab Pill Label</label>
               <input
                 type="text"
                 value={currentWfTab.tabLabel}
@@ -653,7 +667,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Phase Title</label>
+              <label className="text-xs font-semibold text-slate-500">Phase Title</label>
               <input
                 type="text"
                 value={currentWfTab.title}
@@ -662,14 +676,14 @@ export default function HomeExperienceEditors({
                   next[safeWfIdx] = { ...currentWfTab, title: e.target.value };
                   onChangeWorkflowStage({ tabs: next });
                 }}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold"
+                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Tool Badges (comma separated)</label>
+              <label className="text-xs font-semibold text-slate-500">Tool Badges (comma separated)</label>
               <input
                 type="text"
-                value={currentWfTab.tools.join(", ")}
+                value={currentWfTab.tools.join(",")}
                 onChange={(e) => {
                   const next = [...workflowStage.tabs];
                   next[safeWfIdx] = {
@@ -682,7 +696,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1 sm:col-span-3">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">Phase Description</label>
+              <label className="text-xs font-semibold text-slate-500">Phase Description</label>
               <input
                 type="text"
                 value={currentWfTab.description}
@@ -695,7 +709,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">CTA Label</label>
+              <label className="text-xs font-semibold text-slate-500">CTA Label</label>
               <input
                 type="text"
                 value={currentWfTab.ctaText}
@@ -708,7 +722,7 @@ export default function HomeExperienceEditors({
               />
             </div>
             <div className="space-y-1 sm:col-span-2">
-              <label className="text-[11px] font-bold text-slate-500 uppercase">CTA Route</label>
+              <label className="text-xs font-semibold text-slate-500">CTA Route</label>
               <input
                 type="text"
                 value={currentWfTab.ctaHref}
@@ -722,10 +736,10 @@ export default function HomeExperienceEditors({
             </div>
           </div>
         </div>
-      </EditorCard>
+      </EditorCard>}
 
       {/* 3b. Featured Case Studies 3D Peel Deck */}
-      <EditorCard
+      {show("work_deck") && <EditorCard
         id="work-deck-customizer"
         title="Featured Case Studies 3D Peel Deck"
         subtitle="Sticky 3D upward-peel case study deck and header links displayed on homepage."
@@ -744,7 +758,7 @@ export default function HomeExperienceEditors({
                 type="text"
                 value={workSection.headline}
                 onChange={(e) => onChangeWorkSection({ headline: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
               />
             </div>
             <div className="space-y-1">
@@ -832,7 +846,7 @@ export default function HomeExperienceEditors({
           </div>
 
           <div className="pt-1 flex items-center justify-between flex-wrap gap-2">
-            <p className="text-[11px] text-slate-500">
+            <p className="text-xs text-slate-500">
               Cards are sourced from projects marked &ldquo;Featured on Home&rdquo; in Portfolio Projects.
             </p>
             <Link
@@ -844,10 +858,10 @@ export default function HomeExperienceEditors({
             </Link>
           </div>
         </div>
-      </EditorCard>
+      </EditorCard>}
 
       {/* 4. Engagement & Retainer Benefits (ReactBits AgentRelay + Center Card Expansion) */}
-      <EditorCard
+      {show("engagement") && <EditorCard
         id="engagement-customizer"
         title="Engagement Benefits & AgentRelay Diagram"
         subtitle="ReactBits AgentRelay routing diagram with wire pulse and center full-card expansion on click."
@@ -868,7 +882,7 @@ export default function HomeExperienceEditors({
                 type="text"
                 value={engagementBenefits.headline}
                 onChange={(e) => onChangeEngagementBenefits({ headline: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
               />
             </div>
             <div className="space-y-1">
@@ -912,7 +926,7 @@ export default function HomeExperienceEditors({
           </div>
 
           {/* ReactBits AgentRelay Customize Controls */}
-          <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 space-y-3">
+          <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 space-y-3">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <label className="space-y-1.5 text-xs">
                 <div className="flex items-center justify-between font-semibold text-slate-700">
@@ -1001,10 +1015,10 @@ export default function HomeExperienceEditors({
             {engagementBenefits.items.map((item, i) => (
               <div
                 key={item.id || i}
-                className="p-3 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2"
+                className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-bold text-slate-500">Card {i + 1}</span>
+                  <span className="text-xs font-semibold text-slate-500">Card {i + 1}</span>
                   <div className="flex items-center gap-1.5">
                     <input
                       type="color"
@@ -1028,7 +1042,7 @@ export default function HomeExperienceEditors({
                         };
                         onChangeEngagementBenefits({ items: next });
                       }}
-                      className="px-2 py-1 rounded border border-slate-200 bg-white text-[11px]"
+                      className="px-2 py-1 rounded border border-slate-200 bg-white text-xs"
                     >
                       <option value="calendar">Calendar</option>
                       <option value="bolt">Bolt</option>
@@ -1046,7 +1060,7 @@ export default function HomeExperienceEditors({
                     next[i] = { ...item, title: e.target.value };
                     onChangeEngagementBenefits({ items: next });
                   }}
-                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold"
+                  className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
                 />
                 <input
                   type="text"
@@ -1058,7 +1072,7 @@ export default function HomeExperienceEditors({
                     next[i] = { ...item, task: e.target.value };
                     onChangeEngagementBenefits({ items: next });
                   }}
-                  className="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-[11px] text-slate-600"
+                  className="w-full px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs text-slate-600"
                 />
                 <textarea
                   rows={2}
@@ -1075,11 +1089,12 @@ export default function HomeExperienceEditors({
             ))}
           </div>
         </div>
-      </EditorCard>
+      </EditorCard>}
 
       {/* 5. Latest Insights Strip & FAQ Intro Card */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <EditorCard
+      {(show("insights") || show("faq")) && (
+      <div className={only ? "space-y-8" : "grid grid-cols-1 lg:grid-cols-2 gap-8"}>
+        {show("insights") && <EditorCard
           id="insights-customizer"
           title="Latest Insights Blog Strip"
           subtitle="Surfaces published engineering articles automatically on homepage."
@@ -1098,7 +1113,7 @@ export default function HomeExperienceEditors({
                   type="text"
                   value={latestInsights.headline}
                   onChange={(e) => onChangeLatestInsights({ headline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
                 />
               </div>
               <div className="space-y-1">
@@ -1156,56 +1171,50 @@ export default function HomeExperienceEditors({
               </Link>
             </div>
           </div>
-        </EditorCard>
+        </EditorCard>}
 
-        <EditorCard
+        {show("faq") && <EditorCard
           id="faq-intro-customizer"
-          title="FAQ Header & Intro Call Card"
-          subtitle="Direct booking card anchored next to the Common Questions accordion."
-          enabled={faqIntro.showIntroCard}
-          onToggleEnabled={() => onChangeFaqIntro({ showIntroCard: !faqIntro.showIntroCard })}
+          title="FAQ Header, Intro Card & Questions"
+          subtitle="Toggle the entire FAQ section, customize the sticky intro card, and edit homepage Q&A items."
+          enabled={faqIntro.enabled !== false}
+          onToggleEnabled={() => onChangeFaqIntro({ enabled: faqIntro.enabled === false })}
           onReset={onResetFaqIntro}
         >
-          <div className="space-y-3">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1">
-                <label htmlFor="fq-headline" className="text-xs font-semibold text-slate-700">
-                  FAQ Headline
-                </label>
-                <input
-                  id="fq-headline"
-                  type="text"
-                  value={faqIntro.headline}
-                  onChange={(e) => onChangeFaqIntro({ headline: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
-                />
-              </div>
-              <div className="space-y-1">
-                <label htmlFor="fq-highlight" className="text-xs font-semibold text-slate-700">
-                  Highlight Phrase
-                </label>
-                <input
-                  id="fq-highlight"
-                  type="text"
-                  value={faqIntro.gradientHighlight}
-                  onChange={(e) => onChangeFaqIntro({ gradientHighlight: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-blue-700"
-                />
-              </div>
+          <div className="space-y-4">
+            <div className="space-y-1">
+              <label htmlFor="fq-headline" className="text-xs font-semibold text-slate-700">
+                FAQ Headline
+              </label>
+              <input
+                id="fq-headline"
+                type="text"
+                value={faqIntro.headline}
+                onChange={(e) => onChangeFaqIntro({ headline: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+              />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1">
-                <label htmlFor="fq-eyebrow" className="text-xs font-semibold text-slate-700">
-                  Card Eyebrow
-                </label>
-                <input
-                  id="fq-eyebrow"
-                  type="text"
-                  value={faqIntro.cardEyebrow}
-                  onChange={(e) => onChangeFaqIntro({ cardEyebrow: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
-                />
-              </div>
+            <div className="space-y-1">
+              <label htmlFor="fq-subtitle" className="text-xs font-semibold text-slate-700">
+                FAQ Subtitle
+              </label>
+              <input
+                id="fq-subtitle"
+                type="text"
+                value={faqIntro.subtitle}
+                onChange={(e) => onChangeFaqIntro({ subtitle: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
+              />
+            </div>
+            <div className="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span className="text-xs font-semibold text-slate-800">Intro Call Booking Card</span>
+              <ToggleSwitch
+                label={faqIntro.showIntroCard ? "Card shown" : "Card hidden"}
+                checked={faqIntro.showIntroCard}
+                onToggle={() => onChangeFaqIntro({ showIntroCard: !faqIntro.showIntroCard })}
+              />
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <label htmlFor="fq-title" className="text-xs font-semibold text-slate-700">
                   Card Title
@@ -1215,7 +1224,7 @@ export default function HomeExperienceEditors({
                   type="text"
                   value={faqIntro.cardTitle}
                   onChange={(e) => onChangeFaqIntro({ cardTitle: e.target.value })}
-                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
                 />
               </div>
               <div className="space-y-1">
@@ -1243,9 +1252,89 @@ export default function HomeExperienceEditors({
                 className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs"
               />
             </div>
+
+            {/* Homepage FAQ Questions CRUD */}
+            {(() => {
+              const faqItems = (faqIntro.items ?? HOME_FAQS).map((f, i) => ({
+                id: f.id || `hfaq-${i + 1}`,
+                q: f.q,
+                a: f.a,
+              }));
+              return (
+                <div className="pt-3 border-t border-slate-100 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold text-slate-800">
+                      Homepage FAQ Items ({faqItems.length})
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onChangeFaqIntro({
+                          items: [
+                            ...faqItems,
+                            {
+                              id: `hfaq-${Date.now()}`,
+                              q: "New question",
+                              a: "Write a clear, direct answer.",
+                            },
+                          ],
+                        });
+                      }}
+                      className="inline-flex items-center gap-1 min-h-[32px] px-2.5 py-1 rounded-lg bg-slate-950 text-white text-xs font-semibold cursor-pointer hover:bg-slate-800"
+                    >
+                      <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                      Add FAQ
+                    </button>
+                  </div>
+                  <div className="space-y-2.5">
+                    {faqItems.map((item, idx) => (
+                      <div key={item.id} className="p-3 rounded-lg bg-slate-50 border border-slate-200 space-y-2">
+                        <div className="flex items-center gap-2">
+                          <input
+                            type="text"
+                            value={item.q}
+                            onChange={(e) => {
+                              const next = [...faqItems];
+                              next[idx] = { ...next[idx], q: e.target.value };
+                              onChangeFaqIntro({ items: next });
+                            }}
+                            placeholder="Question"
+                            className="flex-1 min-h-[34px] px-2.5 py-1 rounded-md border border-slate-200 bg-white text-xs font-semibold text-slate-900"
+                          />
+                          <button
+                            type="button"
+                            title="Remove FAQ"
+                            onClick={() => {
+                              onChangeFaqIntro({
+                                items: faqItems.filter((_, i) => i !== idx),
+                              });
+                            }}
+                            className="p-1.5 text-slate-400 hover:text-rose-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                          </button>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={item.a}
+                          onChange={(e) => {
+                            const next = [...faqItems];
+                            next[idx] = { ...next[idx], a: e.target.value };
+                            onChangeFaqIntro({ items: next });
+                          }}
+                          placeholder="Answer"
+                          className="w-full p-2 rounded-md border border-slate-200 bg-white text-xs text-slate-700 leading-relaxed"
+                        />
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })()}
           </div>
-        </EditorCard>
+        </EditorCard>}
       </div>
+      )}
     </div>
   );
 }
@@ -1263,9 +1352,9 @@ export function TestimonialsSectionSettings({
   onReset,
 }: TestimonialsHeaderEditorProps) {
   return (
-    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4">
+    <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="text-xs font-bold text-slate-700 uppercase tracking-wide">
+        <div className="text-xs font-semibold text-slate-700">
           Testimonials Carousel Display Settings
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -1299,7 +1388,7 @@ export function TestimonialsSectionSettings({
             type="text"
             value={config.headline}
             onChange={(e) => onChange({ headline: e.target.value })}
-            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-bold"
+            className="w-full px-3 py-1.5 rounded-lg border border-slate-200 bg-white text-xs font-semibold"
           />
         </div>
         <div className="space-y-1">
@@ -1333,7 +1422,7 @@ export function TestimonialsSectionSettings({
       </div>
 
       {config.headline === DEFAULT_TESTIMONIALS_SECTION.headline && (
-        <p className="text-[11px] text-slate-500">
+        <p className="text-xs text-slate-500">
           Each testimonial card below supports star ratings and 2 KPI outcome readouts shown in the homepage spotlight slider.
         </p>
       )}

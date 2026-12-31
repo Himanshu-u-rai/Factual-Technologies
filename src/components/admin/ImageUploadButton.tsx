@@ -4,12 +4,12 @@ import React, { useRef, useState } from "react";
 import { Upload } from "lucide-react";
 
 const MAX_UPLOAD_BYTES = 1_800_000;
-const ACCEPTED_IMAGE_TYPES = "image/jpeg,image/png,image/webp,image/avif";
+const ACCEPTED_IMAGE_TYPES ="image/jpeg,image/png,image/webp,image/avif";
 
-type UploadButtonSize = "sm" | "md" | "lg";
+type UploadButtonSize ="sm" |"md" |"lg";
 
 const SIZE_CLASSES: Record<UploadButtonSize, string> = {
-  sm: "min-h-[30px] rounded-lg px-2.5 py-1 text-[11px]",
+  sm: "min-h-[30px] rounded-lg px-2.5 py-1 text-xs",
   md: "min-h-[38px] rounded-xl px-3 py-1.5 text-xs",
   lg: "min-h-[44px] rounded-xl px-3.5 py-2 text-xs",
 };
@@ -23,9 +23,9 @@ interface ImageUploadButtonProps {
 
 export default function ImageUploadButton({
   onUploaded,
-  label = "Upload image",
-  size = "md",
-  className = "",
+  label ="Upload image",
+  size ="md",
+  className ="",
 }: ImageUploadButtonProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -39,14 +39,14 @@ export default function ImageUploadButton({
 
     if (file.size === 0) {
       setError("Selected file is empty.");
-      event.target.value = "";
+      event.target.value ="";
       return;
     }
 
     if (file.size > MAX_UPLOAD_BYTES) {
       const mb = (file.size / 1_000_000).toFixed(2);
       setError(`File is ${mb} MB. Max allowed size is 1.8 MB.`);
-      event.target.value = "";
+      event.target.value ="";
       return;
     }
 
@@ -79,7 +79,7 @@ export default function ImageUploadButton({
     } finally {
       setUploading(false);
       if (inputRef.current) {
-        inputRef.current.value = "";
+        inputRef.current.value ="";
       }
     }
   };
@@ -107,7 +107,7 @@ export default function ImageUploadButton({
         <span>{uploading ? "Uploading..." : label}</span>
       </button>
       {error && (
-        <p role="alert" className="max-w-[220px] text-[11px] font-medium leading-snug text-rose-600">
+        <p role="alert" className="max-w-[220px] text-xs font-medium leading-snug text-rose-600">
           {error}
         </p>
       )}

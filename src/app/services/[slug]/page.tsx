@@ -5,7 +5,6 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-import CTABanner from "@/components/layout/CTABanner";
 import JsonLd from "@/components/seo/JsonLd";
 import {
   ServicePillarFaqAndSiblingBand,
@@ -23,7 +22,6 @@ import {
   SERVICE_PILLARS,
   type ServicePillarSpec,
   getCaseStudySlug,
-  getServicePillarBySlug,
 } from "@/lib/seo-pillars";
 
 export const instant = false;
@@ -32,13 +30,22 @@ export function generateStaticParams() {
   return SERVICE_PILLARS.map((pillar) => ({ slug: pillar.slug }));
 }
 
+async function loadActiveServicePillars(): Promise<readonly ServicePillarSpec[]> {
+  if (!process.env.DATABASE_URL) return SERVICE_PILLARS;
+  const content = await getPublicSiteContent();
+  return (content.servicePillars ?? SERVICE_PILLARS).filter(
+    (p) => !("enabled" in p && p.enabled === false)
+  );
+}
+
 export async function generateMetadata({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const pillar = getServicePillarBySlug(slug);
+  const pillars = await loadActiveServicePillars();
+  const pillar = pillars.find((p) => p.slug === slug);
   if (!pillar) {
     return buildPageMetadata({
       title: "Engineering Service Not Found",
@@ -243,12 +250,13 @@ export default async function ServicePillarPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const pillar = getServicePillarBySlug(slug);
+  const pillars = await loadActiveServicePillars();
+  const pillar = pillars.find((p) => p.slug === slug);
   if (!pillar) {
     notFound();
   }
 
-  const siblingPillars = SERVICE_PILLARS.filter((p) => p.slug !== pillar.slug);
+  const siblingPillars = pillars.filter((p) => p.slug !== pillar.slug);
 
   return (
     <>
@@ -273,13 +281,6 @@ export default async function ServicePillarPage({
         <ServicePillarFaqAndSiblingBand
           pillar={pillar}
           siblingPillars={siblingPillars}
-        />
-
-        <CTABanner
-          title="Discuss your system architecture"
-          subtitle={`Share your roadmap and constraints around ${pillar.title.toLowerCase()}. An engineering lead will respond the same day.`}
-          buttonText="Schedule technical discovery"
-          buttonHref="/contact"
         />
       </div>
     </>

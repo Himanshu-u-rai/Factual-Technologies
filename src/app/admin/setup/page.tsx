@@ -33,7 +33,7 @@ export default function AdminSetupPage() {
   } | null>(null);
 
   useEffect(() => {
-    document.title = "One-Time Admin Setup | Factual Technologies";
+    document.title ="One-Time Admin Setup | Factual Technologies";
     let active = true;
 
     const loadState = async () => {
@@ -99,7 +99,7 @@ export default function AdminSetupPage() {
     try {
       const res = await fetch("/api/auth/setup", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({
           name: name.trim(),
           email: email.trim(),
@@ -144,7 +144,7 @@ export default function AdminSetupPage() {
     try {
       const res = await fetch("/api/auth/verify-email", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ email: submittedResult.email }),
       });
       const data = (await res.json()) as {
@@ -202,7 +202,7 @@ export default function AdminSetupPage() {
         {!submittedResult ? (
           <>
             <div className="space-y-2">
-              <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+              <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
                 Create initial admin
               </h1>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -316,11 +316,11 @@ export default function AdminSetupPage() {
               <PiShieldCheckDuotone className="w-5 h-5" />
             </div>
             <div className="space-y-2">
-              <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight text-slate-950">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold tracking-tight text-slate-950">
                 Verify your email
               </h1>
               <p className="text-sm text-slate-600 leading-relaxed">
-                We prepared a 30-minute verification link for{" "}
+                We prepared a 30-minute verification link for{""}
                 <span className="font-semibold text-slate-950">{submittedResult.email}</span>.
                 Opening the link verifies your account and locks this setup route.
               </p>

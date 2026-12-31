@@ -6,33 +6,49 @@ import { buildOrganizationJsonLd, buildWorkCollectionJsonLd, buildServicesCatalo
 import { DEVELOPMENT_SERVICE_SLUGS, SERVICE_PILLARS } from "../src/lib/seo-pillars";
 import {
   DEFAULT_APPROACH,
-  DEFAULT_BOX_GRID,
+  DEFAULT_BACK_TO_TOP,
+  DEFAULT_CLIENTS_SECTION,
   DEFAULT_DEPTH_CAROUSEL,
   DEFAULT_DESIGN_GALLERY,
   DEFAULT_DRIFT_WALL,
   DEFAULT_ENGAGEMENT_BENEFITS,
   DEFAULT_FAQ_INTRO,
+  DEFAULT_FOOTER,
   DEFAULT_LATEST_INSIGHTS,
   DEFAULT_MANIFESTO,
-  DEFAULT_PRELOADER,
+  DEFAULT_NAVBAR,
   DEFAULT_SCROLL_STACK,
+  DEFAULT_SERVICES_SHOWCASE,
   DEFAULT_SITE_CONTENT,
   DEFAULT_TESTIMONIALS_SECTION,
   DEFAULT_WORKFLOW_STAGE,
-  DEFAULT_WORK_CARD,
   DEFAULT_WORK_SECTION,
   MASONRY_PRESETS,
   SCROLL_STACK_PRESETS,
   hexToRgba,
   isLightHexColor,
   mergeSiteContent,
-  sanitizeBoxGrid,
+  sanitizeBackToTop,
+  sanitizeClientsSection,
+  sanitizeDepthCarousel,
   sanitizeDesignGallery,
+  sanitizeDriftWall,
   sanitizeEngagementBenefits,
-  sanitizePreloader,
-  sanitizeWorkCard,
+  sanitizeFaqIntro,
+  sanitizeFooter,
+  sanitizeNavbar,
+  sanitizeProducts,
+  sanitizeScrollStack,
+  sanitizeServicePillars,
+  sanitizeServicesShowcase,
   sanitizeWorkSection,
 } from "../src/lib/site-defaults";
+import FooterCustomizer from "../src/components/admin/FooterCustomizer";
+import NavbarCustomizer from "../src/components/admin/NavbarCustomizer";
+import BackToTop from "../src/components/layout/BackToTop";
+import CTABanner from "../src/components/layout/CTABanner";
+import Footer from "../src/components/layout/Footer";
+import { resolveAdminTab } from "../src/lib/admin-nav";
 import DriftWall from "../src/components/ui/DriftWall";
 import DriftWallCustomizer from "../src/components/admin/DriftWallCustomizer";
 import DesignGalleryCustomizer from "../src/components/admin/DesignGalleryCustomizer";
@@ -66,23 +82,17 @@ import { ARTICLES_DEC_2026 } from "../src/lib/articles-dec2026";
 import { evaluateArticleSeo } from "../src/lib/articles-shared";
 import FaqList from "../src/components/ui/FaqList";
 import Navbar from "../src/components/layout/Navbar";
-import SiteBoxGrid from "../src/components/layout/SiteBoxGrid";
-import SitePreloader from "../src/components/layout/SitePreloader";
 import HeroSection from "../src/components/sections/HeroSection";
 import WorkflowStage from "../src/components/sections/WorkflowStage";
 import CaseStudyDeck from "../src/components/sections/CaseStudyDeck";
 import NotFoundPage from "../src/app/not-found";
 import { FormAlert, Input, Textarea } from "../src/components/ui/FormControls";
 import SpotlightCard from "../src/components/ui/SpotlightCard";
-import TiltedCard, { TiltedCardLayer } from "../src/components/ui/TiltedCard";
-import PreloaderCustomizer from "../src/components/admin/PreloaderCustomizer";
+import WorkPage from "../src/app/work/WorkClient";
 import ProductsCatalogView from "../src/components/products/ProductsCatalogView";
+import ProductDetailView from "../src/components/products/ProductDetailView";
 import BlogIndexClient from "../src/app/blog/BlogIndexClient";
 import { PRODUCTS } from "../src/lib/products";
-import ModalCards from "../src/components/ui/ModalCards";
-import BlurHighlight from "../src/components/ui/BlurHighlight";
-import ConcaveCarousel from "../src/components/ui/ConcaveCarousel";
-import Preloader from "../src/components/ui/Preloader";
 
 test("organization schema uses the same current address as the public profile", () => {
   const schema = buildOrganizationJsonLd({ address: "Kutch, Gujarat, India" });
@@ -588,7 +598,7 @@ test("FaqList renders SSR-visible accessible accordion panels without native det
   assert.match(html, /Second SSR answer remains indexable\./);
 });
 
-test("Navbar renders top Logo + Book a call CTA and bottom floating capsule dock with scroll % and Menu trigger", () => {
+test("Navbar renders customizable top bar and bottom floating capsule dock with Menu trigger", () => {
   const html = renderToStaticMarkup(
     createElement(
       SiteContentProvider,
@@ -597,16 +607,42 @@ test("Navbar renders top Logo + Book a call CTA and bottom floating capsule dock
     )
   );
   assert.match(html, /Book a call/);
-  assert.match(html, /bg-white\/92 backdrop-blur-md/);
-  assert.match(html, /border-white\/25/);
-  assert.match(html, /0%/);
+  assert.match(html, /background-color:#ffffff/);
+  assert.match(html, /border-b/);
+  assert.doesNotMatch(html, /Page scroll progress|>0%</);
   assert.match(html, /aria-controls="bottom-dock-menu"/);
   assert.match(html, /aria-expanded="false"/);
   assert.match(html, /Menu/);
   assert.match(html, />Factual</);
+
+  const custom = sanitizeNavbar({
+    topBarBg: "not-a-color",
+    topCtaHref: "javascript:alert(1)",
+    topBarPaddingY: 99,
+    dockMaxWidth: 999,
+    dockPosition: "invalid" as never,
+    dockLabel: "Studio",
+    showBottomDock: false,
+  });
+  assert.equal(custom.topBarBg, "#ffffff");
+  assert.equal(custom.topCtaHref, "/contact");
+  assert.equal(custom.topBarPaddingY, 24);
+  assert.equal(custom.dockMaxWidth, 440);
+  assert.equal(custom.dockPosition, "bottom-center");
+  assert.equal(custom.dockLabel, "Studio");
+  assert.equal(custom.showBottomDock, false);
+
+  const hiddenDockHtml = renderToStaticMarkup(
+    createElement(
+      SiteContentProvider,
+      { content: { ...DEFAULT_SITE_CONTENT, navbar: custom } },
+      createElement(Navbar)
+    )
+  );
+  assert.doesNotMatch(hiddenDockHtml, /aria-controls="bottom-dock-menu"/);
 });
 
-test("HeroSection uses problem-solving copy and omits legacy hero KPI stats cards", () => {
+test("HeroSection uses problem-solving copy, supports optional image/video media safely, and omits hologram wave", () => {
   const html = renderToStaticMarkup(
     createElement(
       SiteContentProvider,
@@ -615,9 +651,88 @@ test("HeroSection uses problem-solving copy and omits legacy hero KPI stats card
     )
   );
   assert.match(html, /We solve/);
-  assert.match(html, /overflow-x-clip/);
-  assert.match(html, /overflow-visible/);
+  assert.match(html, /overflow-hidden/);
+  assert.match(html, /text-center/);
   assert.doesNotMatch(html, /Staff &amp; principal engineers on every project|Working staging builds, zero account layers|Code authored directly in your repositories|Security checks integrated into CI pipelines/);
+  assert.doesNotMatch(html, /<img |<video |<canvas /);
+
+  const imgContent = mergeSiteContent({
+    hero: {
+      ...DEFAULT_SITE_CONTENT.hero,
+      mediaType: "image",
+      mediaUrl: "/projects/jewelflows-showcase.png",
+      mediaAlt: "JewelFlows POS",
+      mediaFit: "fill",
+      mediaPosition: "top",
+      mediaBgColor: "#0f172a",
+      mediaOverlayColor: "#1e3a8a",
+      mediaOverlay: 60,
+      mediaBlur: 6,
+      mediaZoom: 112,
+      heroTextTone: "light",
+      heroHeight: "tall",
+      heroTextAlign: "left",
+      heroTextVertical: "bottom",
+      headlineColor: "#f8fafc",
+      subtitleColor: "#cbd5e1",
+      primaryBtnBg: "#2563eb",
+      primaryBtnText: "#ffffff",
+      secondaryBtnBg: "#0f172a",
+      secondaryBtnText: "#e2e8f0",
+      secondaryBtnBorder: "#64748b",
+    },
+  });
+  const imgHtml = renderToStaticMarkup(
+    createElement(SiteContentProvider, { content: imgContent }, createElement(HeroSection))
+  );
+  assert.match(imgHtml, /<img[^>]+src="\/projects\/jewelflows-showcase\.png"/);
+  assert.match(imgHtml, /object-fill/);
+  assert.match(imgHtml, /object-top/);
+  assert.match(imgHtml, /opacity:0\.6/);
+  assert.match(imgHtml, /blur\(6px\)/);
+  assert.match(imgHtml, /scale\(1\.12\)/);
+  assert.match(imgHtml, /lg:min-h-\[92vh\]/);
+  assert.match(imgHtml, /color:#f8fafc/);
+  assert.match(imgHtml, /background-color:#2563eb/);
+  assert.match(imgHtml, /border-color:#64748b/);
+  assert.match(imgHtml, /justify-end/);
+  assert.match(imgHtml, /items-start text-left/);
+  assert.match(imgHtml, /alt="JewelFlows POS"/);
+
+  const blocked = mergeSiteContent({
+    hero: {
+      ...DEFAULT_SITE_CONTENT.hero,
+      mediaType: "video",
+      mediaUrl: "javascript:alert(1)",
+      mediaBgColor: "not-a-color",
+      mediaOverlayColor: "bad",
+      mediaOverlay: 999,
+      mediaBlur: 99,
+      mediaZoom: 999,
+      heroTextTone: "invalid" as never,
+      heroHeight: "invalid" as never,
+      heroTextAlign: "invalid" as never,
+      heroTextVertical: "invalid" as never,
+      headlineColor: "red",
+      primaryBtnBg: "url(x)",
+      primaryCtaLink: "javascript:alert(1)",
+      secondaryCtaLink: "data:text/html,<script>alert(1)</script>",
+    },
+  });
+  assert.equal(blocked.hero.mediaUrl, "");
+  assert.equal(blocked.hero.primaryCtaLink, "/contact");
+  assert.equal(blocked.hero.secondaryCtaLink, "/work");
+  assert.equal(blocked.hero.mediaBgColor, "#ffffff");
+  assert.equal(blocked.hero.mediaOverlayColor, "#060913");
+  assert.equal(blocked.hero.mediaOverlay, 85);
+  assert.equal(blocked.hero.mediaBlur, 16);
+  assert.equal(blocked.hero.mediaZoom, 140);
+  assert.equal(blocked.hero.heroTextTone, "auto");
+  assert.equal(blocked.hero.heroHeight, "standard");
+  assert.equal(blocked.hero.heroTextAlign, "center");
+  assert.equal(blocked.hero.heroTextVertical, "center");
+  assert.equal(blocked.hero.headlineColor, "");
+  assert.equal(blocked.hero.primaryBtnBg, "");
 });
 
 test("DepthCarousel config clamps out-of-range inputs and renders SSR product links and 19 admin controls", () => {
@@ -1166,7 +1281,12 @@ test("WorkflowStage defaults showcase AI tools and render real brand SVG paths w
       },
     })
   );
-  assert.ok(unmappedHtml.includes("lucide-sparkles"), "Unmapped tool should gracefully fall back to Sparkles");
+  assert.ok(
+    !unmappedHtml.includes("lucide-sparkles") &&
+      unmappedHtml.includes('class="w-3.5 h-3.5 text-blue-600 shrink-0"') &&
+      unmappedHtml.includes("UnmappedInternalTool"),
+    "Unmapped tool should fall back to Terminal icon without Sparkles"
+  );
 });
 
 test("DesignShowcase Masonry defaults, sanitizer bounds, homepage SSR & 17-control admin customizer", () => {
@@ -1379,7 +1499,7 @@ test("EngagementBenefits AgentRelay config, sanitizer bounds, homepage SSR & adm
   }
 });
 
-test("ServicesClient SSR renders all Orbix-inspired modular bands and cleanly omits optional empty sections", () => {
+test("ServicesClient SSR renders plain-English core services and omits optional empty sections", () => {
   const defaultHtml = renderToStaticMarkup(
     createElement(
       SiteContentProvider,
@@ -1389,43 +1509,21 @@ test("ServicesClient SSR renders all Orbix-inspired modular bands and cleanly om
   );
 
   for (const expectedFragment of [
-    "Engineered Clarity",
-    'role="slider"',
-    "Before (Legacy)",
-    "After (Modern)",
-    "Long-Term Ownership",
-    "Typed APIs &amp; Portals",
+    "We build websites, software, SaaS, AI tools, and cloud systems.",
     "Discovery &amp; proof of concept",
-    "How We Help",
     'id="core-services"',
+    "What we build",
     'href="/services/website-development"',
     'href="/services/custom-software-development"',
     'href="/services/saas-development"',
     'href="/services/digital-product-engineering"',
     'href="/services/ai-systems-automation"',
     'href="/services/cloud-infrastructure-data"',
-    "Engineering Standards",
-    "Predictable Delivery",
-    "Delivery Process",
-    "How Projects Move from Kickoff to Handover",
+    "How projects work",
     "Scope &amp; Architecture Review",
-    "Shipped Systems",
-    "Production Architecture in the Wild",
-    "Read case study",
-    "Explore Delivery Across Domains",
-    'role="tablist"',
-    'aria-label="Filter engagements by domain"',
-    "View all case studies",
-    'id="comparison"',
-    "How Embedded Engineering Compares",
-    "Specialized Engineering Tracks",
-    "Grounded AI Workflows",
-    "Zero-Downtime Cloud Migrations",
-    "Full IP &amp; Repository Ownership",
     'id="faq"',
     "How do you handle intellectual property",
     "Book an Intro Call",
-    "Discuss your upcoming software roadmap",
   ]) {
     assert.ok(
       defaultHtml.includes(expectedFragment),
@@ -1457,14 +1555,8 @@ test("ServicesClient SSR renders all Orbix-inspired modular bands and cleanly om
   for (const omittedFragment of [
     "Discovery &amp; proof of concept",
     "Production release cadence",
-    "Engineering Standards",
-    "Predictable Delivery",
-    "Delivery Process",
-    "How Projects Move from Kickoff to Handover",
+    "How projects work",
     "Scope &amp; Architecture Review",
-    "Production Architecture in the Wild",
-    "Explore Delivery Across Domains",
-    'role="tablist"',
     'id="faq"',
     "How do you handle intellectual property",
     "Book an Intro Call",
@@ -1476,21 +1568,18 @@ test("ServicesClient SSR renders all Orbix-inspired modular bands and cleanly om
   }
 
   for (const preservedFragment of [
-    "Engineered Clarity",
-    "Long-Term Ownership",
-    "How We Help",
+    "We build websites, software, SaaS, AI tools, and cloud systems.",
     'id="core-services"',
     'href="/services/website-development"',
     'href="/services/custom-software-development"',
     'href="/services/saas-development"',
-    'id="comparison"',
+    'href="/services/digital-product-engineering"',
     'href="/services/ai-systems-automation"',
     'href="/services/cloud-infrastructure-data"',
-    "Discuss your upcoming software roadmap",
   ]) {
     assert.ok(
       emptyHtml.includes(preservedFragment),
-      `Empty services render omitted core architecture fragment: ${preservedFragment}`
+      `Empty services render omitted core fragment: ${preservedFragment}`
     );
   }
 });
@@ -1524,56 +1613,7 @@ test("Custom 404 NotFoundPage and unified FormControls / SpotlightCard render cl
   assert.ok(controlsHtml.includes("Validation error"), "FormAlert missing title");
 });
 
-test("sanitizeBoxGrid, hexToRgba, mergeSiteContent, and SiteBoxGrid SSR rendering enforce safe bounds", () => {
-  const lowClamped = sanitizeBoxGrid({
-    cellSize: 10,
-    opacity: 0.01,
-    lineOpacity: 0,
-    hoverOpacity: -0.5,
-    lineColor: "not-hex",
-    accentColor: "rgb(37, 99, 235)",
-    shape: "triangle" as unknown as "cross",
-  });
-  assert.equal(lowClamped.cellSize, 28);
-  assert.equal(lowClamped.opacity, 0.1);
-  assert.equal(lowClamped.lineOpacity, 0.05);
-  assert.equal(lowClamped.hoverOpacity, 0);
-  assert.equal(lowClamped.lineColor, DEFAULT_BOX_GRID.lineColor);
-  assert.equal(lowClamped.accentColor, DEFAULT_BOX_GRID.accentColor);
-  assert.equal(lowClamped.shape, DEFAULT_BOX_GRID.shape);
-  assert.equal(lowClamped.enabled, DEFAULT_BOX_GRID.enabled);
-  assert.equal(lowClamped.interactive, DEFAULT_BOX_GRID.interactive);
-
-  const highClamped = sanitizeBoxGrid({
-    enabled: false,
-    interactive: false,
-    shape: "square",
-    cellSize: 160,
-    opacity: 2,
-    lineOpacity: 1.2,
-    hoverOpacity: 0.9,
-    lineColor: "#0af",
-    accentColor: "#2563eb80",
-  });
-  assert.equal(highClamped.enabled, false);
-  assert.equal(highClamped.interactive, false);
-  assert.equal(highClamped.shape, "square");
-  assert.equal(highClamped.cellSize, 96);
-  assert.equal(highClamped.opacity, 1);
-  assert.equal(highClamped.lineOpacity, 0.6);
-  assert.equal(highClamped.hoverOpacity, 0.3);
-  assert.equal(highClamped.lineColor, "#0af");
-  assert.equal(highClamped.accentColor, "#2563eb80");
-
-  const mergedDefault = mergeSiteContent({});
-  assert.deepEqual(mergedDefault.boxGrid, DEFAULT_BOX_GRID);
-
-  const mergedClamped = mergeSiteContent({
-    boxGrid: { ...DEFAULT_BOX_GRID, cellSize: 140, lineColor: "invalid" },
-  });
-  assert.equal(mergedClamped.boxGrid?.cellSize, 96);
-  assert.equal(mergedClamped.boxGrid?.lineColor, DEFAULT_BOX_GRID.lineColor);
-
+test("hexToRgba clamps values and RootLayout omits global mesh backdrop", () => {
   assert.equal(hexToRgba("#0af", 0.5), "rgba(0, 170, 255, 0.5)");
   assert.equal(hexToRgba("#2563eb", 0.08), "rgba(37, 99, 235, 0.08)");
   assert.equal(hexToRgba("#2563eb80", 1), "rgba(37, 99, 235, 0.502)");
@@ -1581,361 +1621,21 @@ test("sanitizeBoxGrid, hexToRgba, mergeSiteContent, and SiteBoxGrid SSR renderin
   assert.equal(hexToRgba("bad", 2), "rgba(148, 163, 184, 1)");
   assert.equal(hexToRgba("#000", -1), "rgba(0, 0, 0, 0)");
 
-  const enabledHtml = renderToStaticMarkup(
+  const layoutSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
+  assert.doesNotMatch(layoutSource, /SiteBoxGrid/);
+  assert.match(layoutSource, /<main className="flex-1 w-full">/);
+});
+
+test("WorkPage renders simple flat case study cards without flip or tilt controls", () => {
+  const workHtml = renderToStaticMarkup(
     createElement(
       SiteContentProvider,
       { content: DEFAULT_SITE_CONTENT },
-      createElement(SiteBoxGrid)
+      createElement(WorkPage)
     )
   );
-  assert.match(enabledHtml, /fixed inset-0 -z-10 pointer-events-none/);
-  assert.match(enabledHtml, /opacity:0\.75/);
-  assert.match(enabledHtml, /<canvas/);
-
-  const nullProviderHtml = renderToStaticMarkup(
-    createElement(SiteContentProvider, { content: null }, createElement(SiteBoxGrid))
-  );
-  assert.match(nullProviderHtml, /fixed inset-0 -z-10 pointer-events-none/);
-
-  const disabledHtml = renderToStaticMarkup(
-    createElement(
-      SiteContentProvider,
-      {
-        content: mergeSiteContent({
-          boxGrid: { ...DEFAULT_BOX_GRID, enabled: false },
-        }),
-      },
-      createElement(SiteBoxGrid)
-    )
-  );
-  assert.equal(disabledHtml, "");
-
-  const layoutSource = fs.readFileSync(path.join(process.cwd(), "src", "app", "layout.tsx"), "utf8");
-  assert.match(layoutSource, /<SiteBoxGrid\s*\/>\s*<SitePreloader\s*\/>\s*<main className="flex-1 w-full">/);
-});
-
-test("sanitizeWorkCard, mergeSiteContent, and TiltedCard + TiltedCardLayer SSR rendering enforce bounds and 3D markup", () => {
-  const lowClamped = sanitizeWorkCard({
-    axis: "diagonal" as unknown as "both",
-    rotateAmplitude: -5,
-    scaleOnHover: 0.5,
-    perspective: 120,
-    smoothness: 0,
-    glare: -0.4,
-    glareColor: "not-a-hex",
-    shadow: -1,
-    parallax: -0.5,
-    radius: -12,
-  });
-  assert.equal(lowClamped.axis, DEFAULT_WORK_CARD.axis);
-  assert.equal(lowClamped.rotateAmplitude, 0);
-  assert.equal(lowClamped.scaleOnHover, 1);
-  assert.equal(lowClamped.perspective, 400);
-  assert.equal(lowClamped.smoothness, 0.05);
-  assert.equal(lowClamped.glare, 0);
-  assert.equal(lowClamped.glareColor, DEFAULT_WORK_CARD.glareColor);
-  assert.equal(lowClamped.shadow, 0);
-  assert.equal(lowClamped.parallax, 0);
-  assert.equal(lowClamped.radius, 0);
-  assert.equal(lowClamped.showTooltip, true);
-  assert.equal(lowClamped.displayOverlayContent, true);
-  assert.equal(lowClamped.flipOnClick, true);
-  assert.equal(lowClamped.reverse, false);
-  assert.equal(lowClamped.trackWindow, false);
-  assert.equal(lowClamped.floating, false);
-  assert.equal(lowClamped.intro, true);
-
-  const highClamped = sanitizeWorkCard({
-    axis: "horizontal",
-    rotateAmplitude: 60,
-    scaleOnHover: 2.5,
-    perspective: 4000,
-    smoothness: 4,
-    glare: 3,
-    glareColor: "#38bdf8",
-    shadow: 3,
-    parallax: 5,
-    radius: 90,
-    showTooltip: false,
-    displayOverlayContent: false,
-    flipOnClick: false,
-    reverse: true,
-    trackWindow: true,
-    floating: true,
-    intro: false,
-  });
-  assert.equal(highClamped.axis, "horizontal");
-  assert.equal(highClamped.rotateAmplitude, 30);
-  assert.equal(highClamped.scaleOnHover, 1.25);
-  assert.equal(highClamped.perspective, 2000);
-  assert.equal(highClamped.smoothness, 1);
-  assert.equal(highClamped.glare, 1);
-  assert.equal(highClamped.glareColor, "#38bdf8");
-  assert.equal(highClamped.shadow, 1);
-  assert.equal(highClamped.parallax, 2);
-  assert.equal(highClamped.radius, 40);
-  assert.equal(highClamped.showTooltip, false);
-  assert.equal(highClamped.displayOverlayContent, false);
-  assert.equal(highClamped.flipOnClick, false);
-  assert.equal(highClamped.reverse, true);
-  assert.equal(highClamped.trackWindow, true);
-  assert.equal(highClamped.floating, true);
-  assert.equal(highClamped.intro, false);
-
-  const mergedDefault = mergeSiteContent({});
-  assert.deepEqual(mergedDefault.workCard, DEFAULT_WORK_CARD);
-
-  const mergedClamped = mergeSiteContent({
-    workCard: { ...DEFAULT_WORK_CARD, rotateAmplitude: 45, glareColor: "bad" },
-  });
-  assert.equal(mergedClamped.workCard?.rotateAmplitude, 30);
-  assert.equal(mergedClamped.workCard?.glareColor, DEFAULT_WORK_CARD.glareColor);
-
-  const cardHtml = renderToStaticMarkup(
-    createElement(
-      TiltedCard,
-      {
-        ...DEFAULT_WORK_CARD,
-        parallax: 1.25,
-        captionText: "View Case Study",
-        displayOverlayContent: true,
-        overlayContent: createElement("span", null, "AI & Automation"),
-        backContent: createElement(
-          "div",
-          null,
-          createElement("p", null, "Back summary outcome"),
-          createElement("a", { href: "/work/test-case" }, "Read Full Case Study")
-        ),
-      },
-      createElement(
-        TiltedCardLayer,
-        { depth: 28 },
-        createElement("div", null, "Front visual layer")
-      ),
-      createElement("h3", null, "Production Case Title")
-    )
-  );
-  assert.match(cardHtml, /--tc-parallax:1\.25/);
-  assert.match(cardHtml, /translateZ\(calc\(28px \* var\(--tc-parallax, 1\)\)\)/);
-  assert.match(cardHtml, /preserve-3d/);
-  assert.match(cardHtml, /backface-visibility:hidden/);
-  assert.match(cardHtml, /rotateY\(180deg\)/);
-  assert.match(cardHtml, /Front visual layer/);
-  assert.match(cardHtml, /Production Case Title/);
-  assert.match(cardHtml, /AI &amp; Automation/);
-  assert.match(cardHtml, /Back summary outcome/);
-  assert.match(cardHtml, /View Case Study/);
-  assert.match(cardHtml, /href="\/work\/test-case"/);
-});
-
-test("ModalCards, BlurHighlight, ConcaveCarousel, Preloader, and SitePreloader render SSR-safe markup", () => {
-  const modalHtml = renderToStaticMarkup(
-    createElement(ModalCards, {
-      cards: [
-        {
-          id: "m1",
-          imageUrl: "/services/ai-automation.jpg",
-          title: "Grounded AI Workflows",
-          subtitle: "RAG & Agents",
-          description: "Permission-scoped retrieval with CI verification.",
-          gradientColor: "#2563EB",
-          href: "/services/ai-systems-automation",
-        },
-      ],
-    })
-  );
-  assert.match(modalHtml, /Grounded AI Workflows/);
-  assert.match(modalHtml, /RAG &amp; Agents/);
-  assert.match(modalHtml, /aria-haspopup="dialog"/);
-
-  const blurHtml = renderToStaticMarkup(
-    createElement(
-      BlurHighlight,
-      {
-        as: "p",
-        highlightedBits: [
-          "senior engineers",
-          { text: "production", occurrence: 2 },
-        ],
-        highlightColor: "#2563EB",
-      },
-      "We deploy production systems with ",
-      createElement("strong", null, "senior engineers"),
-      " focused on production reliability."
-    )
-  );
-  assert.match(blurHtml, /<mark[^>]*>senior engineers<\/mark>/);
-  assert.match(blurHtml, /<mark[^>]*>production<\/mark>/);
-  assert.match(blurHtml, /<strong><mark/);
-
-  const concaveHtml = renderToStaticMarkup(
-    createElement(ConcaveCarousel, {
-      items: [
-        {
-          src: "/projects/regulatory-search.jpg",
-          alt: "Regulatory Search",
-          title: "Regulatory & Technical Knowledge Search",
-          subtitle: "90% faster source verification",
-        },
-      ],
-    })
-  );
-  assert.match(concaveHtml, /role="region"/);
-  assert.match(concaveHtml, /aria-roledescription="carousel"/);
-  assert.match(concaveHtml, /Regulatory &amp; Technical Knowledge Search/);
-
-  const stairsPreloaderHtml = renderToStaticMarkup(
-    createElement(Preloader, {
-      loading: true,
-      variant: "stairs",
-      loadingText: "Systems ready",
-      stairCount: 10,
-    })
-  );
-  assert.match(stairsPreloaderHtml, /role="status"/);
-  assert.match(stairsPreloaderHtml, /<span[^>]*>Systems<\/span><span[^>]*>ready<\/span>/);
-
-  const sitePreloaderIdleHtml = renderToStaticMarkup(createElement(SitePreloader));
-  assert.doesNotMatch(sitePreloaderIdleHtml, /role="status"/);
-});
-
-test("sanitizePreloader, Preloader variants, and PreloaderCustomizer enforce bounds and render all controls", () => {
-  assert.deepEqual(sanitizePreloader(null), DEFAULT_PRELOADER);
-  assert.equal(isLightHexColor("#F8FAFC"), true);
-  assert.equal(isLightHexColor("#050814"), false);
-
-  const clampedLow = sanitizePreloader({
-    variant: "invalid" as unknown as typeof DEFAULT_PRELOADER.variant,
-    theme: "sepia" as unknown as typeof DEFAULT_PRELOADER.theme,
-    duration: 10,
-    holdDuration: -20,
-    exitDuration: 20,
-    stairCount: 1,
-    textFadeThreshold: 5,
-    grain: -1,
-    backdropBlur: -4,
-    bgColor: "rgb(0,0,0)",
-    textColor: "white",
-    loadingText: `   ${"X".repeat(140)}   `,
-  });
-  assert.equal(clampedLow.variant, DEFAULT_PRELOADER.variant);
-  assert.equal(clampedLow.theme, DEFAULT_PRELOADER.theme);
-  assert.equal(clampedLow.duration, 150);
-  assert.equal(clampedLow.holdDuration, 0);
-  assert.equal(clampedLow.exitDuration, 150);
-  assert.equal(clampedLow.stairCount, 3);
-  assert.equal(clampedLow.textFadeThreshold, 20);
-  assert.equal(clampedLow.grain, 0);
-  assert.equal(clampedLow.backdropBlur, 0);
-  assert.equal(clampedLow.bgColor, DEFAULT_PRELOADER.bgColor);
-  assert.equal(clampedLow.textColor, DEFAULT_PRELOADER.textColor);
-  assert.equal(clampedLow.loadingText.length, 120);
-
-  const clampedHigh = sanitizePreloader({
-    variant: "circle",
-    theme: "light",
-    duration: 99999,
-    holdDuration: 9999,
-    exitDuration: 9999,
-    stairCount: 99,
-    textFadeThreshold: 200,
-    grain: 5,
-    backdropBlur: 99,
-    bgColor: "#F8FAFC",
-    textColor: "#0F172A",
-    counterPosition: "bottom-right",
-    progressBarPosition: "top",
-    reducedMotionFallback: "none",
-    enabled: false,
-    oncePerSession: false,
-    showLogo: false,
-    showPercentageSign: false,
-    showProgressBar: false,
-    respectReducedMotion: false,
-  });
-  assert.equal(clampedHigh.variant, "circle");
-  assert.equal(clampedHigh.theme, "light");
-  assert.equal(clampedHigh.duration, 4000);
-  assert.equal(clampedHigh.holdDuration, 1500);
-  assert.equal(clampedHigh.exitDuration, 1500);
-  assert.equal(clampedHigh.stairCount, 20);
-  assert.equal(clampedHigh.textFadeThreshold, 100);
-  assert.equal(clampedHigh.grain, 1);
-  assert.equal(clampedHigh.backdropBlur, 24);
-  assert.equal(clampedHigh.enabled, false);
-  assert.equal(clampedHigh.oncePerSession, false);
-  assert.equal(clampedHigh.showPercentageSign, false);
-  assert.equal(clampedHigh.counterPosition, "bottom-right");
-  assert.equal(clampedHigh.progressBarPosition, "top");
-  assert.equal(clampedHigh.reducedMotionFallback, "none");
-
-  const mergedDefault = mergeSiteContent({});
-  assert.deepEqual(mergedDefault.preloader, DEFAULT_PRELOADER);
-
-  const mergedCustom = mergeSiteContent({
-    preloader: { ...DEFAULT_PRELOADER, variant: "curtain", stairCount: 99 },
-  });
-  assert.equal(mergedCustom.preloader?.variant, "curtain");
-  assert.equal(mergedCustom.preloader?.stairCount, 20);
-
-  const circleHtml = renderToStaticMarkup(
-    createElement(Preloader, {
-      loading: true,
-      variant: "circle",
-      theme: "light",
-      bgColor: "#F8FAFC",
-      textColor: "#0F172A",
-      counterPosition: "bottom-right",
-      showPercentageSign: false,
-      loadingText: "Calibrating core",
-      headerContent: createElement("div", { "data-brand": "factual" }, "Brand"),
-    })
-  );
-  assert.match(circleHtml, /<svg/);
-  assert.match(circleHtml, /data-brand="factual"/);
-  assert.match(circleHtml, /justify-end/);
-  assert.match(circleHtml, />0<\/span>/);
-  assert.doesNotMatch(circleHtml, />0%<\/span>/);
-
-  const curtainHtml = renderToStaticMarkup(
-    createElement(Preloader, {
-      loading: true,
-      variant: "curtain",
-      loadingText: "Parting doors",
-    })
-  );
-  assert.match(curtainHtml, /w-1\/2 h-full/);
-
-  const slideHtml = renderToStaticMarkup(
-    createElement(Preloader, {
-      loading: true,
-      variant: "slide",
-      slideDirection: "right",
-      loadingText: "Sliding out",
-    })
-  );
-  assert.match(slideHtml, /<span[^>]*>Sliding<\/span><span[^>]*>out<\/span>/);
-
-  const customizerStairsHtml = renderToStaticMarkup(
-    createElement(PreloaderCustomizer, {
-      config: DEFAULT_PRELOADER,
-      onChange: () => {},
-      onReset: () => {},
-    })
-  );
-  assert.match(customizerStairsHtml, /Site Preloader Customizer/);
-  assert.match(customizerStairsHtml, /Replay Animation/);
-  assert.match(customizerStairsHtml, /Inspect Cover/);
-  assert.match(customizerStairsHtml, /Stair Columns/);
-
-  const customizerSlideHtml = renderToStaticMarkup(
-    createElement(PreloaderCustomizer, {
-      config: { ...DEFAULT_PRELOADER, variant: "slide" },
-      onChange: () => {},
-      onReset: () => {},
-    })
-  );
-  assert.match(customizerSlideHtml, /Slide Exit Direction/);
+  assert.match(workHtml, /Architecture breakdown/);
+  assert.doesNotMatch(workHtml, /Flip to front|data-no-flip|--tc-parallax/);
 });
 
 test("globals.css unifies sans, display, mono, and serif tokens onto the single Inter Tight font family", () => {
@@ -1991,7 +1691,6 @@ test("Unslop passes keep #anchor links valid, omit empty blog tabs, avoid 4-col 
   );
 
   for (const relPath of [
-    "src/components/services/ServicesHeroAndCompare.tsx",
     "src/components/sections/TestimonialsCarousel.tsx",
     "src/components/sections/WorkflowStage.tsx",
     "src/components/ui/TechIcons.tsx",
@@ -2026,4 +1725,332 @@ test("Unslop passes keep #anchor links valid, omit empty blog tabs, avoid 4-col 
   assert.match(homeHtml, /text-slate-600">Click any card to route and expand full details/);
   assert.doesNotMatch(homeHtml, /\bfont-bold\b/);
   assert.doesNotMatch(homeHtml, /\buppercase tracking-wider\b/);
+});
+
+test("Site-wide dynamic toggles hide sections without deleting data, sanitize new configs, and unify announcement editing", () => {
+  // Empty social URLs stay empty (no root domain fallbacks)
+  const mergedEmptySocials = mergeSiteContent({
+    meta: {
+      ...DEFAULT_SITE_CONTENT.meta,
+      socialLinkedIn: "",
+      socialTwitter: "",
+      socialGitHub: "",
+    },
+  });
+  assert.equal(mergedEmptySocials.meta.socialLinkedIn, "");
+  assert.equal(mergedEmptySocials.meta.socialTwitter, "");
+  assert.equal(mergedEmptySocials.meta.socialGitHub, "");
+
+  // Sanitizers clamp out-of-range values and preserve valid custom strings
+  const marquee = sanitizeClientsSection({ enabled: false, speed: 500, speedOnHover: -5, gap: 4 });
+  assert.equal(marquee.enabled, false);
+  assert.equal(marquee.speed, 120);
+  assert.equal(marquee.speedOnHover, 0);
+  assert.equal(marquee.gap, 16);
+
+  const footer = sanitizeFooter({
+    enabled: false,
+    showSocials: false,
+    showLegalLinks: false,
+    navHeading: "Studio",
+    privacyLabel: "Data Policy",
+  });
+  assert.equal(footer.enabled, false);
+  assert.equal(footer.showSocials, false);
+  assert.equal(footer.showLegalLinks, false);
+  assert.equal(footer.navHeading, "Studio");
+  assert.equal(footer.privacyLabel, "Data Policy");
+
+  const btt = sanitizeBackToTop({ enabled: false, threshold: 50, bgColor: "bad", iconColor: "#111827" });
+  assert.equal(btt.enabled, false);
+  assert.equal(btt.threshold, 100);
+  assert.equal(btt.bgColor, DEFAULT_BACK_TO_TOP.bgColor);
+  assert.equal(btt.iconColor, "#111827");
+
+  const stack = sanitizeScrollStack({
+    enabled: false,
+    headline: "Capabilities",
+    subtitle: "Focused builds",
+    ctaText: "Explore",
+    ctaHref: "javascript:alert(1)",
+    cardCtaText: "Inspect",
+  });
+  assert.equal(stack.enabled, false);
+  assert.equal(stack.headline, "Capabilities");
+  assert.equal(stack.ctaHref, "/services");
+  assert.equal(stack.cardCtaText, "Inspect");
+
+  const depth = sanitizeDepthCarousel({
+    enabled: false,
+    headline: "Suite",
+    ctaHref: "javascript:alert(1)",
+  });
+  assert.equal(depth.enabled, false);
+  assert.equal(depth.headline, "Suite");
+  assert.equal(depth.ctaHref, "/products");
+
+  const drift = sanitizeDriftWall({ enabled: false, headline: "Stack" });
+  assert.equal(drift.enabled, false);
+  assert.equal(drift.headline, "Stack");
+
+  const faq = sanitizeFaqIntro({
+    enabled: false,
+    items: [{ id: "fq-1", q: "How fast?", a: "Two weeks." }],
+  });
+  assert.equal(faq.enabled, false);
+  assert.equal(faq.items?.[0]?.q, "How fast?");
+
+  // Standalone component enabled: false renders empty string
+  const baseCta = DEFAULT_SITE_CONTENT.ctaBanner!;
+  const hiddenContent = mergeSiteContent({
+    hero: { ...DEFAULT_SITE_CONTENT.hero, enabled: false },
+    depthCarousel: { ...DEFAULT_DEPTH_CAROUSEL, enabled: false },
+    scrollStack: { ...DEFAULT_SCROLL_STACK, enabled: false },
+    driftWall: { ...DEFAULT_DRIFT_WALL, enabled: false },
+    clientsSection: { ...DEFAULT_CLIENTS_SECTION, enabled: false },
+    faqIntro: { ...DEFAULT_FAQ_INTRO, enabled: false },
+    ctaBanner: { ...baseCta, enabled: false },
+    footer: { ...DEFAULT_FOOTER, enabled: false },
+    backToTop: { ...DEFAULT_BACK_TO_TOP, enabled: false },
+  });
+
+  assert.equal(
+    renderToStaticMarkup(createElement(SiteContentProvider, { content: hiddenContent }, createElement(HeroSection))),
+    ""
+  );
+  assert.equal(
+    renderToStaticMarkup(createElement(SiteContentProvider, { content: hiddenContent }, createElement(ProductLinks, { variant: "showcase" }))),
+    ""
+  );
+  assert.equal(renderToStaticMarkup(createElement(CTABanner, { enabled: false })), "");
+  assert.equal(
+    renderToStaticMarkup(createElement(SiteContentProvider, { content: hiddenContent }, createElement(Footer))),
+    ""
+  );
+  assert.equal(
+    renderToStaticMarkup(createElement(SiteContentProvider, { content: hiddenContent }, createElement(BackToTop))),
+    ""
+  );
+
+  // HomeClient omits disabled marquee, services, tech-stack, faq, and CTA sections
+  const hiddenHomeHtml = renderToStaticMarkup(
+    createElement(SiteContentProvider, { content: hiddenContent }, createElement(HomePage))
+  );
+  assert.doesNotMatch(hiddenHomeHtml, /aria-label="Partner organizations"/);
+  assert.doesNotMatch(hiddenHomeHtml, /id="services"/);
+  assert.doesNotMatch(hiddenHomeHtml, /id="tech-stack"/);
+  assert.doesNotMatch(hiddenHomeHtml, /id="faq"/);
+
+  // Custom dynamic strings render on public views
+  const customContent = mergeSiteContent({
+    hero: { ...DEFAULT_SITE_CONTENT.hero, eyebrow: "Direct Senior Studio" },
+    scrollStack: { ...DEFAULT_SCROLL_STACK, headline: "Custom Services Title", cardCtaText: "Details" },
+    driftWall: { ...DEFAULT_DRIFT_WALL, headline: "Custom Tech Wall" },
+    faqIntro: { ...DEFAULT_FAQ_INTRO, items: [{ id: "f1", q: "Custom FAQ Q?", a: "Custom FAQ A." }] },
+    ctaBanner: { ...baseCta, highlights: ["Unique Guarantee Line"] },
+    footer: { ...DEFAULT_FOOTER, navHeading: "Agency", showProductsColumn: false },
+    meta: { ...DEFAULT_SITE_CONTENT.meta, socialLinkedIn: "", socialTwitter: "", socialGitHub: "" },
+  });
+  const customHomeHtml = renderToStaticMarkup(
+    createElement(SiteContentProvider, { content: customContent }, createElement(HomePage))
+  );
+  assert.match(customHomeHtml, /Direct Senior Studio/);
+  assert.match(customHomeHtml, /Custom Services Title/);
+  assert.match(customHomeHtml, /Details/);
+  assert.match(customHomeHtml, /Custom Tech Wall/);
+  assert.match(customHomeHtml, /Custom FAQ Q\?/);
+  assert.match(customHomeHtml, /Unique Guarantee Line/);
+
+  const customFooterHtml = renderToStaticMarkup(
+    createElement(SiteContentProvider, { content: customContent }, createElement(Footer))
+  );
+  assert.match(customFooterHtml, />Agency</);
+  assert.doesNotMatch(customFooterHtml, />Products</);
+  assert.doesNotMatch(customFooterHtml, /href="https:\/\/linkedin\.com"|href="https:\/\/twitter\.com"|href="https:\/\/github\.com"/);
+
+  // Unified Announcement controls appear inside NavbarCustomizer
+  const navCustomizerHtml = renderToStaticMarkup(
+    createElement(NavbarCustomizer, {
+      config: DEFAULT_NAVBAR,
+      onChange: () => {},
+      onReset: () => {},
+      meta: DEFAULT_SITE_CONTENT.meta,
+      onChangeMeta: () => {},
+    })
+  );
+  assert.match(navCustomizerHtml, /Announcement Text/);
+  assert.match(navCustomizerHtml, /Target Link URL/);
+  assert.match(navCustomizerHtml, /Show Strip/);
+
+  // FooterCustomizer renders visibility & Back-to-Top controls
+  const footerCustomizerHtml = renderToStaticMarkup(
+    createElement(FooterCustomizer, {
+      footer: DEFAULT_FOOTER,
+      backToTop: DEFAULT_BACK_TO_TOP,
+      onChangeFooter: () => {},
+      onResetFooter: () => {},
+      onChangeBackToTop: () => {},
+      onResetBackToTop: () => {},
+    })
+  );
+  assert.match(footerCustomizerHtml, /Show Footer/);
+  assert.match(footerCustomizerHtml, /Back-to-Top Floating Button/);
+  assert.match(footerCustomizerHtml, /Scroll Trigger/);
+
+  // Legacy aliases resolve to new hierarchical tabs
+  assert.equal(resolveAdminTab("home_sections"), "home_marquee");
+  assert.equal(resolveAdminTab("site_meta"), "global_navbar");
+});
+
+test("Admin mutations surface save/401 errors, roll back failed optimistic updates, and avoid native dialogs", () => {
+  const storeSrc = fs.readFileSync(path.join(process.cwd(), "src/lib/site-store.ts"), "utf8");
+  assert.match(storeSrc, /queuedSave/);
+  assert.match(storeSrc, /activeSavePromise/);
+  assert.match(storeSrc, /Session expired\. Sign in again/);
+  assert.match(storeSrc, /const backedUp = await postSnapshotToServer\(snapshotLabel\)/);
+  assert.match(storeSrc, /storeSnapshot = \{ \.\.\.storeSnapshot, content: prevContent \}/);
+  assert.match(storeSrc, /storeSnapshot = \{ \.\.\.storeSnapshot, snapshots: prevSnapshots \}/);
+
+  const adminSrc = fs.readFileSync(path.join(process.cwd(), "src/app/admin/page.tsx"), "utf8");
+  assert.match(adminSrc, /role="alert"/);
+  assert.match(adminSrc, /Sign in again/);
+  assert.doesNotMatch(adminSrc, /\b(?:window\.)?(?:prompt|alert|confirm)\(/);
+
+  const navCustSrc = fs.readFileSync(path.join(process.cwd(), "src/components/admin/NavbarCustomizer.tsx"), "utf8");
+  const heroCustSrc = fs.readFileSync(path.join(process.cwd(), "src/components/admin/HeroBgCustomizer.tsx"), "utf8");
+  const layoutSrc = fs.readFileSync(path.join(process.cwd(), "src/app/admin/layout.tsx"), "utf8");
+  assert.doesNotMatch(navCustSrc, /Save &amp; Publish|Save & Publish/);
+  assert.doesNotMatch(heroCustSrc, /Save &amp; Publish|Save & Publish/);
+  assert.doesNotMatch(layoutSrc, /Loading Enterprise Console/);
+
+  // Device Preview uses same-origin liveUrl and public pages allow 'self' framing while /admin and /api stay DENY
+  assert.doesNotMatch(adminSrc, /src="http:\/\/localhost:3000"/);
+  assert.match(adminSrc, /Restore Snapshot/);
+  const nextCfgSrc = fs.readFileSync(path.join(process.cwd(), "next.config.ts"), "utf8");
+  assert.match(nextCfgSrc, /buildCspDirectives\("'self'"\)/);
+  assert.match(nextCfgSrc, /buildCspDirectives\("'none'"\)/);
+  assert.match(nextCfgSrc, /value: "SAMEORIGIN"/);
+  assert.match(nextCfgSrc, /value: "DENY"/);
+
+  // Empty default socials/announcement, collision-safe snapshot IDs, and Footer email fit
+  assert.equal(DEFAULT_SITE_CONTENT.meta.socialLinkedIn, "");
+  assert.equal(DEFAULT_SITE_CONTENT.meta.socialTwitter, "");
+  assert.equal(DEFAULT_SITE_CONTENT.meta.socialGitHub, "");
+  assert.equal(DEFAULT_SITE_CONTENT.meta.announcementText, "");
+  const snapRouteSrc = fs.readFileSync(path.join(process.cwd(), "src/app/api/admin/snapshots/route.ts"), "utf8");
+  assert.match(snapRouteSrc, /randomUUID\(\)/);
+  assert.doesNotMatch(snapRouteSrc, /snap-\$\{Date\.now\(\)\}/);
+  assert.match(storeSrc, /snap-pending-/);
+  assert.match(adminSrc, /snap\.id\.startsWith\("snap-pending-"\)/);
+  const footerSrc = fs.readFileSync(path.join(process.cwd(), "src/components/layout/Footer.tsx"), "utf8");
+  assert.match(footerSrc, /lg:flex lg:items-start lg:justify-between/);
+  assert.match(footerSrc, /lg:whitespace-nowrap/);
+  const noOfficeFooterHtml = renderToStaticMarkup(
+    createElement(
+      SiteContentProvider,
+      { content: mergeSiteContent({ footer: { ...DEFAULT_FOOTER, showOfficeColumn: false } }) },
+      createElement(Footer)
+    )
+  );
+  assert.doesNotMatch(noOfficeFooterHtml, />Office</);
+  assert.match(noOfficeFooterHtml, /class="col-span-2 sm:col-span-1 lg:shrink-0"><h3[^>]*>Products</);
+
+  // Services Shipped Systems showcase sanitization, non-overlapping carousel, and admin customizer
+  const clampedShowcase = sanitizeServicesShowcase({
+    enabled: false,
+    eyebrow: "Custom Eyebrow",
+    headline: "Custom Shipped",
+    aspect: 9,
+    curvature: -2,
+    autoPlay: true,
+    showControls: false,
+    showDots: false,
+    draggable: false,
+  });
+  assert.equal(clampedShowcase.enabled, false);
+  assert.equal(clampedShowcase.eyebrow, "Custom Eyebrow");
+  assert.equal(clampedShowcase.headline, "Custom Shipped");
+  assert.equal(clampedShowcase.aspect, 2);
+  assert.equal(clampedShowcase.curvature, 0);
+  assert.equal(clampedShowcase.autoPlay, true);
+  assert.equal(clampedShowcase.showControls, false);
+  assert.equal(clampedShowcase.showDots, false);
+  assert.equal(clampedShowcase.draggable, false);
+  assert.equal(DEFAULT_SERVICES_SHOWCASE.autoPlay, false);
+
+  const footerCfg = sanitizeFooter({
+    ctaEyebrow: "Talk to engineers",
+    ctaHeadline: "Ship reliably.",
+    ctaLinkLabel: "Start now",
+    ctaHref: "javascript:alert(1)",
+    wordmark: "FactualTech",
+  });
+  assert.equal(footerCfg.ctaEyebrow, "Talk to engineers");
+  assert.equal(footerCfg.ctaHeadline, "Ship reliably.");
+  assert.equal(footerCfg.ctaLinkLabel, "Start now");
+  assert.equal(footerCfg.ctaHref, "/contact");
+  assert.equal(footerCfg.wordmark, "FactualTech");
+
+  assert.equal(sanitizeProducts(undefined), undefined);
+  assert.deepEqual(sanitizeProducts([]), []);
+  const cleanedProducts = sanitizeProducts([
+    { name: "Alpha", slug: "alpha", website: "javascript:alert(1)", image: "javascript:alert(2)", enabled: false },
+    { name: "Alpha Duplicate", slug: "alpha", website: "https://alpha.example" },
+  ]);
+  assert.equal(cleanedProducts?.length, 2);
+  assert.equal(cleanedProducts?.[0].slug, "alpha");
+  assert.equal(cleanedProducts?.[0].website, undefined);
+  assert.equal(cleanedProducts?.[0].image, "/projects/sancharone-dashboard.png");
+  assert.equal(cleanedProducts?.[0].enabled, false);
+  assert.equal(cleanedProducts?.[1].slug, "alpha-2");
+  assert.equal(cleanedProducts?.[1].website, "https://alpha.example/");
+
+  assert.equal(sanitizeServicePillars(undefined), undefined);
+  assert.deepEqual(sanitizeServicePillars([]), []);
+  const cleanedPillars = sanitizeServicePillars([
+    { title: "Web Apps", slug: "web-apps", enabled: false },
+    { title: "Web Apps Two", slug: "web-apps" },
+  ]);
+  assert.equal(cleanedPillars?.[0].slug, "web-apps");
+  assert.equal(cleanedPillars?.[0].enabled, false);
+  assert.equal(cleanedPillars?.[1].slug, "web-apps-2");
+
+  assert.match(adminSrc, /ServicePillarsEditor/);
+  assert.match(adminSrc, /ProductsEditor/);
+
+  // Prove custom footer wordmark, product FAQ in collapsed FaqBand, and live DepthCarousel products prop
+  const customFooterHtml = renderToStaticMarkup(
+    createElement(
+      SiteContentProvider,
+      { content: mergeSiteContent({ footer: { ...DEFAULT_FOOTER, wordmark: "QATest" } }) },
+      createElement(Footer)
+    )
+  );
+  assert.match(customFooterHtml, />QATest</);
+
+  const customProduct = {
+    ...PRODUCTS[0],
+    slug: "qa-test-product",
+    name: "QA-Test Product",
+    faqs: [{ q: "Is QA-Test Product temporary?", a: "Yes, temporary check." }],
+  };
+  const productDetailHtml = renderToStaticMarkup(
+    createElement(ProductDetailView, { product: customProduct, caseStudySlot: null })
+  );
+  assert.match(productDetailHtml, /Is QA-Test Product temporary\?/);
+  assert.match(productDetailHtml, /Yes, temporary check\./);
+
+  const customPreviewHtml = renderToStaticMarkup(
+    createElement(DepthCarouselCustomizer, {
+      config: DEFAULT_DEPTH_CAROUSEL,
+      products: [
+        { ...customProduct, enabled: true },
+        { ...PRODUCTS[1], enabled: false },
+      ],
+      onChange: () => {},
+      onReset: () => {},
+    })
+  );
+  assert.match(customPreviewHtml, /QA-Test Product/);
+  assert.doesNotMatch(customPreviewHtml, /JewelFlows/);
 });

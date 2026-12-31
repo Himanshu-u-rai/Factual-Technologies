@@ -1,4 +1,6 @@
 import { sanitizeSafeUrl } from "@/lib/admin-types";
+import type { ProductSpec } from "@/lib/products";
+import type { ServicePillarSpec } from "@/lib/seo-pillars";
 import {
   DEFAULT_LEGAL_CONTENT,
   type DataPurposeItem,
@@ -13,25 +15,54 @@ import {
 } from "@/lib/data";
 
 export type { DataPurposeItem, LegalComplianceContent };
+export type EditableProduct = ProductSpec & { enabled?: boolean };
+export type EditableServicePillar = ServicePillarSpec & { enabled?: boolean };
 
-export interface WaveAnimationConfig {
-  enabled: boolean;
-  activeShape: string;
-  autoMorph: boolean;
-  ringCount: number;
-  baseRadius: number;
-  focalLength: number;
-  waveSpeed: number;
-  waveAmplitude: number;
-  autoRotateSpeed: number;
-  wireframeTheme: "graphite" | "silver" | "blue" | "dark";
-  strokeWidth: number;
-}
+export type HeroMediaType = "none" | "image" | "video";
+export type HeroMediaFit = "cover" | "contain" | "fill";
+export type HeroMediaPosition = "center" | "top" | "bottom" | "left" | "right";
+export type HeroTextTone = "auto" | "light" | "dark";
+export type HeroHeightPreset = "compact" | "standard" | "tall" | "full";
+export type HeroTextAlign = "left" | "center" | "right";
+export type HeroTextVertical = "top" | "center" | "bottom";
+
+export const DEFAULT_HERO_BG = {
+  enabled: true,
+  mediaType: "none" as HeroMediaType,
+  mediaUrl: "",
+  mediaAlt: "",
+  mediaFit: "cover" as HeroMediaFit,
+  mediaPosition: "center" as HeroMediaPosition,
+  mediaBgColor: "#ffffff",
+  mediaOverlayColor: "#060913",
+  mediaOverlay: 45,
+  mediaBlur: 0,
+  mediaZoom: 100,
+  mediaVideoAutoplay: true,
+  mediaVideoMuted: true,
+  mediaVideoLoop: true,
+  heroTextTone: "auto" as HeroTextTone,
+  heroHeight: "standard" as HeroHeightPreset,
+  heroTextAlign: "center" as HeroTextAlign,
+  heroTextVertical: "center" as HeroTextVertical,
+  headlineColor: "",
+  subtitleColor: "",
+  primaryBtnBg: "",
+  primaryBtnText: "",
+  secondaryBtnBg: "",
+  secondaryBtnText: "",
+  secondaryBtnBorder: "",
+};
 
 export type DepthCarouselTiltDirection = "left" | "right";
 export type DepthCarouselEase = "power3.out" | "power2.inOut" | "expo.out" | "back.out" | "none";
 
 export interface DepthCarouselConfig {
+  enabled?: boolean;
+  headline?: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaHref?: string;
   cardWidth: number;
   cardHeight: number;
   radius: number;
@@ -54,6 +85,11 @@ export interface DepthCarouselConfig {
 }
 
 export const DEFAULT_DEPTH_CAROUSEL: DepthCarouselConfig = {
+  enabled: true,
+  headline: "Software Products Built In-House",
+  subtitle: "Focused SaaS platforms operating daily across freight, jewellery retail, and hospitality.",
+  ctaText: "All products",
+  ctaHref: "/products",
   cardWidth: 544,
   cardHeight: 340,
   radius: 18,
@@ -102,6 +138,11 @@ export function sanitizeDepthCarousel(raw?: Partial<DepthCarouselConfig> | null)
   const tint = HEX_COLOR_RE.test(rawTint) ? rawTint : DEFAULT_DEPTH_CAROUSEL.tint;
 
   return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : true,
+    headline: typeof raw?.headline === "string" && raw.headline.trim() ? raw.headline.trim().slice(0, 120) : DEFAULT_DEPTH_CAROUSEL.headline,
+    subtitle: typeof raw?.subtitle === "string" ? raw.subtitle.trim().slice(0, 280) : DEFAULT_DEPTH_CAROUSEL.subtitle,
+    ctaText: typeof raw?.ctaText === "string" ? raw.ctaText.trim().slice(0, 48) : DEFAULT_DEPTH_CAROUSEL.ctaText,
+    ctaHref: sanitizeSafeUrl(raw?.ctaHref, DEFAULT_DEPTH_CAROUSEL.ctaHref || "/products"),
     cardWidth: Math.round(clampFinite(raw?.cardWidth, 180, 640, DEFAULT_DEPTH_CAROUSEL.cardWidth)),
     cardHeight: Math.round(clampFinite(raw?.cardHeight, 220, 560, DEFAULT_DEPTH_CAROUSEL.cardHeight)),
     radius: Math.round(clampFinite(raw?.radius, 0, 48, DEFAULT_DEPTH_CAROUSEL.radius)),
@@ -141,6 +182,12 @@ export interface ScrollStackPresetValues {
 }
 
 export interface ScrollStackConfig extends ScrollStackPresetValues {
+  enabled?: boolean;
+  headline?: string;
+  subtitle?: string;
+  ctaText?: string;
+  ctaHref?: string;
+  cardCtaText?: string;
   preset: ScrollStackPreset;
   holdDistance: number;
   cardHeight: number;
@@ -207,6 +254,12 @@ export const SCROLL_STACK_PRESETS: Record<ScrollStackPreset, ScrollStackPresetVa
 };
 
 export const DEFAULT_SCROLL_STACK: ScrollStackConfig = {
+  enabled: true,
+  headline: "Engineering Services",
+  subtitle: "Product software, internal AI systems, and cloud infrastructure—clear scope, clean code.",
+  ctaText: "All engineering services",
+  ctaHref: "/services",
+  cardCtaText: "View more",
   preset: "stack",
   itemDistance: 32,
   itemStackDistance: 16,
@@ -235,6 +288,12 @@ export function sanitizeScrollStack(raw?: Partial<ScrollStackConfig> | null): Sc
       : DEFAULT_SCROLL_STACK.preset;
 
   return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : true,
+    headline: typeof raw?.headline === "string" && raw.headline.trim() ? raw.headline.trim().slice(0, 120) : DEFAULT_SCROLL_STACK.headline,
+    subtitle: typeof raw?.subtitle === "string" ? raw.subtitle.trim().slice(0, 280) : DEFAULT_SCROLL_STACK.subtitle,
+    ctaText: typeof raw?.ctaText === "string" ? raw.ctaText.trim().slice(0, 48) : DEFAULT_SCROLL_STACK.ctaText,
+    ctaHref: sanitizeSafeUrl(raw?.ctaHref, DEFAULT_SCROLL_STACK.ctaHref || "/services"),
+    cardCtaText: typeof raw?.cardCtaText === "string" && raw.cardCtaText.trim() ? raw.cardCtaText.trim().slice(0, 32) : DEFAULT_SCROLL_STACK.cardCtaText,
     preset,
     itemDistance: clampFinite(raw?.itemDistance, 0, 200, DEFAULT_SCROLL_STACK.itemDistance),
     itemStackDistance: clampFinite(raw?.itemStackDistance, 0, 60, DEFAULT_SCROLL_STACK.itemStackDistance),
@@ -255,6 +314,9 @@ export function sanitizeScrollStack(raw?: Partial<ScrollStackConfig> | null): Sc
 export type DriftWallDirection = "up" | "down";
 
 export interface DriftWallConfig {
+  enabled?: boolean;
+  headline?: string;
+  subtitle?: string;
   overlayColor: string;
   columns: number;
   tileWidth: number;
@@ -278,6 +340,9 @@ export interface DriftWallConfig {
 }
 
 export const DEFAULT_DRIFT_WALL: DriftWallConfig = {
+  enabled: true,
+  headline: "Core Technology Stack",
+  subtitle: "Open-source runtimes, cloud primitives, and typed application frameworks chosen for long-term maintenance.",
   overlayColor: "#f1f5f9",
   columns: 5,
   tileWidth: 200,
@@ -304,6 +369,22 @@ export function sanitizeHexColor(value: unknown, fallback: string): string {
   if (typeof value !== "string") return fallback;
   const trimmed = value.trim();
   return HEX_COLOR_RE.test(trimmed) ? trimmed : fallback;
+}
+
+/** Returns true when perceived luminance of a hex color favors light foreground text. */
+export function isDarkHexColor(hex: string): boolean {
+  const safeHex = sanitizeHexColor(hex, "#ffffff").slice(1);
+  const expanded =
+    safeHex.length === 3
+      ? safeHex
+          .split("")
+          .map((ch) => ch + ch)
+          .join("")
+      : safeHex;
+  const r = Number.parseInt(expanded.slice(0, 2), 16);
+  const g = Number.parseInt(expanded.slice(2, 4), 16);
+  const b = Number.parseInt(expanded.slice(4, 6), 16);
+  return 0.299 * r + 0.587 * g + 0.114 * b < 140;
 }
 
 /** Converts a 3-, 6-, or 8-digit hex color string into a CSS rgba() string. */
@@ -344,303 +425,15 @@ export function isLightHexColor(hex?: string): boolean {
 
 export type ShapeGridShape = "cross" | "square";
 
-export interface BoxGridConfig {
-  enabled: boolean;
-  interactive: boolean;
-  shape: ShapeGridShape;
-  cellSize: number;
-  opacity: number;
-  lineColor: string;
-  lineOpacity: number;
-  accentColor: string;
-  hoverOpacity: number;
-}
-
-export const DEFAULT_BOX_GRID: BoxGridConfig = {
-  enabled: true,
-  interactive: true,
-  shape: "cross",
-  cellSize: 52,
-  opacity: 0.75,
-  lineColor: "#94a3b8",
-  lineOpacity: 0.28,
-  accentColor: "#2563eb",
-  hoverOpacity: 0.08,
-};
-
-/** Clamps and normalizes persisted global BoxGrid settings to safe ranges. */
-export function sanitizeBoxGrid(raw?: Partial<BoxGridConfig> | null): BoxGridConfig {
-  const shape: ShapeGridShape =
-    raw?.shape === "cross" || raw?.shape === "square" ? raw.shape : DEFAULT_BOX_GRID.shape;
-
-  return {
-    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : DEFAULT_BOX_GRID.enabled,
-    interactive: typeof raw?.interactive === "boolean" ? raw.interactive : DEFAULT_BOX_GRID.interactive,
-    shape,
-    cellSize: Math.round(clampFinite(raw?.cellSize, 28, 96, DEFAULT_BOX_GRID.cellSize)),
-    opacity: clampFinite(raw?.opacity, 0.1, 1, DEFAULT_BOX_GRID.opacity),
-    lineColor: sanitizeHexColor(raw?.lineColor, DEFAULT_BOX_GRID.lineColor),
-    lineOpacity: clampFinite(raw?.lineOpacity, 0.05, 0.6, DEFAULT_BOX_GRID.lineOpacity),
-    accentColor: sanitizeHexColor(raw?.accentColor, DEFAULT_BOX_GRID.accentColor),
-    hoverOpacity: clampFinite(raw?.hoverOpacity, 0, 0.3, DEFAULT_BOX_GRID.hoverOpacity),
-  };
-}
-
-export type TiltedCardAxis = "both" | "horizontal" | "vertical";
-
-export interface TiltedCardConfig {
-  axis: TiltedCardAxis;
-  rotateAmplitude: number;
-  scaleOnHover: number;
-  perspective: number;
-  smoothness: number;
-  glare: number;
-  glareColor: string;
-  shadow: number;
-  parallax: number;
-  radius: number;
-  showTooltip: boolean;
-  displayOverlayContent: boolean;
-  flipOnClick: boolean;
-  reverse: boolean;
-  trackWindow: boolean;
-  floating: boolean;
-  intro: boolean;
-}
-
-export const DEFAULT_WORK_CARD: TiltedCardConfig = {
-  axis: "both",
-  rotateAmplitude: 12,
-  scaleOnHover: 1.05,
-  perspective: 800,
-  smoothness: 0.6,
-  glare: 0.5,
-  glareColor: "#ffffff",
-  shadow: 0.5,
-  parallax: 1,
-  radius: 24,
-  showTooltip: true,
-  displayOverlayContent: true,
-  flipOnClick: true,
-  reverse: false,
-  trackWindow: false,
-  floating: false,
-  intro: true,
-};
-
-/** Clamps and normalizes persisted Work TiltedCard settings to safe ranges. */
-export function sanitizeWorkCard(raw?: Partial<TiltedCardConfig> | null): TiltedCardConfig {
-  const axis: TiltedCardAxis =
-    raw?.axis === "both" || raw?.axis === "horizontal" || raw?.axis === "vertical"
-      ? raw.axis
-      : DEFAULT_WORK_CARD.axis;
-
-  return {
-    axis,
-    rotateAmplitude: clampFinite(raw?.rotateAmplitude, 0, 30, DEFAULT_WORK_CARD.rotateAmplitude),
-    scaleOnHover: clampFinite(raw?.scaleOnHover, 1, 1.25, DEFAULT_WORK_CARD.scaleOnHover),
-    perspective: clampFinite(raw?.perspective, 400, 2000, DEFAULT_WORK_CARD.perspective),
-    smoothness: clampFinite(raw?.smoothness, 0.05, 1, DEFAULT_WORK_CARD.smoothness),
-    glare: clampFinite(raw?.glare, 0, 1, DEFAULT_WORK_CARD.glare),
-    glareColor: sanitizeHexColor(raw?.glareColor, DEFAULT_WORK_CARD.glareColor),
-    shadow: clampFinite(raw?.shadow, 0, 1, DEFAULT_WORK_CARD.shadow),
-    parallax: clampFinite(raw?.parallax, 0, 2, DEFAULT_WORK_CARD.parallax),
-    radius: clampFinite(raw?.radius, 0, 40, DEFAULT_WORK_CARD.radius),
-    showTooltip: typeof raw?.showTooltip === "boolean" ? raw.showTooltip : DEFAULT_WORK_CARD.showTooltip,
-    displayOverlayContent:
-      typeof raw?.displayOverlayContent === "boolean"
-        ? raw.displayOverlayContent
-        : DEFAULT_WORK_CARD.displayOverlayContent,
-    flipOnClick: typeof raw?.flipOnClick === "boolean" ? raw.flipOnClick : DEFAULT_WORK_CARD.flipOnClick,
-    reverse: typeof raw?.reverse === "boolean" ? raw.reverse : DEFAULT_WORK_CARD.reverse,
-    trackWindow: typeof raw?.trackWindow === "boolean" ? raw.trackWindow : DEFAULT_WORK_CARD.trackWindow,
-    floating: typeof raw?.floating === "boolean" ? raw.floating : DEFAULT_WORK_CARD.floating,
-    intro: typeof raw?.intro === "boolean" ? raw.intro : DEFAULT_WORK_CARD.intro,
-  };
-}
-
-export type PreloaderVariant = "stairs" | "percentage" | "circle" | "slide" | "curtain";
-export type PreloaderTheme = "auto" | "light" | "dark";
-export type PreloaderStairsFrom = "left" | "right" | "center";
-export type PreloaderStairsDirection = "up" | "down";
-export type PreloaderSlideDirection = "left" | "right" | "up" | "down";
-export type PreloaderCounterPosition =
-  | "center"
-  | "bottom-right"
-  | "top-right"
-  | "bottom-left"
-  | "top-left";
-export type PreloaderProgressPosition = "top" | "bottom";
-export type PreloaderReducedFallback = "fade" | "none";
-
-export interface PreloaderConfig {
-  enabled: boolean;
-  oncePerSession: boolean;
-  showLogo: boolean;
-  variant: PreloaderVariant;
-  duration: number;
-  holdDuration: number;
-  exitDuration: number;
-  loadingText: string;
-  theme: PreloaderTheme;
-  bgColor: string;
-  textColor: string;
-  stairCount: number;
-  stairsRevealFrom: PreloaderStairsFrom;
-  stairsRevealDirection: PreloaderStairsDirection;
-  slideDirection: PreloaderSlideDirection;
-  counterPosition: PreloaderCounterPosition;
-  showPercentageSign: boolean;
-  showProgressBar: boolean;
-  progressBarPosition: PreloaderProgressPosition;
-  textFadeThreshold: number;
-  grain: number;
-  backdropBlur: number;
-  respectReducedMotion: boolean;
-  reducedMotionFallback: PreloaderReducedFallback;
-}
-
-export const DEFAULT_PRELOADER: PreloaderConfig = {
-  enabled: true,
-  oncePerSession: false,
-  showLogo: true,
-  variant: "stairs",
-  duration: 950,
-  holdDuration: 180,
-  exitDuration: 540,
-  loadingText: "Engineering systems built to endure",
-  theme: "dark",
-  bgColor: "#050814",
-  textColor: "#FFFFFF",
-  stairCount: 10,
-  stairsRevealFrom: "left",
-  stairsRevealDirection: "up",
-  slideDirection: "up",
-  counterPosition: "center",
-  showPercentageSign: true,
-  showProgressBar: true,
-  progressBarPosition: "bottom",
-  textFadeThreshold: 99,
-  grain: 0.12,
-  backdropBlur: 0,
-  respectReducedMotion: true,
-  reducedMotionFallback: "fade",
-};
-
-/** Clamps and normalizes persisted ReactBits Preloader settings to safe ranges. */
-export function sanitizePreloader(raw?: Partial<PreloaderConfig> | null): PreloaderConfig {
-  const variant: PreloaderVariant =
-    raw?.variant === "stairs" ||
-    raw?.variant === "percentage" ||
-    raw?.variant === "circle" ||
-    raw?.variant === "slide" ||
-    raw?.variant === "curtain"
-      ? raw.variant
-      : DEFAULT_PRELOADER.variant;
-
-  const theme: PreloaderTheme =
-    raw?.theme === "auto" || raw?.theme === "light" || raw?.theme === "dark"
-      ? raw.theme
-      : DEFAULT_PRELOADER.theme;
-
-  const stairsRevealFrom: PreloaderStairsFrom =
-    raw?.stairsRevealFrom === "left" ||
-    raw?.stairsRevealFrom === "right" ||
-    raw?.stairsRevealFrom === "center"
-      ? raw.stairsRevealFrom
-      : DEFAULT_PRELOADER.stairsRevealFrom;
-
-  const stairsRevealDirection: PreloaderStairsDirection =
-    raw?.stairsRevealDirection === "up" || raw?.stairsRevealDirection === "down"
-      ? raw.stairsRevealDirection
-      : DEFAULT_PRELOADER.stairsRevealDirection;
-
-  const slideDirection: PreloaderSlideDirection =
-    raw?.slideDirection === "left" ||
-    raw?.slideDirection === "right" ||
-    raw?.slideDirection === "up" ||
-    raw?.slideDirection === "down"
-      ? raw.slideDirection
-      : DEFAULT_PRELOADER.slideDirection;
-
-  const counterPosition: PreloaderCounterPosition =
-    raw?.counterPosition === "center" ||
-    raw?.counterPosition === "bottom-right" ||
-    raw?.counterPosition === "top-right" ||
-    raw?.counterPosition === "bottom-left" ||
-    raw?.counterPosition === "top-left"
-      ? raw.counterPosition
-      : DEFAULT_PRELOADER.counterPosition;
-
-  const progressBarPosition: PreloaderProgressPosition =
-    raw?.progressBarPosition === "top" || raw?.progressBarPosition === "bottom"
-      ? raw.progressBarPosition
-      : DEFAULT_PRELOADER.progressBarPosition;
-
-  const reducedMotionFallback: PreloaderReducedFallback =
-    raw?.reducedMotionFallback === "fade" || raw?.reducedMotionFallback === "none"
-      ? raw.reducedMotionFallback
-      : DEFAULT_PRELOADER.reducedMotionFallback;
-
-  const cleanLoadingText =
-    typeof raw?.loadingText === "string"
-      ? raw.loadingText.trim().slice(0, 120)
-      : DEFAULT_PRELOADER.loadingText;
-
-  return {
-    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : DEFAULT_PRELOADER.enabled,
-    oncePerSession:
-      typeof raw?.oncePerSession === "boolean"
-        ? raw.oncePerSession
-        : DEFAULT_PRELOADER.oncePerSession,
-    showLogo: typeof raw?.showLogo === "boolean" ? raw.showLogo : DEFAULT_PRELOADER.showLogo,
-    variant,
-    duration: Math.round(clampFinite(raw?.duration, 150, 4000, DEFAULT_PRELOADER.duration)),
-    holdDuration: Math.round(
-      clampFinite(raw?.holdDuration, 0, 1500, DEFAULT_PRELOADER.holdDuration)
-    ),
-    exitDuration: Math.round(
-      clampFinite(raw?.exitDuration, 150, 1500, DEFAULT_PRELOADER.exitDuration)
-    ),
-    loadingText: cleanLoadingText,
-    theme,
-    bgColor: sanitizeHexColor(raw?.bgColor, DEFAULT_PRELOADER.bgColor),
-    textColor: sanitizeHexColor(raw?.textColor, DEFAULT_PRELOADER.textColor),
-    stairCount: Math.round(clampFinite(raw?.stairCount, 3, 20, DEFAULT_PRELOADER.stairCount)),
-    stairsRevealFrom,
-    stairsRevealDirection,
-    slideDirection,
-    counterPosition,
-    showPercentageSign:
-      typeof raw?.showPercentageSign === "boolean"
-        ? raw.showPercentageSign
-        : DEFAULT_PRELOADER.showPercentageSign,
-    showProgressBar:
-      typeof raw?.showProgressBar === "boolean"
-        ? raw.showProgressBar
-        : DEFAULT_PRELOADER.showProgressBar,
-    progressBarPosition,
-    textFadeThreshold: Math.round(
-      clampFinite(raw?.textFadeThreshold, 20, 100, DEFAULT_PRELOADER.textFadeThreshold)
-    ),
-    grain: clampFinite(raw?.grain, 0, 1, DEFAULT_PRELOADER.grain),
-    backdropBlur: Math.round(
-      clampFinite(raw?.backdropBlur, 0, 24, DEFAULT_PRELOADER.backdropBlur)
-    ),
-    respectReducedMotion:
-      typeof raw?.respectReducedMotion === "boolean"
-        ? raw.respectReducedMotion
-        : DEFAULT_PRELOADER.respectReducedMotion,
-    reducedMotionFallback,
-  };
-}
-
 /** Clamps and normalizes persisted DriftWall settings to safe ranges. */
 export function sanitizeDriftWall(raw?: Partial<DriftWallConfig> | null): DriftWallConfig {
   const direction: DriftWallDirection =
     raw?.direction === "down" ? "down" : raw?.direction === "up" ? "up" : DEFAULT_DRIFT_WALL.direction;
 
   return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : true,
+    headline: typeof raw?.headline === "string" && raw.headline.trim() ? raw.headline.trim().slice(0, 120) : DEFAULT_DRIFT_WALL.headline,
+    subtitle: typeof raw?.subtitle === "string" ? raw.subtitle.trim().slice(0, 280) : DEFAULT_DRIFT_WALL.subtitle,
     overlayColor: sanitizeHexColor(raw?.overlayColor, DEFAULT_DRIFT_WALL.overlayColor),
     columns: Math.round(clampFinite(raw?.columns, 2, 8, DEFAULT_DRIFT_WALL.columns)),
     tileWidth: clampFinite(raw?.tileWidth, 120, 280, DEFAULT_DRIFT_WALL.tileWidth),
@@ -702,7 +495,7 @@ export const DEFAULT_MANIFESTO: ManifestoSectionConfig = {
   ],
   showMetrics: true,
   metrics: [
-    { id: "mm-1", value: "3+", label: "In-House SaaS Products" },
+    { id: "mm-1", value: "3", label: "In-House SaaS Products" },
     { id: "mm-2", value: "99.9%", label: "Target Uptime Architecture" },
     { id: "mm-3", value: "4 hrs", label: "Engineering Lead Response" },
     { id: "mm-4", value: "100%", label: "Client Codebase Ownership" },
@@ -781,7 +574,7 @@ export const DEFAULT_APPROACH: ApproachSectionConfig = {
       subtitle:
         "Typed contracts, automated query tuning, and observable telemetry keep throughput predictable under real production traffic.",
       badgeText: "Observability",
-      metricValue: "99.98%",
+      metricValue: "99.9%",
       metricLabel: "Production availability target",
       theme: "dark",
       visualKind: "chart",
@@ -821,7 +614,7 @@ export const DEFAULT_WORKFLOW_STAGE: WorkflowStageConfig = {
   headline: "Precision Software, Accelerated by AI and Senior Craft",
   gradientHighlight: "AI and Senior Craft",
   subtitle:
-    "We leverage modern AI tooling to speed up exploration and automated verification, while senior engineers own architecture, security, and maintainability.",
+    "We use modern AI tooling to speed up exploration and automated verification, while senior engineers own architecture, security, and maintainability.",
   pinScrollVh: 320,
   tabs: [
     {
@@ -836,7 +629,7 @@ export const DEFAULT_WORKFLOW_STAGE: WorkflowStageConfig = {
       ctaHref: "/contact",
       cards: [
         { label: "Domain Boundaries", value: "Scoped", status: "Ready" },
-        { label: "Latency Hotspots", value: "6 Mapped", status: "Verified" },
+        { label: "Latency Hotspots", value: "3 Mapped", status: "Verified" },
         { label: "Delivery Blueprint", value: "Bi-weekly", status: "Approved" },
       ],
     },
@@ -1005,6 +798,8 @@ export const DEFAULT_LATEST_INSIGHTS: LatestInsightsConfig = {
 };
 
 export interface FaqIntroConfig {
+  enabled?: boolean;
+  items?: FAQContent[];
   headline: string;
   gradientHighlight: string;
   subtitle: string;
@@ -1016,6 +811,7 @@ export interface FaqIntroConfig {
 }
 
 export const DEFAULT_FAQ_INTRO: FaqIntroConfig = {
+  enabled: true,
   headline: "Got Questions? We've Got Answers",
   gradientHighlight: "We've Got Answers",
   subtitle: "Code ownership, engagement timelines, and direct collaboration with our Kutch, Gujarat engineering team.",
@@ -1236,7 +1032,19 @@ export function sanitizeLatestInsights(raw?: Partial<LatestInsightsConfig> | nul
 
 /** Normalizes persisted FAQ Intro Call card settings cleanly. */
 export function sanitizeFaqIntro(raw?: Partial<FaqIntroConfig> | null): FaqIntroConfig {
+  const sanitizedItems = Array.isArray(raw?.items)
+    ? raw.items
+        .filter((f): f is FAQContent => Boolean(f && typeof f === "object"))
+        .map((f, idx) => ({
+          id: typeof f.id === "string" && f.id.trim() ? f.id.trim().slice(0, 64) : `hfaq-${idx + 1}`,
+          q: typeof f.q === "string" ? f.q.trim().slice(0, 300) : "",
+          a: typeof f.a === "string" ? f.a.trim().slice(0, 2000) : "",
+        }))
+        .filter((f) => f.q.length > 0 || f.a.length > 0)
+    : undefined;
   return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : true,
+    ...(sanitizedItems !== undefined ? { items: sanitizedItems } : {}),
     headline: typeof raw?.headline === "string" && raw.headline.trim() ? raw.headline : DEFAULT_FAQ_INTRO.headline,
     gradientHighlight: typeof raw?.gradientHighlight === "string" ? raw.gradientHighlight : DEFAULT_FAQ_INTRO.gradientHighlight,
     subtitle: typeof raw?.subtitle === "string" ? raw.subtitle : DEFAULT_FAQ_INTRO.subtitle,
@@ -1640,6 +1448,7 @@ export function sanitizeDesignGallery(raw?: Partial<DesignGalleryConfig> | null)
 }
 
 export interface HeroContent {
+  enabled?: boolean;
   eyebrow: string;
   headlinePrefix: string;
   rotatingPhrases: string[];
@@ -1648,8 +1457,30 @@ export interface HeroContent {
   primaryCtaLink: string;
   secondaryCtaText: string;
   secondaryCtaLink: string;
-  showWaveAnimation: boolean;
-  waveConfig: WaveAnimationConfig;
+  mediaType?: HeroMediaType;
+  mediaUrl?: string;
+  mediaAlt?: string;
+  mediaFit?: HeroMediaFit;
+  mediaPosition?: HeroMediaPosition;
+  mediaBgColor?: string;
+  mediaOverlayColor?: string;
+  mediaOverlay?: number;
+  mediaBlur?: number;
+  mediaZoom?: number;
+  mediaVideoAutoplay?: boolean;
+  mediaVideoMuted?: boolean;
+  mediaVideoLoop?: boolean;
+  heroTextTone?: HeroTextTone;
+  heroHeight?: HeroHeightPreset;
+  heroTextAlign?: HeroTextAlign;
+  heroTextVertical?: HeroTextVertical;
+  headlineColor?: string;
+  subtitleColor?: string;
+  primaryBtnBg?: string;
+  primaryBtnText?: string;
+  secondaryBtnBg?: string;
+  secondaryBtnText?: string;
+  secondaryBtnBorder?: string;
 }
 
 export interface ServiceContent {
@@ -1830,6 +1661,8 @@ export interface InboundMessage {
 }
 
 export interface CTABannerContent {
+  enabled?: boolean;
+  highlights?: string[];
   badge: string;
   title: string;
   subtitle: string;
@@ -1847,17 +1680,498 @@ export interface SiteSnapshot {
   content: FullSiteContent;
 }
 
+export type NavbarDockPosition = "bottom-center" | "bottom-left" | "bottom-right";
+
+export interface NavbarConfig {
+  showTopBar: boolean;
+  topBarBg: string;
+  topBarBorder: string;
+  topBarShowBorder: boolean;
+  topBarLogoVariant: "light" | "dark";
+  topBarPaddingY: number;
+  topBarBlur: boolean;
+  showTopCta: boolean;
+  topCtaText: string;
+  topCtaHref: string;
+  topCtaBg: string;
+  topCtaTextColor: string;
+  announcementBg: string;
+  announcementTextColor: string;
+  showBottomDock: boolean;
+  dockPosition: NavbarDockPosition;
+  dockLabel: string;
+  dockBg: string;
+  dockTextColor: string;
+  dockLogoVariant: "light" | "dark";
+  dockMenuText: string;
+  dockCloseText: string;
+  dockMaxWidth: number;
+  menuBg: string;
+  menuTextColor: string;
+  menuMutedColor: string;
+  menuAccentColor: string;
+  menuHeading: string;
+  menuShowProjectCount: boolean;
+  menuShowCta: boolean;
+  menuCtaText: string;
+  menuCtaHref: string;
+  menuCtaBg: string;
+  menuCtaTextColor: string;
+  menuShowConnect: boolean;
+  menuShowEmail: boolean;
+  menuShowStudio: boolean;
+}
+
+export const DEFAULT_NAVBAR: NavbarConfig = {
+  showTopBar: true,
+  topBarBg: "#ffffff",
+  topBarBorder: "#e2e8f0",
+  topBarShowBorder: true,
+  topBarLogoVariant: "light",
+  topBarPaddingY: 12,
+  topBarBlur: false,
+  showTopCta: true,
+  topCtaText: "Book a call",
+  topCtaHref: "/contact",
+  topCtaBg: "#020617",
+  topCtaTextColor: "#ffffff",
+  announcementBg: "#020617",
+  announcementTextColor: "#ffffff",
+  showBottomDock: true,
+  dockPosition: "bottom-center",
+  dockLabel: "Factual",
+  dockBg: "#09090b",
+  dockTextColor: "#ffffff",
+  dockLogoVariant: "dark",
+  dockMenuText: "Menu",
+  dockCloseText: "Close",
+  dockMaxWidth: 356,
+  menuBg: "#ffffff",
+  menuTextColor: "#0f172a",
+  menuMutedColor: "#64748b",
+  menuAccentColor: "#1d4ed8",
+  menuHeading: "Menu",
+  menuShowProjectCount: true,
+  menuShowCta: true,
+  menuCtaText: "Book a call",
+  menuCtaHref: "/contact",
+  menuCtaBg: "#020617",
+  menuCtaTextColor: "#ffffff",
+  menuShowConnect: true,
+  menuShowEmail: true,
+  menuShowStudio: true,
+};
+
+/** Sanitizes persisted navbar configuration with safe bounds, URLs, and hex colors. */
+export function sanitizeNavbar(raw: Partial<NavbarConfig> | undefined | null): NavbarConfig {
+  const s = (val: unknown, fallback: string, max = 40) =>
+    typeof val === "string" ? val.trim().slice(0, max) : fallback;
+  const b = (val: unknown, fallback: boolean) => (typeof val === "boolean" ? val : fallback);
+  const pos: NavbarDockPosition =
+    raw?.dockPosition === "bottom-left" || raw?.dockPosition === "bottom-right"
+      ? raw.dockPosition
+      : "bottom-center";
+  return {
+    showTopBar: b(raw?.showTopBar, DEFAULT_NAVBAR.showTopBar),
+    topBarBg: sanitizeHexColor(raw?.topBarBg, DEFAULT_NAVBAR.topBarBg),
+    topBarBorder: sanitizeHexColor(raw?.topBarBorder, DEFAULT_NAVBAR.topBarBorder),
+    topBarShowBorder: b(raw?.topBarShowBorder, DEFAULT_NAVBAR.topBarShowBorder),
+    topBarLogoVariant: raw?.topBarLogoVariant === "dark" ? "dark" : "light",
+    topBarPaddingY: clampFinite(raw?.topBarPaddingY, 8, 24, DEFAULT_NAVBAR.topBarPaddingY),
+    topBarBlur: b(raw?.topBarBlur, DEFAULT_NAVBAR.topBarBlur),
+    showTopCta: b(raw?.showTopCta, DEFAULT_NAVBAR.showTopCta),
+    topCtaText: s(raw?.topCtaText, DEFAULT_NAVBAR.topCtaText, 32),
+    topCtaHref: sanitizeSafeUrl(raw?.topCtaHref, DEFAULT_NAVBAR.topCtaHref),
+    topCtaBg: sanitizeHexColor(raw?.topCtaBg, DEFAULT_NAVBAR.topCtaBg),
+    topCtaTextColor: sanitizeHexColor(raw?.topCtaTextColor, DEFAULT_NAVBAR.topCtaTextColor),
+    announcementBg: sanitizeHexColor(raw?.announcementBg, DEFAULT_NAVBAR.announcementBg),
+    announcementTextColor: sanitizeHexColor(
+      raw?.announcementTextColor,
+      DEFAULT_NAVBAR.announcementTextColor
+    ),
+    showBottomDock: b(raw?.showBottomDock, DEFAULT_NAVBAR.showBottomDock),
+    dockPosition: pos,
+    dockLabel: s(raw?.dockLabel, DEFAULT_NAVBAR.dockLabel, 24),
+    dockBg: sanitizeHexColor(raw?.dockBg, DEFAULT_NAVBAR.dockBg),
+    dockTextColor: sanitizeHexColor(raw?.dockTextColor, DEFAULT_NAVBAR.dockTextColor),
+    dockLogoVariant: raw?.dockLogoVariant === "light" ? "light" : "dark",
+    dockMenuText: s(raw?.dockMenuText, DEFAULT_NAVBAR.dockMenuText, 16) || "Menu",
+    dockCloseText: s(raw?.dockCloseText, DEFAULT_NAVBAR.dockCloseText, 16) || "Close",
+    dockMaxWidth: clampFinite(raw?.dockMaxWidth, 260, 440, DEFAULT_NAVBAR.dockMaxWidth),
+    menuBg: sanitizeHexColor(raw?.menuBg, DEFAULT_NAVBAR.menuBg),
+    menuTextColor: sanitizeHexColor(raw?.menuTextColor, DEFAULT_NAVBAR.menuTextColor),
+    menuMutedColor: sanitizeHexColor(raw?.menuMutedColor, DEFAULT_NAVBAR.menuMutedColor),
+    menuAccentColor: sanitizeHexColor(raw?.menuAccentColor, DEFAULT_NAVBAR.menuAccentColor),
+    menuHeading: s(raw?.menuHeading, DEFAULT_NAVBAR.menuHeading, 24),
+    menuShowProjectCount: b(raw?.menuShowProjectCount, DEFAULT_NAVBAR.menuShowProjectCount),
+    menuShowCta: b(raw?.menuShowCta, DEFAULT_NAVBAR.menuShowCta),
+    menuCtaText: s(raw?.menuCtaText, DEFAULT_NAVBAR.menuCtaText, 32),
+    menuCtaHref: sanitizeSafeUrl(raw?.menuCtaHref, DEFAULT_NAVBAR.menuCtaHref),
+    menuCtaBg: sanitizeHexColor(raw?.menuCtaBg, DEFAULT_NAVBAR.menuCtaBg),
+    menuCtaTextColor: sanitizeHexColor(raw?.menuCtaTextColor, DEFAULT_NAVBAR.menuCtaTextColor),
+    menuShowConnect: b(raw?.menuShowConnect, DEFAULT_NAVBAR.menuShowConnect),
+    menuShowEmail: b(raw?.menuShowEmail, DEFAULT_NAVBAR.menuShowEmail),
+    menuShowStudio: b(raw?.menuShowStudio, DEFAULT_NAVBAR.menuShowStudio),
+  };
+}
+
+export interface ClientsMarqueeConfig {
+  enabled: boolean;
+  speed: number;
+  speedOnHover: number;
+  gap: number;
+}
+
+export const DEFAULT_CLIENTS_SECTION: ClientsMarqueeConfig = {
+  enabled: true,
+  speed: 36,
+  speedOnHover: 14,
+  gap: 44,
+};
+
+export function sanitizeClientsSection(
+  raw?: Partial<ClientsMarqueeConfig> | null
+): ClientsMarqueeConfig {
+  return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : DEFAULT_CLIENTS_SECTION.enabled,
+    speed: clampFinite(raw?.speed, 10, 120, DEFAULT_CLIENTS_SECTION.speed),
+    speedOnHover: clampFinite(raw?.speedOnHover, 0, 80, DEFAULT_CLIENTS_SECTION.speedOnHover),
+    gap: clampFinite(raw?.gap, 16, 96, DEFAULT_CLIENTS_SECTION.gap),
+  };
+}
+
+export interface FooterConfig {
+  enabled: boolean;
+  showSocials: boolean;
+  showNavColumn: boolean;
+  showCapabilitiesColumn: boolean;
+  showProductsColumn: boolean;
+  showOfficeColumn: boolean;
+  showLegalLinks: boolean;
+  navHeading: string;
+  capabilitiesHeading: string;
+  productsHeading: string;
+  officeHeading: string;
+  privacyLabel: string;
+  termsLabel: string;
+  consentLabel: string;
+  contactLabel: string;
+  ctaEyebrow: string;
+  ctaHeadline: string;
+  ctaLinkLabel: string;
+  ctaHref: string;
+  wordmark: string;
+}
+
+export const DEFAULT_FOOTER: FooterConfig = {
+  enabled: true,
+  showSocials: true,
+  showNavColumn: true,
+  showCapabilitiesColumn: true,
+  showProductsColumn: true,
+  showOfficeColumn: true,
+  showLegalLinks: true,
+  navHeading: "Company",
+  capabilitiesHeading: "Capabilities",
+  productsHeading: "Products",
+  officeHeading: "Office",
+  privacyLabel: "Privacy Notice",
+  termsLabel: "Terms of Service",
+  consentLabel: "Consent Settings",
+  contactLabel: "Contact",
+  ctaEyebrow: "Start a conversation",
+  ctaHeadline: "Let's build something solid.",
+  ctaLinkLabel: "Book a call",
+  ctaHref: "/contact",
+  wordmark: "Factual",
+};
+
+export function sanitizeFooter(raw?: Partial<FooterConfig> | null): FooterConfig {
+  const b = (v: unknown, f: boolean) => (typeof v === "boolean" ? v : f);
+  const t = (v: unknown, f: string, max = 48) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : f;
+  return {
+    enabled: b(raw?.enabled, DEFAULT_FOOTER.enabled),
+    showSocials: b(raw?.showSocials, DEFAULT_FOOTER.showSocials),
+    showNavColumn: b(raw?.showNavColumn, DEFAULT_FOOTER.showNavColumn),
+    showCapabilitiesColumn: b(raw?.showCapabilitiesColumn, DEFAULT_FOOTER.showCapabilitiesColumn),
+    showProductsColumn: b(raw?.showProductsColumn, DEFAULT_FOOTER.showProductsColumn),
+    showOfficeColumn: b(raw?.showOfficeColumn, DEFAULT_FOOTER.showOfficeColumn),
+    showLegalLinks: b(raw?.showLegalLinks, DEFAULT_FOOTER.showLegalLinks),
+    navHeading: t(raw?.navHeading, DEFAULT_FOOTER.navHeading),
+    capabilitiesHeading: t(raw?.capabilitiesHeading, DEFAULT_FOOTER.capabilitiesHeading),
+    productsHeading: t(raw?.productsHeading, DEFAULT_FOOTER.productsHeading),
+    officeHeading: t(raw?.officeHeading, DEFAULT_FOOTER.officeHeading),
+    privacyLabel: t(raw?.privacyLabel, DEFAULT_FOOTER.privacyLabel),
+    termsLabel: t(raw?.termsLabel, DEFAULT_FOOTER.termsLabel),
+    consentLabel: t(raw?.consentLabel, DEFAULT_FOOTER.consentLabel),
+    contactLabel: t(raw?.contactLabel, DEFAULT_FOOTER.contactLabel),
+    ctaEyebrow: t(raw?.ctaEyebrow, DEFAULT_FOOTER.ctaEyebrow, 60),
+    ctaHeadline: t(raw?.ctaHeadline, DEFAULT_FOOTER.ctaHeadline, 120),
+    ctaLinkLabel: t(raw?.ctaLinkLabel, DEFAULT_FOOTER.ctaLinkLabel, 48),
+    ctaHref: sanitizeSafeUrl(raw?.ctaHref, DEFAULT_FOOTER.ctaHref),
+    wordmark: t(raw?.wordmark, DEFAULT_FOOTER.wordmark, 24),
+  };
+}
+
+export interface BackToTopConfig {
+  enabled: boolean;
+  threshold: number;
+  bgColor: string;
+  iconColor: string;
+}
+
+export const DEFAULT_BACK_TO_TOP: BackToTopConfig = {
+  enabled: true,
+  threshold: 400,
+  bgColor: "#020617",
+  iconColor: "#ffffff",
+};
+
+export function sanitizeBackToTop(raw?: Partial<BackToTopConfig> | null): BackToTopConfig {
+  return {
+    enabled: typeof raw?.enabled === "boolean" ? raw.enabled : DEFAULT_BACK_TO_TOP.enabled,
+    threshold: Math.round(clampFinite(raw?.threshold, 100, 1200, DEFAULT_BACK_TO_TOP.threshold)),
+    bgColor: sanitizeHexColor(raw?.bgColor, DEFAULT_BACK_TO_TOP.bgColor),
+    iconColor: sanitizeHexColor(raw?.iconColor, DEFAULT_BACK_TO_TOP.iconColor),
+  };
+}
+
+export interface ServicesShowcaseConfig {
+  enabled: boolean;
+  eyebrow: string;
+  headline: string;
+  highlight: string;
+  subtitle: string;
+  ctaLabel: string;
+  aspect: number;
+  curvature: number;
+  autoPlay: boolean;
+  showControls: boolean;
+  showDots: boolean;
+  draggable: boolean;
+}
+
+export const DEFAULT_SERVICES_SHOWCASE: ServicesShowcaseConfig = {
+  enabled: true,
+  eyebrow: "Shipped Systems",
+  headline: "Production Architecture in the Wild",
+  highlight: "in the Wild",
+  subtitle:
+    "Live platforms, compliant AI workflows, and multi-cloud streaming systems authored directly inside client repositories.",
+  ctaLabel: "Read case study",
+  aspect: 1.48,
+  curvature: 0.62,
+  autoPlay: false,
+  showControls: true,
+  showDots: true,
+  draggable: true,
+};
+
+export function sanitizeServicesShowcase(
+  raw?: Partial<ServicesShowcaseConfig> | null
+): ServicesShowcaseConfig {
+  const b = (v: unknown, f: boolean) => (typeof v === "boolean" ? v : f);
+  const t = (v: unknown, f: string, max = 180) =>
+    typeof v === "string" && v.trim() ? v.trim().slice(0, max) : f;
+  return {
+    enabled: b(raw?.enabled, DEFAULT_SERVICES_SHOWCASE.enabled),
+    eyebrow: t(raw?.eyebrow, DEFAULT_SERVICES_SHOWCASE.eyebrow, 48),
+    headline: t(raw?.headline, DEFAULT_SERVICES_SHOWCASE.headline, 120),
+    highlight: typeof raw?.highlight === "string" ? raw.highlight.trim().slice(0, 60) : DEFAULT_SERVICES_SHOWCASE.highlight,
+    subtitle: t(raw?.subtitle, DEFAULT_SERVICES_SHOWCASE.subtitle, 280),
+    ctaLabel: t(raw?.ctaLabel, DEFAULT_SERVICES_SHOWCASE.ctaLabel, 48),
+    aspect: Math.round(clampFinite(raw?.aspect, 1.1, 2.0, DEFAULT_SERVICES_SHOWCASE.aspect) * 100) / 100,
+    curvature: Math.round(clampFinite(raw?.curvature, 0, 1, DEFAULT_SERVICES_SHOWCASE.curvature) * 100) / 100,
+    autoPlay: b(raw?.autoPlay, DEFAULT_SERVICES_SHOWCASE.autoPlay),
+    showControls: b(raw?.showControls, DEFAULT_SERVICES_SHOWCASE.showControls),
+    showDots: b(raw?.showDots, DEFAULT_SERVICES_SHOWCASE.showDots),
+    draggable: b(raw?.draggable, DEFAULT_SERVICES_SHOWCASE.draggable),
+  };
+}
+
+function toCatalogSlug(raw: unknown, fallback: string): string {
+  const base =
+    typeof raw === "string"
+      ? raw
+          .toLowerCase()
+          .normalize("NFKD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/[^a-z0-9]+/g, "-")
+          .replace(/^-+|-+$/g, "")
+          .slice(0, 80)
+      : "";
+  return base || fallback;
+}
+
+function uniqueCatalogSlug(raw: unknown, fallback: string, seen: Set<string>): string {
+  const base = toCatalogSlug(raw, fallback);
+  let candidate = base;
+  let n = 2;
+  while (seen.has(candidate)) {
+    candidate = `${base}-${n}`;
+    n += 1;
+  }
+  seen.add(candidate);
+  return candidate;
+}
+
+function cleanStringList(raw: unknown, maxItems = 20, maxLen = 280): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim().slice(0, maxLen))
+    .filter(Boolean)
+    .slice(0, maxItems);
+}
+
+function cleanFaqList(raw: unknown, maxItems = 20): Array<{ q: string; a: string }> {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((item) => ({
+      q: typeof item.q === "string" ? item.q.trim().slice(0, 240) : "",
+      a: typeof item.a === "string" ? item.a.trim().slice(0, 1200) : "",
+    }))
+    .filter((item) => item.q.length > 0 && item.a.length > 0)
+    .slice(0, maxItems);
+}
+
+function cleanTitleDetailList(
+  raw: unknown,
+  detailKey: "detail" | "description",
+  maxItems = 16
+): Array<{ title: string; detail: string; description: string }> {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .map((item) => {
+      const title = typeof item.title === "string" ? item.title.trim().slice(0, 160) : "";
+      const body =
+        typeof item[detailKey] === "string" ? String(item[detailKey]).trim().slice(0, 700) : "";
+      return { title, detail: body, description: body };
+    })
+    .filter((item) => item.title.length > 0)
+    .slice(0, maxItems);
+}
+
+export function sanitizeProducts(raw: unknown): EditableProduct[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .slice(0, 24)
+    .map((item, idx) => {
+      const name = str(item.name, 80) || `Product ${idx + 1}`;
+      const slug = uniqueCatalogSlug(item.slug || name, `product-${idx + 1}`, seen);
+      const rawWebsite = str(item.website, 240);
+      const website = rawWebsite
+        ? sanitizeSafeUrl(rawWebsite, "", { allowRelative: false }) || undefined
+        : undefined;
+      const rawEvidence =
+        item.demoEvidence && typeof item.demoEvidence === "object"
+          ? (item.demoEvidence as Record<string, unknown>)
+          : null;
+      const rawEvidenceImg =
+        rawEvidence?.image && typeof rawEvidence.image === "object"
+          ? (rawEvidence.image as Record<string, unknown>)
+          : null;
+      const evidenceImgSrc = rawEvidenceImg ? sanitizeSafeUrl(str(rawEvidenceImg.src, 320), "") : "";
+      const demoEvidence =
+        rawEvidence && evidenceImgSrc
+          ? {
+              observedOn: str(rawEvidence.observedOn, 32),
+              title: str(rawEvidence.title, 180),
+              summary: str(rawEvidence.summary, 600),
+              image: {
+                src: evidenceImgSrc,
+                alt: str(rawEvidenceImg?.alt, 260),
+                width: clampFinite(rawEvidenceImg?.width, 100, 4000, 1200),
+                height: clampFinite(rawEvidenceImg?.height, 100, 4000, 600),
+                caption: str(rawEvidenceImg?.caption, 420),
+              },
+              steps: cleanTitleDetailList(rawEvidence.steps, "detail", 12).map(({ title, detail }) => ({
+                title,
+                detail,
+              })),
+              verificationLimit: str(rawEvidence.verificationLimit, 600),
+            }
+          : undefined;
+
+      return {
+        slug,
+        name,
+        category: str(item.category, 80) || "Business software",
+        title: str(item.title, 120) || name,
+        description: str(item.description, 500),
+        audience: str(item.audience, 360),
+        image: sanitizeSafeUrl(str(item.image, 320), "/projects/sancharone-dashboard.png"),
+        imageAlt: str(item.imageAlt, 240) || name,
+        imageCaption: str(item.imageCaption, 320),
+        workflows: cleanTitleDetailList(item.workflows, "description", 16).map(
+          ({ title, description }) => ({ title, description })
+        ),
+        demoChecklist: cleanStringList(item.demoChecklist, 16, 260),
+        faqs: cleanFaqList(item.faqs, 16),
+        ...(website ? { website } : {}),
+        ...(demoEvidence ? { demoEvidence } : {}),
+        enabled: item.enabled !== false,
+      };
+    });
+}
+
+export function sanitizeServicePillars(raw: unknown): EditableServicePillar[] | undefined {
+  if (!Array.isArray(raw)) return undefined;
+  const seen = new Set<string>();
+  const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
+  return raw
+    .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+    .slice(0, 24)
+    .map((item, idx) => {
+      const title = str(item.title, 100) || `Service ${idx + 1}`;
+      const slug = uniqueCatalogSlug(item.slug || title, `service-${idx + 1}`, seen);
+      const deliverySteps = cleanTitleDetailList(item.deliverySteps, "detail", 12).map(
+        ({ title: stepTitle, detail }) => ({ title: stepTitle, detail })
+      );
+      return {
+        slug,
+        title,
+        shortName: str(item.shortName, 60) || title,
+        seoTitle: str(item.seoTitle, 120) || title,
+        seoDescription: str(item.seoDescription, 280),
+        keywords: cleanStringList(item.keywords, 16, 80),
+        heroSummary: str(item.heroSummary, 700),
+        outcomes: cleanStringList(item.outcomes, 12, 240),
+        architectureHighlights: cleanTitleDetailList(item.architectureHighlights, "detail", 12).map(
+          ({ title: hTitle, detail }) => ({ title: hTitle, detail })
+        ),
+        deliverables: cleanStringList(item.deliverables, 16, 200),
+        complianceStandards: cleanStringList(item.complianceStandards, 12, 80),
+        relatedCaseStudySlugs: cleanStringList(item.relatedCaseStudySlugs, 12, 120),
+        relatedArticleSlugs: cleanStringList(item.relatedArticleSlugs, 12, 120),
+        faqs: cleanFaqList(item.faqs, 16),
+        ...(deliverySteps.length > 0 ? { deliverySteps } : {}),
+        enabled: item.enabled !== false,
+      };
+    });
+}
+
 export interface FullSiteContent {
   hero: HeroContent;
   services: ServiceContent[];
   servicesPage: ServicesPageContent[];
+  servicesShowcase?: ServicesShowcaseConfig;
+  servicePillars?: EditableServicePillar[];
+  products?: EditableProduct[];
   projects: ProjectContent[];
   depthCarousel?: DepthCarouselConfig;
   scrollStack?: ScrollStackConfig;
   driftWall?: DriftWallConfig;
-  boxGrid?: BoxGridConfig;
-  workCard?: TiltedCardConfig;
-  preloader?: PreloaderConfig;
+  navbar?: NavbarConfig;
+  clientsSection?: ClientsMarqueeConfig;
+  footer?: FooterConfig;
+  backToTop?: BackToTopConfig;
   manifesto?: ManifestoSectionConfig;
   approach?: ApproachSectionConfig;
   workflowStage?: WorkflowStageConfig;
@@ -1925,20 +2239,7 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
     primaryCtaLink: "/contact",
     secondaryCtaText: "See case studies",
     secondaryCtaLink: "/work",
-    showWaveAnimation: true,
-    waveConfig: {
-      enabled: true,
-      activeShape: "sphere",
-      autoMorph: true,
-      ringCount: 22,
-      baseRadius: 215,
-      focalLength: 680,
-      waveSpeed: 1.1,
-      waveAmplitude: 1.0,
-      autoRotateSpeed: 0.0045,
-      wireframeTheme: "graphite",
-      strokeWidth: 1.55,
-    },
+    ...DEFAULT_HERO_BG,
   },
   services: defaultServices.map((s, i) => ({
     id: `service-${i + 1}`,
@@ -1951,7 +2252,7 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
   servicesPage: [
     {
       heroBadge: "",
-      heroTitle: "Software, cloud infrastructure, and AI systems built for your team",
+      heroTitle: "We build websites, software, SaaS, AI tools, and cloud systems.",
       heroSubtitle:
         "We work with product and engineering teams to ship customer portals, migrate cloud databases, and build internal AI tools with clear ownership.",
       slaMetric: "Bi-weekly",
@@ -2187,11 +2488,11 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
     address: defaultSiteConfig.address,
     copyright: "© 2026 Factual Technologies. All rights reserved.",
     announcementEnabled: false,
-    announcementText: "Q4 2026 architecture audit slots open for scheduling",
+    announcementText: "",
     announcementLink: "/services",
-    socialLinkedIn: "https://linkedin.com",
-    socialTwitter: "https://twitter.com",
-    socialGitHub: "https://github.com",
+    socialLinkedIn: "",
+    socialTwitter: "",
+    socialGitHub: "",
     navLinks: [
       { id: "nav-1", label: "Home", href: "/" },
       { id: "nav-2", label: "Services", href: "/services" },
@@ -2207,6 +2508,12 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
     ],
   },
   ctaBanner: {
+    enabled: true,
+    highlights: [
+      "Code authored in your repository",
+      "Direct access to senior engineers",
+      "Weekly staging builds",
+    ],
     badge: "",
     title: "Discuss your upcoming software roadmap",
     subtitle:
@@ -2220,9 +2527,11 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
   depthCarousel: DEFAULT_DEPTH_CAROUSEL,
   scrollStack: DEFAULT_SCROLL_STACK,
   driftWall: DEFAULT_DRIFT_WALL,
-  boxGrid: DEFAULT_BOX_GRID,
-  workCard: DEFAULT_WORK_CARD,
-  preloader: DEFAULT_PRELOADER,
+  navbar: DEFAULT_NAVBAR,
+  clientsSection: DEFAULT_CLIENTS_SECTION,
+  footer: DEFAULT_FOOTER,
+  backToTop: DEFAULT_BACK_TO_TOP,
+  servicesShowcase: DEFAULT_SERVICES_SHOWCASE,
   manifesto: DEFAULT_MANIFESTO,
   approach: DEFAULT_APPROACH,
   workflowStage: DEFAULT_WORKFLOW_STAGE,
@@ -2238,13 +2547,97 @@ export const DEFAULT_SITE_CONTENT: FullSiteContent = {
 /** Merges partial persisted site content with complete defaults and safe link sanitization. */
 export function mergeSiteContent(parsed: Partial<FullSiteContent> | null | undefined): FullSiteContent {
   if (!parsed) return DEFAULT_SITE_CONTENT;
-  const mergedHero = {
-    ...DEFAULT_SITE_CONTENT.hero,
-    ...(parsed.hero || {}),
-    waveConfig: {
-      ...DEFAULT_SITE_CONTENT.hero.waveConfig,
-      ...(parsed.hero?.waveConfig || {}),
-    },
+  const rawHero: Partial<HeroContent> = parsed.hero || {};
+  const rawHeroMediaType = rawHero.mediaType;
+  const heroMediaType: HeroMediaType =
+    rawHeroMediaType === "image" || rawHeroMediaType === "video" ? rawHeroMediaType : "none";
+  const heroMediaUrl = sanitizeSafeUrl(rawHero.mediaUrl, "");
+  const heroMediaAlt = typeof rawHero.mediaAlt === "string" ? rawHero.mediaAlt.trim().slice(0, 160) : "";
+  const heroMediaFit: HeroMediaFit =
+    rawHero.mediaFit === "contain" || rawHero.mediaFit === "fill" ? rawHero.mediaFit : "cover";
+  const heroMediaPosition: HeroMediaPosition =
+    rawHero.mediaPosition === "top" ||
+    rawHero.mediaPosition === "bottom" ||
+    rawHero.mediaPosition === "left" ||
+    rawHero.mediaPosition === "right"
+      ? rawHero.mediaPosition
+      : "center";
+  const heroMediaBgColor = sanitizeHexColor(rawHero.mediaBgColor, DEFAULT_HERO_BG.mediaBgColor);
+  const heroMediaOverlayColor = sanitizeHexColor(
+    rawHero.mediaOverlayColor,
+    DEFAULT_HERO_BG.mediaOverlayColor
+  );
+  const heroMediaOverlay = clampFinite(rawHero.mediaOverlay, 0, 85, DEFAULT_HERO_BG.mediaOverlay);
+  const heroMediaBlur = clampFinite(rawHero.mediaBlur, 0, 16, DEFAULT_HERO_BG.mediaBlur);
+  const heroMediaZoom = clampFinite(rawHero.mediaZoom, 100, 140, DEFAULT_HERO_BG.mediaZoom);
+  const heroTextTone: HeroTextTone =
+    rawHero.heroTextTone === "light" || rawHero.heroTextTone === "dark"
+      ? rawHero.heroTextTone
+      : "auto";
+  const heroHeight: HeroHeightPreset =
+    rawHero.heroHeight === "compact" || rawHero.heroHeight === "tall" || rawHero.heroHeight === "full"
+      ? rawHero.heroHeight
+      : "standard";
+  const heroTextAlign: HeroTextAlign =
+    rawHero.heroTextAlign === "left" || rawHero.heroTextAlign === "right"
+      ? rawHero.heroTextAlign
+      : "center";
+  const heroTextVertical: HeroTextVertical =
+    rawHero.heroTextVertical === "top" || rawHero.heroTextVertical === "bottom"
+      ? rawHero.heroTextVertical
+      : "center";
+  const mergedHero: HeroContent = {
+    enabled: typeof rawHero.enabled === "boolean" ? rawHero.enabled : true,
+    eyebrow: typeof rawHero.eyebrow === "string" ? rawHero.eyebrow : DEFAULT_SITE_CONTENT.hero.eyebrow,
+    headlinePrefix:
+      typeof rawHero.headlinePrefix === "string"
+        ? rawHero.headlinePrefix
+        : DEFAULT_SITE_CONTENT.hero.headlinePrefix,
+    rotatingPhrases: Array.isArray(rawHero.rotatingPhrases)
+      ? rawHero.rotatingPhrases
+      : DEFAULT_SITE_CONTENT.hero.rotatingPhrases,
+    subtitle:
+      typeof rawHero.subtitle === "string" ? rawHero.subtitle : DEFAULT_SITE_CONTENT.hero.subtitle,
+    primaryCtaText:
+      typeof rawHero.primaryCtaText === "string"
+        ? rawHero.primaryCtaText
+        : DEFAULT_SITE_CONTENT.hero.primaryCtaText,
+    primaryCtaLink: sanitizeSafeUrl(
+      rawHero.primaryCtaLink,
+      DEFAULT_SITE_CONTENT.hero.primaryCtaLink
+    ),
+    secondaryCtaText:
+      typeof rawHero.secondaryCtaText === "string"
+        ? rawHero.secondaryCtaText
+        : DEFAULT_SITE_CONTENT.hero.secondaryCtaText,
+    secondaryCtaLink: sanitizeSafeUrl(
+      rawHero.secondaryCtaLink,
+      DEFAULT_SITE_CONTENT.hero.secondaryCtaLink
+    ),
+    mediaType: heroMediaType,
+    mediaUrl: heroMediaUrl,
+    mediaAlt: heroMediaAlt,
+    mediaFit: heroMediaFit,
+    mediaPosition: heroMediaPosition,
+    mediaBgColor: heroMediaBgColor,
+    mediaOverlayColor: heroMediaOverlayColor,
+    mediaOverlay: heroMediaOverlay,
+    mediaBlur: heroMediaBlur,
+    mediaZoom: heroMediaZoom,
+    mediaVideoAutoplay: rawHero.mediaVideoAutoplay !== false,
+    mediaVideoMuted: rawHero.mediaVideoMuted !== false,
+    mediaVideoLoop: rawHero.mediaVideoLoop !== false,
+    heroTextTone,
+    heroHeight,
+    heroTextAlign,
+    heroTextVertical,
+    headlineColor: sanitizeHexColor(rawHero.headlineColor, ""),
+    subtitleColor: sanitizeHexColor(rawHero.subtitleColor, ""),
+    primaryBtnBg: sanitizeHexColor(rawHero.primaryBtnBg, ""),
+    primaryBtnText: sanitizeHexColor(rawHero.primaryBtnText, ""),
+    secondaryBtnBg: sanitizeHexColor(rawHero.secondaryBtnBg, ""),
+    secondaryBtnText: sanitizeHexColor(rawHero.secondaryBtnText, ""),
+    secondaryBtnBorder: sanitizeHexColor(rawHero.secondaryBtnBorder, ""),
   };
   const rawNavLinks =
     parsed.meta?.navLinks && parsed.meta.navLinks.length > 0
@@ -2346,21 +2739,20 @@ export function mergeSiteContent(parsed: Partial<FullSiteContent> | null | undef
     }),
     ctaBanner: {
       ...mergedBanner,
+      enabled: typeof mergedBanner.enabled === "boolean" ? mergedBanner.enabled : true,
+      highlights: Array.isArray(mergedBanner.highlights)
+        ? mergedBanner.highlights.filter((h): h is string => typeof h === "string" && h.trim().length > 0).map((h) => h.trim().slice(0, 100))
+        : DEFAULT_SITE_CONTENT.ctaBanner?.highlights,
       buttonHref: sanitizeSafeUrl(mergedBanner.buttonHref, "/contact"),
       secondaryCtaHref: sanitizeSafeUrl(mergedBanner.secondaryCtaHref, "/work"),
     },
     meta: {
       ...mergedMeta,
       announcementLink: sanitizeSafeUrl(mergedMeta.announcementLink, "/services"),
-      socialLinkedIn: sanitizeSafeUrl(mergedMeta.socialLinkedIn, "https://linkedin.com", {
-        allowRelative: false,
-      }),
-      socialTwitter: sanitizeSafeUrl(mergedMeta.socialTwitter, "https://twitter.com", {
-        allowRelative: false,
-      }),
-      socialGitHub: sanitizeSafeUrl(mergedMeta.socialGitHub, "https://github.com", {
-        allowRelative: false,
-      }),
+      socialLinkedIn: mergedMeta.socialLinkedIn ? sanitizeSafeUrl(mergedMeta.socialLinkedIn, "", { allowRelative: false }) : "",
+      socialTwitter: mergedMeta.socialTwitter ? sanitizeSafeUrl(mergedMeta.socialTwitter, "", { allowRelative: false }) : "",
+      socialGitHub: mergedMeta.socialGitHub ? sanitizeSafeUrl(mergedMeta.socialGitHub, "", { allowRelative: false }) : "",
+    
       navLinks: mergedMeta.navLinks.map((l) => ({
         ...l,
         href: sanitizeSafeUrl(l.href, "/"),
@@ -2374,9 +2766,13 @@ export function mergeSiteContent(parsed: Partial<FullSiteContent> | null | undef
     depthCarousel: sanitizeDepthCarousel(parsed.depthCarousel),
     scrollStack: sanitizeScrollStack(parsed.scrollStack),
     driftWall: sanitizeDriftWall(parsed.driftWall),
-    boxGrid: sanitizeBoxGrid(parsed.boxGrid),
-    workCard: sanitizeWorkCard(parsed.workCard),
-    preloader: sanitizePreloader(parsed.preloader),
+    navbar: sanitizeNavbar(parsed.navbar),
+    clientsSection: sanitizeClientsSection(parsed.clientsSection),
+    footer: sanitizeFooter(parsed.footer),
+    backToTop: sanitizeBackToTop(parsed.backToTop),
+    servicesShowcase: sanitizeServicesShowcase(parsed.servicesShowcase),
+    servicePillars: sanitizeServicePillars(parsed.servicePillars),
+    products: sanitizeProducts(parsed.products),
     manifesto: sanitizeManifesto(parsed.manifesto),
     approach: sanitizeApproach(parsed.approach),
     workflowStage: sanitizeWorkflowStage(parsed.workflowStage),

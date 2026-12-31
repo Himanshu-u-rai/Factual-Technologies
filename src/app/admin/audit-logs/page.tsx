@@ -43,8 +43,8 @@ import {
   AuditLog,
 } from "@/lib/admin-store";
 
-type CategoryFilter = "All" | "Security" | "Auth" | "CMS" | "Inquiry";
-type TimeFilter = "all" | "24h" | "7d";
+type CategoryFilter ="All" |"Security" |"Auth" |"CMS" |"Inquiry";
+type TimeFilter ="all" |"24h" |"7d";
 
 type AuditOverlayState =
   | { mode: "idle" }
@@ -82,7 +82,7 @@ export default function AuditLogsPage() {
 
   // Dynamic Page Title & timer cleanup
   useEffect(() => {
-    document.title = "SOC2 Security & Audit Trail | Factual Console";
+    document.title ="SOC2 Security & Audit Trail | Factual Console";
     return () => {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
       if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
@@ -158,9 +158,9 @@ export default function AuditLogsPage() {
     if (actorStr.includes("(") && actorStr.includes(")")) {
       const parts = actorStr.split("(");
       const name = parts[0].trim();
-      const role = parts[1].replace(")", "").trim();
+      const role = parts[1].replace(")","").trim();
       const initials = name
-        .split(" ")
+        .split("")
         .map((p) => p[0])
         .join("")
         .slice(0, 2)
@@ -174,7 +174,7 @@ export default function AuditLogsPage() {
       return { name: actorStr, role: "Automation Service", initials: "SYS" };
     }
     const initials = actorStr
-      .split(" ")
+      .split("")
       .map((p) => p[0])
       .join("")
       .slice(0, 2)
@@ -237,7 +237,7 @@ export default function AuditLogsPage() {
         return {
           label: "System",
           icon: Activity,
-          badgeClass: "bg-slate-50 text-slate-700 border-slate-200/80",
+          badgeClass: "bg-slate-50 text-slate-700 border-slate-200",
           iconColor: "text-slate-600",
         };
     }
@@ -307,7 +307,7 @@ export default function AuditLogsPage() {
       const link = document.createElement("a");
       link.href = url;
       link.setAttribute(
-        "download",
+                          "download",
         `factual-audit-trail-${new Date().toISOString().slice(0, 10)}.csv`
       );
       document.body.appendChild(link);
@@ -341,7 +341,7 @@ export default function AuditLogsPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">
+          <span className="text-xs font-mono text-slate-500">
             Synchronizing Observability Cockpit...
           </span>
         </div>
@@ -365,7 +365,7 @@ export default function AuditLogsPage() {
       )}
 
       {/* 1. Header Bar */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
+      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs">
         <div>
           <div className="flex flex-wrap items-center gap-2 mb-2">
             {/* Live Streaming Toggle */}
@@ -386,7 +386,7 @@ export default function AuditLogsPage() {
             </button>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight font-display">
             Audit Trail &amp; Logs
           </h1>
         </div>
@@ -396,7 +396,7 @@ export default function AuditLogsPage() {
           <button
             type="button"
             onClick={() => void handleRefreshLedger()}
-            className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-all duration-150 flex items-center gap-2 border border-slate-200/80 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            className="min-h-[44px] px-4 py-2 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-all duration-150 flex items-center gap-2 border border-slate-200 cursor-pointer shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
           >
             <RefreshCw className="w-4 h-4 text-blue-600" />
             <span>Refresh Ledger</span>
@@ -425,9 +425,9 @@ export default function AuditLogsPage() {
       {/* 2. Security Telemetry Metric Cards (Unified Accent: Blue-600, Concentric Radii) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Events */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               Total Logged Events
             </span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -435,7 +435,7 @@ export default function AuditLogsPage() {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-3xl font-bold text-slate-950 tracking-tight font-display tabular-nums">
+            <div className="text-3xl font-semibold text-slate-950 tracking-tight font-display tabular-nums">
               {logs.length}
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-2.5">
@@ -445,9 +445,9 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Security Controls */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               Zero Trust Security
             </span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -455,7 +455,7 @@ export default function AuditLogsPage() {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-3xl font-bold text-slate-950 tracking-tight font-display tabular-nums">
+            <div className="text-3xl font-semibold text-slate-950 tracking-tight font-display tabular-nums">
               {securityEventCount}
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-2.5">
@@ -465,9 +465,9 @@ export default function AuditLogsPage() {
         </div>
 
         {/* Auth Events */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               Auth &amp; TOTP 2FA
             </span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -475,7 +475,7 @@ export default function AuditLogsPage() {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-3xl font-bold text-slate-950 tracking-tight font-display tabular-nums">
+            <div className="text-3xl font-semibold text-slate-950 tracking-tight font-display tabular-nums">
               {authEventCount}
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-2.5">
@@ -485,9 +485,9 @@ export default function AuditLogsPage() {
         </div>
 
         {/* IP Nodes */}
-        <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
+        <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-[0_4px_24px_rgba(0,0,0,0.02)] flex flex-col justify-between hover:-translate-y-0.5 hover:shadow-md transition-all duration-200">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+            <span className="text-xs font-semibold text-slate-600">
               Monitored Nodes
             </span>
             <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
@@ -495,7 +495,7 @@ export default function AuditLogsPage() {
             </div>
           </div>
           <div className="mt-4">
-            <div className="text-3xl font-bold text-slate-950 tracking-tight font-display tabular-nums">
+            <div className="text-3xl font-semibold text-slate-950 tracking-tight font-display tabular-nums">
               {uniqueIPs}
             </div>
             <p className="text-xs sm:text-sm text-slate-600 mt-2.5">
@@ -506,12 +506,12 @@ export default function AuditLogsPage() {
       </div>
 
       {/* 3. Filter Controls: Category Tabs + Time Filter + Search (Grouped by proximity, 4px multiplier) */}
-      <div className="bg-white rounded-2xl p-6 border border-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
+      <div className="bg-white rounded-xl p-6 border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.03)] space-y-6">
         {/* Category Pills & Time Filters */}
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-slate-100 pb-5">
           {/* Category Tabs (44px min height) */}
           <div className="flex flex-wrap items-center gap-2">
-            {(["All", "Security", "Auth", "CMS", "Inquiry"] as CategoryFilter[]).map((cat) => {
+            {(["All","Security","Auth","CMS","Inquiry"] as CategoryFilter[]).map((cat) => {
               const count = categoryCounts[cat];
               const isActive = selectedCategory === cat;
               const catInfo = getCategoryInfo(cat as AuditLog["category"]);
@@ -525,7 +525,7 @@ export default function AuditLogsPage() {
                   className={`min-h-[44px] px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                     isActive
                       ? "bg-slate-950 text-white shadow-xs"
-                      : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200/70"
+                      : "bg-slate-50 text-slate-700 hover:bg-slate-100 border border-slate-200"
                   }`}
                 >
                   <Icon className={`w-4 h-4 ${isActive ? "text-blue-400" : "text-slate-500"}`} />
@@ -551,7 +551,7 @@ export default function AuditLogsPage() {
               onClick={() => setSelectedTimeFilter("all")}
               className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 selectedTimeFilter === "all"
-                  ? "bg-white text-slate-950 shadow-2xs font-bold"
+                  ? "bg-white text-slate-950 shadow-2xs font-semibold"
                   : "text-slate-600 hover:text-slate-950"
               }`}
             >
@@ -562,7 +562,7 @@ export default function AuditLogsPage() {
               onClick={() => setSelectedTimeFilter("24h")}
               className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 selectedTimeFilter === "24h"
-                  ? "bg-white text-slate-950 shadow-2xs font-bold"
+                  ? "bg-white text-slate-950 shadow-2xs font-semibold"
                   : "text-slate-600 hover:text-slate-950"
               }`}
             >
@@ -573,7 +573,7 @@ export default function AuditLogsPage() {
               onClick={() => setSelectedTimeFilter("7d")}
               className={`min-h-[36px] px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 selectedTimeFilter === "7d"
-                  ? "bg-white text-slate-950 shadow-2xs font-bold"
+                  ? "bg-white text-slate-950 shadow-2xs font-semibold"
                   : "text-slate-600 hover:text-slate-950"
               }`}
             >
@@ -587,7 +587,7 @@ export default function AuditLogsPage() {
           <div className="relative flex-1">
             <label
               htmlFor="audit-search-input"
-              className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1"
+              className="block text-xs font-semibold text-slate-700 mb-1"
             >
               Search Telemetry Stream
             </label>
@@ -599,7 +599,7 @@ export default function AuditLogsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search logs by actor, action, IP address, details, or event ID..."
-                className="w-full min-h-[44px] h-11 pl-11 pr-10 py-2.5 text-base rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
+                className="w-full min-h-[44px] h-11 pl-11 pr-10 py-2.5 text-base rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
               />
               {searchQuery && (
                 <button
@@ -619,7 +619,7 @@ export default function AuditLogsPage() {
             <div>
               <label
                 htmlFor="page-size-select"
-                className="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1"
+                className="block text-xs font-semibold text-slate-700 mb-1"
               >
                 Page Size
               </label>
@@ -627,7 +627,7 @@ export default function AuditLogsPage() {
                 id="page-size-select"
                 value={pageSize}
                 onChange={(e) => setPageSize(Number(e.target.value))}
-                className="min-h-[44px] h-11 px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200/80 bg-slate-50 text-slate-800 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                className="min-h-[44px] h-11 px-3.5 py-2 text-sm font-semibold rounded-xl border border-slate-200 bg-slate-50 text-slate-800 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 <option value={10}>10 events</option>
                 <option value={25}>25 events</option>
@@ -654,14 +654,14 @@ export default function AuditLogsPage() {
       </div>
 
       {/* 4. Desktop Table & Mobile Stream Layout (Hairline borders, 16px body text) */}
-      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.03)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.03)] overflow-hidden">
         {filteredLogs.length === 0 ? (
           /* Empty State (Explains what happened and explicitly what to do next) */
           <div className="py-16 px-6 text-center flex flex-col items-center justify-center max-w-lg mx-auto">
-            <div className="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
+            <div className="w-14 h-14 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-4">
               <ShieldCheck className="w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold text-slate-950 font-display">
+            <h3 className="text-xl font-semibold text-slate-950 font-display">
               No audit events match your filter criteria
             </h3>
             <p className="text-base text-slate-600 mt-2 mb-6 leading-relaxed">
@@ -685,7 +685,7 @@ export default function AuditLogsPage() {
             <div className="hidden md:block overflow-x-auto custom-scrollbar">
               <table className="w-full table-fixed text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200/80 bg-slate-50/75 text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-500">
+                  <tr className="border-b border-slate-200 bg-slate-50/75 text-xs font-mono font-semibold text-slate-500">
                     <th scope="col" className="py-3.5 px-4 w-36">Timestamp</th>
                     <th scope="col" className="py-3.5 px-3 w-44">Actor</th>
                     <th scope="col" className="py-3.5 px-3 w-28">Category</th>
@@ -728,7 +728,7 @@ export default function AuditLogsPage() {
                         <td className="py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-3">
                             <div
-                              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold shrink-0 shadow-xs ${getAvatarGradient(
+                              className={`w-8 h-8 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 shadow-xs ${getAvatarGradient(
                                 initials
                               )}`}
                             >
@@ -738,7 +738,7 @@ export default function AuditLogsPage() {
                               <span className="font-semibold text-slate-900 truncate">
                                 {name}
                               </span>
-                              <span className="text-[11px] font-mono text-slate-500 truncate">
+                              <span className="text-xs font-mono text-slate-500 truncate">
                                 {role}
                               </span>
                             </div>
@@ -765,7 +765,7 @@ export default function AuditLogsPage() {
                         {/* IP Address */}
                         <td className="py-4 px-4 whitespace-nowrap">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-mono text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200/70 px-2.5 py-1 rounded-lg">
+                            <span className="font-mono text-xs font-medium text-slate-700 bg-slate-100 border border-slate-200 px-2.5 py-1 rounded-lg">
                               {log.ipAddress}
                             </span>
                           </div>
@@ -816,17 +816,17 @@ export default function AuditLogsPage() {
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2.5 min-w-0">
                         <div
-                          className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-[10px] font-bold shrink-0 ${getAvatarGradient(
+                          className={`w-7 h-7 rounded-full flex items-center justify-center font-mono text-xs font-semibold shrink-0 ${getAvatarGradient(
                             initials
                           )}`}
                         >
                           {initials}
                         </div>
                         <div className="min-w-0">
-                          <span className="text-xs font-bold text-slate-950 truncate block">
+                          <span className="text-xs font-semibold text-slate-950 truncate block">
                             {name}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono block">
+                          <span className="text-xs text-slate-400 font-mono block">
                             {role}
                           </span>
                         </div>
@@ -834,19 +834,19 @@ export default function AuditLogsPage() {
 
                       <div className="flex items-center gap-2 shrink-0">
                         <span
-                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold border ${catInfo.badgeClass}`}
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold border ${catInfo.badgeClass}`}
                         >
                           <CatIcon className="w-2.5 h-2.5" />
                           <span>{log.category}</span>
                         </span>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-xs text-slate-400 font-mono">
                           {ago}
                         </span>
                       </div>
                     </div>
 
                     <div>
-                      <h4 className="text-sm font-bold text-slate-950">
+                      <h4 className="text-sm font-semibold text-slate-950">
                         {log.action}
                       </h4>
                       <p className="text-xs text-slate-600 line-clamp-2 mt-0.5">
@@ -854,7 +854,7 @@ export default function AuditLogsPage() {
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 text-[11px] text-slate-400">
+                    <div className="flex items-center justify-between pt-1 text-xs text-slate-400">
                       <span className="font-mono bg-slate-100 px-1.5 py-0.5 rounded text-slate-600">
                         {log.ipAddress}
                       </span>
@@ -870,15 +870,15 @@ export default function AuditLogsPage() {
             {/* Pagination & Footer summary */}
             <div className="py-4 px-4 sm:px-6 border-t border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
               <div className="text-slate-600">
-                Showing{" "}
+                Showing{""}
                 <span className="font-semibold text-slate-900">
                   {Math.min((currentPage - 1) * pageSize + 1, filteredLogs.length)}
-                </span>{" "}
-                to{" "}
+                </span>{""}
+                to{""}
                 <span className="font-semibold text-slate-900">
                   {Math.min(currentPage * pageSize, filteredLogs.length)}
-                </span>{" "}
-                of <span className="font-semibold text-slate-900">{filteredLogs.length}</span>{" "}
+                </span>{""}
+                of <span className="font-semibold text-slate-900">{filteredLogs.length}</span>{""}
                 events
               </div>
 
@@ -887,7 +887,7 @@ export default function AuditLogsPage() {
                   <button
                     disabled={currentPage === 1}
                     onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/80 bg-white text-slate-700 font-semibold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                   >
                     <ChevronLeft className="w-4 h-4" />
                     <span>Previous</span>
@@ -900,7 +900,7 @@ export default function AuditLogsPage() {
                   <button
                     disabled={currentPage === totalPages}
                     onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/80 bg-white text-slate-700 font-semibold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                    className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white text-slate-700 font-semibold text-xs disabled:opacity-40 disabled:cursor-not-allowed hover:bg-slate-50 transition-colors flex items-center gap-1.5 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                   >
                     <span>Next</span>
                     <ChevronRight className="w-4 h-4" />
@@ -938,7 +938,7 @@ export default function AuditLogsPage() {
                     {inspectLog.id}
                   </span>
                 </div>
-                <h3 className="text-lg font-bold text-slate-950 font-display">
+                <h3 className="text-lg font-semibold text-slate-950 font-display">
                   {inspectLog.action}
                 </h3>
               </div>
@@ -956,17 +956,17 @@ export default function AuditLogsPage() {
             {/* Drawer Body Scroll */}
             <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
               {/* SOC2 Cryptographic Integrity Card */}
-              <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 flex items-start gap-3.5">
+              <div className="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-4 flex items-start gap-3.5">
                 <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-emerald-950">
+                  <h4 className="text-sm font-semibold text-emerald-950">
                     SOC2 Type II Tamper-Evident Hash Seal
                   </h4>
                   <p className="text-xs text-emerald-800 mt-0.5 leading-relaxed">
-                    Cryptographically stamped into immutable append-only ledger. Signature hash:{" "}
-                    <code className="font-mono text-[11px] bg-emerald-100/80 px-1 py-0.5 rounded text-emerald-900">
+                    Cryptographically stamped into immutable append-only ledger. Signature hash:{""}
+                    <code className="font-mono text-xs bg-emerald-100/80 px-1 py-0.5 rounded text-emerald-900">
                       sha256:{inspectLog.id.slice(4)}f7e2a9b
                     </code>
                   </p>
@@ -975,14 +975,14 @@ export default function AuditLogsPage() {
 
               {/* Actor & Authority Grid */}
               <div className="space-y-2">
-                <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                <label className="text-xs font-mono font-semibold text-slate-400">
                   Actor & Authority Context
                 </label>
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60 flex flex-col justify-between">
                     <div>
                       <span className="text-slate-500 font-medium block mb-1">Actor Identity</span>
-                      <span className="font-bold text-slate-950 text-sm block">
+                      <span className="font-semibold text-slate-950 text-sm block">
                         {inspectLog.actor}
                       </span>
                     </div>
@@ -994,7 +994,7 @@ export default function AuditLogsPage() {
                         setOverlay({ mode: "idle" });
                         showToast(`Filtered stream to actor "${name}"`);
                       }}
-                      className="mt-2 text-[11px] text-blue-600 hover:text-blue-700 font-semibold self-start flex items-center gap-1 cursor-pointer focus-visible:ring-1 focus-visible:ring-blue-600 rounded px-1 -mx-1"
+                      className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-semibold self-start flex items-center gap-1 cursor-pointer focus-visible:ring-1 focus-visible:ring-blue-600 rounded px-1 -mx-1"
                     >
                       <Filter className="w-3 h-3" />
                       <span>Filter by this Actor</span>
@@ -1005,12 +1005,12 @@ export default function AuditLogsPage() {
                     <div>
                       <span className="text-slate-500 font-medium block mb-1">Origin Node IP</span>
                       <div className="flex items-center justify-between">
-                        <span className="font-mono font-bold text-slate-900 text-sm">
+                        <span className="font-mono font-semibold text-slate-900 text-sm">
                           {inspectLog.ipAddress}
                         </span>
                         <button
                           type="button"
-                          onClick={() => handleCopy(inspectLog.ipAddress, "ip")}
+                          onClick={() => handleCopy(inspectLog.ipAddress,"ip")}
                           className="text-slate-400 hover:text-blue-600 p-1 cursor-pointer"
                           title="Copy IP"
                         >
@@ -1025,7 +1025,7 @@ export default function AuditLogsPage() {
                         setOverlay({ mode: "idle" });
                         showToast(`Filtered stream to IP "${inspectLog.ipAddress}"`);
                       }}
-                      className="mt-2 text-[11px] text-blue-600 hover:text-blue-700 font-semibold self-start flex items-center gap-1 cursor-pointer focus-visible:ring-1 focus-visible:ring-blue-600 rounded px-1 -mx-1"
+                      className="mt-2 text-xs text-blue-600 hover:text-blue-700 font-semibold self-start flex items-center gap-1 cursor-pointer focus-visible:ring-1 focus-visible:ring-blue-600 rounded px-1 -mx-1"
                     >
                       <Filter className="w-3 h-3" />
                       <span>Filter by this IP</span>
@@ -1034,10 +1034,10 @@ export default function AuditLogsPage() {
 
                   <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/60">
                     <span className="text-slate-500 font-medium block mb-1">Verified ISO Timestamp</span>
-                    <span className="font-mono text-slate-800 block text-[11px]">
+                    <span className="font-mono text-slate-800 block text-xs">
                       {inspectLog.timestamp}
                     </span>
-                    <span className="text-[10px] text-slate-400 mt-0.5 block">
+                    <span className="text-xs text-slate-400 mt-0.5 block">
                       {formatDateTime(inspectLog.timestamp)}
                     </span>
                   </div>
@@ -1047,7 +1047,7 @@ export default function AuditLogsPage() {
                     <span className="font-medium text-slate-900 block text-xs">
                       Corporate VPN / Allowlisted Gateway
                     </span>
-                    <span className="text-[10px] text-emerald-600 font-semibold mt-0.5 block">
+                    <span className="text-xs text-emerald-600 font-semibold mt-0.5 block">
                       Zero Anomalies Detected
                     </span>
                   </div>
@@ -1056,10 +1056,10 @@ export default function AuditLogsPage() {
 
               {/* Narrative Details */}
               <div className="space-y-2">
-                <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                <label className="text-xs font-mono font-semibold text-slate-400">
                   Event Technical Details
                 </label>
-                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200/70 text-slate-800 text-xs sm:text-sm leading-relaxed">
+                <div className="p-4 bg-slate-50 rounded-xl border border-slate-200 text-slate-800 text-xs sm:text-sm leading-relaxed">
                   {inspectLog.details}
                 </div>
               </div>
@@ -1067,7 +1067,7 @@ export default function AuditLogsPage() {
               {/* Raw JSON Payload */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="text-[11px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                  <label className="text-xs font-mono font-semibold text-slate-400">
                     Raw SOC2 JSON Verification Payload
                   </label>
                   <button
@@ -1088,7 +1088,7 @@ export default function AuditLogsPage() {
                     )}
                   </button>
                 </div>
-                <div className="p-4 bg-slate-950 text-slate-100 rounded-2xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
+                <div className="p-4 bg-slate-950 text-slate-100 rounded-xl font-mono text-xs overflow-x-auto leading-relaxed border border-slate-800">
                   <pre>{JSON.stringify(inspectLog, null, 2)}</pre>
                 </div>
               </div>
@@ -1099,7 +1099,7 @@ export default function AuditLogsPage() {
               <button
                 type="button"
                 onClick={() => handleCopy(JSON.stringify(inspectLog, null, 2), inspectLog.id)}
-                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200/80 rounded-xl transition-colors flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition-colors flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 {copiedId === inspectLog.id ? (
                   <>

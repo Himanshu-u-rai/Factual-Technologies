@@ -1,4 +1,6 @@
+import { Suspense } from 'react';
 import { PRODUCTS } from '@/lib/products';
+import { getPublicSiteContent } from '@/lib/server/public-content';
 import { buildPageMetadata, buildBreadcrumbJsonLd } from '@/lib/seo';
 import JsonLd from '@/components/seo/JsonLd';
 import ProductsCatalogView from '@/components/products/ProductsCatalogView';
@@ -10,6 +12,14 @@ export const metadata = buildPageMetadata({
   path: '/products',
 });
 
+async function ProductsContent() {
+  const content = await getPublicSiteContent();
+  const activeProducts = (content.products ?? PRODUCTS).filter(
+    (p) => !('enabled' in p && p.enabled === false)
+  );
+  return <ProductsCatalogView products={activeProducts} />;
+}
+
 export default function ProductsPage() {
   return (
     <>
@@ -20,7 +30,9 @@ export default function ProductsPage() {
           { name: 'Products', path: '/products' },
         ])}
       />
-      <ProductsCatalogView products={PRODUCTS} />
+      <Suspense fallback={<ProductsCatalogView products={PRODUCTS} />}>
+        <ProductsContent />
+      </Suspense>
     </>
   );
 }

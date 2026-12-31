@@ -12,6 +12,7 @@ import { ARTICLES_DEC_2026 } from "@/lib/articles-dec2026";
 import type { BlogArticle } from "@/lib/articles-shared";
 import {
   DEFAULT_APPROACH,
+  DEFAULT_CLIENTS_SECTION,
   DEFAULT_DESIGN_GALLERY,
   DEFAULT_DRIFT_WALL,
   DEFAULT_ENGAGEMENT_BENEFITS,
@@ -26,8 +27,6 @@ import {
 } from "@/lib/site-store";
 import { resolveServiceVisual } from "@/lib/service-media";
 
-import Button from "@/components/ui/Button";
-import Logo from "@/components/ui/Logo";
 import SectionHeader from "@/components/ui/SectionHeader";
 import DriftWall from "@/components/ui/DriftWall";
 import ScrollStack, { ScrollStackItem } from "@/components/ui/ScrollStack";
@@ -44,10 +43,9 @@ import TestimonialsCarousel from "@/components/sections/TestimonialsCarousel";
 import WorkflowStage from "@/components/sections/WorkflowStage";
 import {
   InfiniteSlider,
-  KineticHeading,
   Reveal,
 } from "@/components/motion-primitives";
-import FaqList from "@/components/ui/FaqList";
+import { FaqBand } from "@/components/ui/FaqList";
 import { HOME_FAQS } from "@/lib/seo";
 import {
   DEVELOPMENT_SERVICE_SLUGS,
@@ -78,6 +76,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
   const activeProjects = content.projects.filter((p) => p.featuredOnHome !== false);
   const cta = content.ctaBanner;
 
+  const clientsSectionConfig = content.clientsSection ?? DEFAULT_CLIENTS_SECTION;
   const driftWallConfig = content.driftWall ?? DEFAULT_DRIFT_WALL;
   const scrollStackConfig = content.scrollStack ?? DEFAULT_SCROLL_STACK;
   const manifestoConfig = content.manifesto ?? DEFAULT_MANIFESTO;
@@ -119,7 +118,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
       <HeroSection />
 
       {/* 2. COMPACT PARTNER MARQUEE STRIP */}
-      {activeClients.length > 0 && (
+      {clientsSectionConfig.enabled !== false && activeClients.length > 0 && (
         <Reveal y={10} duration={0.5}>
           <section aria-label="Partner organizations" className="py-5 bg-slate-50/70">
             <div className="w-full px-6 sm:px-10 lg:px-14 relative overflow-hidden">
@@ -132,7 +131,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
                 aria-hidden="true"
               />
 
-              <InfiniteSlider gap={44} speed={36} speedOnHover={14}>
+              <InfiniteSlider gap={clientsSectionConfig.gap} speed={clientsSectionConfig.speed} speedOnHover={clientsSectionConfig.speedOnHover}>
                 {activeClients.map((name, i) => (
                   <span
                     key={`partner-${i}`}
@@ -151,22 +150,25 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
       <ManifestoSection config={manifestoConfig} />
 
       {/* 4. ENGINEERING SERVICES (Visual-led cards with concise copy + clean action pills) */}
+      {scrollStackConfig.enabled !== false && (
       <section id="services" className="py-12 sm:py-22 bg-transparent">
         <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-4 sm:pb-6">
             <SectionHeader
               align="left"
-              title="Engineering Services"
-              subtitle="Product software, internal AI systems, and cloud infrastructure—clear scope, clean code."
+              title={scrollStackConfig.headline || "Engineering Services"}
+              subtitle={scrollStackConfig.subtitle ?? "Product software, internal AI systems, and cloud infrastructure—clear scope, clean code."}
               className="!mb-0"
             />
+            {scrollStackConfig.ctaText !== "" && (
             <Link
-              href="/services"
+              href={scrollStackConfig.ctaHref || "/services"}
               className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors shrink-0 self-start sm:self-end"
             >
-              <span>All engineering services</span>
+              <span>{scrollStackConfig.ctaText || "All engineering services"}</span>
               <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
             </Link>
+            )}
           </div>
 
           {allServiceCards.length > 0 && (
@@ -215,7 +217,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
                         aria-label={`View more about ${card.title}`}
                         className="group/btn absolute bottom-4 right-4 sm:bottom-5 sm:right-5 z-20 inline-flex items-center gap-1 min-h-[38px] px-4 py-1.5 rounded-full bg-white/95 hover:bg-white text-slate-950 text-xs sm:text-sm font-semibold shadow-md transition-[background-color,transform] duration-200 active:scale-[0.97]"
                       >
-                        <span>View more</span>
+                        <span>{scrollStackConfig.cardCtaText || "View more"}</span>
                         <ArrowUpRight className="w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5" aria-hidden="true" />
                       </Link>
                     </article>
@@ -226,6 +228,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
           )}
         </div>
       </section>
+      )}
 
       {/* 5. STICKY HORIZONTAL APPROACH TRACK (Notched obsidian/light monolith cards) */}
       <ApproachTrack config={approachConfig} />
@@ -240,12 +243,13 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
       <CaseStudyDeck config={workSectionConfig} projects={activeProjects} />
 
       {/* 9. TECHNOLOGY STACK (3D perspective DriftWall grid) */}
+      {driftWallConfig.enabled !== false && (
       <section id="tech-stack" className="py-12 sm:py-20 bg-slate-50/40 overflow-hidden">
         <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12">
           <SectionHeader
             align="left"
-            title="Core Technology Stack"
-            subtitle="Open-source runtimes, cloud primitives, and typed application frameworks chosen for long-term maintenance."
+            title={driftWallConfig.headline || "Core Technology Stack"}
+            subtitle={driftWallConfig.subtitle ?? "Open-source runtimes, cloud primitives, and typed application frameworks chosen for long-term maintenance."}
           />
         </div>
 
@@ -255,6 +259,7 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
           </div>
         </Reveal>
       </section>
+      )}
 
       {/* 10. LATEST DESIGN SHOWCASE (Physics-packed Masonry & FLIP Lightbox) */}
       <DesignShowcase config={designGalleryConfig} />
@@ -271,79 +276,26 @@ export default function HomePage({ latestArticles }: HomeClientProps = {}) {
       {/* 12. LATEST ENGINEERING INSIGHTS */}
       <LatestInsights config={latestInsightsConfig} articles={resolvedArticles} />
 
-      {/* 13. FREQUENTLY ASKED QUESTIONS + INTRO CALL CARD */}
-      <section id="faq" className="py-12 sm:py-24 bg-transparent">
-        <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          <div className="lg:col-span-5 lg:sticky lg:top-24 space-y-6">
-            <div className="space-y-3">
-              <KineticHeading
-                text={faqIntroConfig.headline}
-                highlight={faqIntroConfig.gradientHighlight}
-                tone="light"
-                className="font-display text-3xl sm:text-4xl lg:text-[44px] font-semibold tracking-tight text-slate-950 leading-[1.12] max-w-xl"
-              />
-              {faqIntroConfig.subtitle && (
-                <p className="text-base text-slate-600 leading-relaxed max-w-md">
-                  {faqIntroConfig.subtitle}
-                </p>
-              )}
-            </div>
-
-            {faqIntroConfig.showIntroCard ? (
-              <Link
-                href={faqIntroConfig.ctaHref || "/contact"}
-                className="group block max-w-xl rounded-2xl bg-slate-50/90 hover:bg-white border border-slate-200/90 hover:border-slate-300 p-4 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.14)] hover:shadow-[0_14px_34px_-18px_rgba(15,23,42,0.18)] transition-[background-color,border-color,box-shadow] duration-200"
-              >
-                <div className="flex items-center justify-between gap-4">
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="relative w-14 h-14 rounded-xl bg-slate-950 text-white flex items-center justify-center shrink-0 shadow-xs">
-                      <Logo variant="dark" size="sm" showText={false} />
-                      <span
-                        aria-hidden="true"
-                        className="absolute -top-1 -right-1 w-3 h-3 rounded-full bg-blue-600 ring-2 ring-white"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      {faqIntroConfig.cardEyebrow && (
-                        <div className="text-xs font-mono tracking-[0.01em] text-blue-600 font-medium">
-                          {faqIntroConfig.cardEyebrow}
-                        </div>
-                      )}
-                      <div className="font-display text-lg font-semibold tracking-tight text-slate-950 truncate">
-                        {faqIntroConfig.cardTitle}
-                      </div>
-                      {faqIntroConfig.cardRole && (
-                        <div className="text-xs sm:text-sm text-slate-600 truncate mt-0.5">
-                          {faqIntroConfig.cardRole}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                  <div className="w-10 h-10 rounded-xl bg-white border border-slate-200 group-hover:bg-blue-600 group-hover:border-blue-600 group-hover:text-white text-slate-700 flex items-center justify-center transition-colors shrink-0">
-                    <ArrowUpRight
-                      className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
-              </Link>
-            ) : (
-              <Reveal delay={0.12} y={12} className="pt-2">
-                <Button href="/contact" variant="outline" size="md">
-                  Ask our engineers
-                </Button>
-              </Reveal>
-            )}
-          </div>
-
-          <Reveal delay={0.08} y={20} className="lg:col-span-7">
-            <FaqList faqs={HOME_FAQS} surface="card" />
-          </Reveal>
-        </div>
-      </section>
+      {/* 13. FREQUENTLY ASKED QUESTIONS */}
+      {faqIntroConfig.enabled !== false && (
+        <FaqBand
+          id="faq"
+          ariaLabel="Frequently asked questions"
+          label="FAQs"
+          title={faqIntroConfig.headline}
+          subtitle={faqIntroConfig.subtitle}
+          faqs={faqIntroConfig.items !== undefined ? faqIntroConfig.items : HOME_FAQS}
+          tone="dark"
+          ctaLabel={faqIntroConfig.showIntroCard ? faqIntroConfig.cardTitle : "Ask our engineers"}
+          ctaMeta={faqIntroConfig.showIntroCard ? faqIntroConfig.cardRole : undefined}
+          ctaHref={faqIntroConfig.ctaHref || "/contact"}
+        />
+      )}
 
       {/* 14. CTA BANNER */}
       <CTABanner
+        enabled={cta?.enabled}
+        highlights={cta?.highlights}
         title={cta?.title}
         subtitle={cta?.subtitle}
         buttonText={cta?.buttonText}

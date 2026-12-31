@@ -26,12 +26,16 @@ export interface ProductLinksProps {
 export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps) {
   const { content } = useSiteContent();
   const depthConfig = content.depthCarousel ?? DEFAULT_DEPTH_CAROUSEL;
+  const activeProducts = useMemo(
+    () => (content.products ?? PRODUCTS).filter((p) => !('enabled' in p && p.enabled === false)),
+    [content.products]
+  );
   const carouselRef = useRef<DepthCarouselHandle | null>(null);
   const [activeIdx, setActiveIdx] = useState(0);
 
   const showcaseItems = useMemo<DepthCarouselItem[]>(
     () =>
-      PRODUCTS.map((p) => ({
+      activeProducts.map((p) => ({
         id: p.slug,
         image: p.image,
         alt: p.imageAlt,
@@ -39,8 +43,12 @@ export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps
         subtitle: p.category,
         href: `/products/${p.slug}`,
       })),
-    []
+    [activeProducts]
   );
+
+  if (activeProducts.length === 0) {
+    return null;
+  }
 
   if (variant === 'compact') {
     return (
@@ -61,7 +69,7 @@ export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps
             </div>
           </Reveal>
           <StaggerGroup className="grid gap-4 pt-6 md:grid-cols-3">
-            {PRODUCTS.map((p) => (
+            {activeProducts.map((p) => (
               <StaggerItem key={p.slug} y={14}>
                 <Link
                   href={`/products/${p.slug}`}
@@ -81,8 +89,12 @@ export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps
     );
   }
 
-  const safeIdx = PRODUCTS.length > 0 ? Math.min(activeIdx, PRODUCTS.length - 1) : 0;
-  const activeProduct = PRODUCTS[safeIdx] || PRODUCTS[0];
+  if (depthConfig.enabled === false) {
+    return null;
+  }
+
+  const safeIdx = activeProducts.length > 0 ? Math.min(activeIdx, activeProducts.length - 1) : 0;
+  const activeProduct = activeProducts[safeIdx] || activeProducts[0];
   const stageHeight = Math.max(380, (depthConfig.cardHeight ?? 395) + 48);
 
   return (
@@ -95,22 +107,24 @@ export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps
           <div>
             <ClipReveal duration={0.62}>
               <h2 id="product-links-heading" className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
-                Software Products Built In-House
+                {depthConfig.headline || "Software Products Built In-House"}
               </h2>
             </ClipReveal>
             <ClipReveal delay={0.08} duration={0.6}>
               <p className="mt-2.5 text-base text-slate-600 max-w-2xl">
-                Focused SaaS platforms operating daily across freight, jewellery retail, and hospitality.
+                {depthConfig.subtitle ?? "Focused SaaS platforms operating daily across freight, jewellery retail, and hospitality."}
               </p>
             </ClipReveal>
           </div>
+          {depthConfig.ctaText !== "" && (
           <Link
-            href="/products"
+            href={depthConfig.ctaHref || "/products"}
             className="group inline-flex items-center gap-1.5 min-h-[44px] text-sm font-semibold text-slate-900 hover:text-blue-600 underline underline-offset-4 decoration-slate-300 hover:decoration-blue-600 transition-colors shrink-0"
           >
-            <span>All products</span>
+            <span>{depthConfig.ctaText || "All products"}</span>
             <ArrowUpRight className="w-4 h-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" aria-hidden="true" />
           </Link>
+          )}
         </div>
 
         {/* Split Showcase: Left pure 3D DepthCarousel cards, Right synchronized product details */}
@@ -163,7 +177,7 @@ export default function ProductLinks({ variant = 'showcase' }: ProductLinksProps
                   Explore {activeProduct.name}
                 </Button>
 
-                {PRODUCTS.length > 1 && (
+                {activeProducts.length > 1 && (
                   <div className="flex items-center gap-2">
                     <button
                       type="button"

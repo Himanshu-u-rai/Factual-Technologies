@@ -25,7 +25,7 @@ export interface AdminAuthShellProps {
  */
 export default function AdminAuthShell({
   children,
-  securityLabel = 'ADMIN_WORKSPACE // ENCRYPTED_SESSION',
+  securityLabel = 'Protected admin session',
   backHref = '/',
   backLabel = 'Back to website',
   aside,
@@ -51,7 +51,7 @@ export default function AdminAuthShell({
       </div>
 
       {/* Consistent Unified Header aligned to site grid */}
-      <header className="relative z-10 w-full border-b border-slate-200/70 bg-white/80 backdrop-blur-md">
+      <header className="relative z-10 w-full border-b border-slate-200 bg-white/80 backdrop-blur-md">
         <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 py-3.5 sm:py-4 flex items-center justify-between gap-4">
           <Link
             href="/"
@@ -81,7 +81,7 @@ export default function AdminAuthShell({
               <div className="hidden lg:block lg:col-span-6">{aside}</div>
               <div className="lg:col-span-6 w-full max-w-lg mx-auto lg:ml-auto lg:mr-0">
                 <SpotlightCard className="p-6 sm:p-9 lg:p-10">
-                  <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200/80 px-3 py-1 text-xs font-medium text-slate-700 mb-6">
+                  <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 mb-6">
                     <PiShieldCheckDuotone className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-hidden="true" />
                     <DecryptedText text={securityLabel} speed={34} maxIterations={10} />
                   </div>
@@ -92,7 +92,7 @@ export default function AdminAuthShell({
           ) : (
             <div className="max-w-md mx-auto">
               <SpotlightCard className="p-6 sm:p-9">
-                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200/80 px-3 py-1 text-xs font-medium text-slate-700 mb-6">
+                <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 border border-slate-200 px-3 py-1 text-xs font-medium text-slate-700 mb-6">
                   <PiShieldCheckDuotone className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-hidden="true" />
                   <DecryptedText text={securityLabel} speed={34} maxIterations={10} />
                 </div>

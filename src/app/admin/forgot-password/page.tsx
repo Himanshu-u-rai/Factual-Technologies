@@ -16,7 +16,7 @@ export default function ForgotPasswordPage() {
   } | null>(null);
 
   useEffect(() => {
-    document.title = "Forgot Password | Factual Technologies";
+    document.title ="Forgot Password | Factual Technologies";
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
     try {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() }),
       });
       const data = (await res.json()) as {
@@ -47,7 +47,7 @@ export default function ForgotPasswordPage() {
       setResult({
         message:
           data.message ||
-          "If an account matches that email address, a password reset link has been sent.",
+"If an account matches that email address, a password reset link has been sent.",
         devResetUrl: data.devResetUrl,
       });
     } catch {
@@ -61,12 +61,12 @@ export default function ForgotPasswordPage() {
     <AdminAuthShell
       securityLabel="ACCOUNT_RECOVERY // 15M_TOKEN"
       backHref="/admin/login"
-      backLabel="Back to sign in"
+      backLabel="Back to sign in "
     >
       {!result ? (
         <div className="space-y-6">
           <div className="space-y-2">
-            <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
               Reset password
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -106,7 +106,7 @@ export default function ForgotPasswordPage() {
       ) : (
         <div className="space-y-5">
           <div className="space-y-2">
-            <h1 className="font-display text-2xl font-bold tracking-tight text-slate-950">
+            <h1 className="font-display text-2xl font-semibold tracking-tight text-slate-950">
               Check your inbox
             </h1>
             <p className="text-sm text-slate-600 leading-relaxed">{result.message}</p>

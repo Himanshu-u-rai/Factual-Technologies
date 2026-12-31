@@ -6,7 +6,6 @@ import { ArrowUpRight } from 'lucide-react';
 import {
   PRODUCTS,
   type ProductSpec,
-  getProduct,
   buildProductJsonLd,
   getPublishedProductCase,
 } from '@/lib/products';
@@ -23,6 +22,14 @@ export const instant = false;
 
 export function generateStaticParams() {
   return PRODUCTS.map((p) => ({ slug: p.slug }));
+}
+
+async function loadActiveProducts(): Promise<ProductSpec[]> {
+  if (!process.env.DATABASE_URL) return PRODUCTS;
+  const content = await getPublicSiteContent();
+  return (content.products ?? PRODUCTS).filter(
+    (p) => !('enabled' in p && p.enabled === false)
+  );
 }
 
 async function ProductCaseStudyLink({ product }: { product: ProductSpec }) {
@@ -46,7 +53,8 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const products = await loadActiveProducts();
+  const p = products.find((item) => item.slug === slug);
   if (!p) notFound();
   return buildPageMetadata({
     title: p.title,
@@ -63,7 +71,8 @@ export default async function ProductPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const p = getProduct(slug);
+  const products = await loadActiveProducts();
+  const p = products.find((item) => item.slug === slug);
   if (!p) notFound();
 
   return (

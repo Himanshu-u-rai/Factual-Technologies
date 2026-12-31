@@ -172,7 +172,7 @@ export default function EngagementBenefits({ config }: EngagementBenefitsProps) 
             />
             <div
               ref={modalCardRef}
-              className="ft-engagement-modal relative w-full max-w-xl rounded-[28px] bg-white border border-slate-200/90 shadow-[0_32px_90px_-24px_rgba(2,6,23,0.48)] overflow-hidden"
+              className="ft-engagement-modal relative w-full max-w-xl rounded-2xl bg-white border border-slate-200/90 shadow-2xl overflow-hidden"
             >
               <div
                 className="h-1.5 w-full"
@@ -298,7 +298,7 @@ export default function EngagementBenefits({ config }: EngagementBenefitsProps) 
             )}
           </div>
 
-          <div className="xl:col-span-7 xl:col-start-6 xl:row-span-2 flex flex-col items-center justify-center gap-5 xl:rounded-[28px] xl:bg-slate-50/80 xl:border xl:border-slate-200/80 xl:p-8 2xl:p-10">
+          <div className="xl:col-span-7 xl:col-start-6 xl:row-span-2 flex flex-col items-center justify-center gap-5 xl:rounded-2xl xl:bg-slate-50/80 xl:border xl:border-slate-200/80 xl:p-8 2xl:p-10">
             <AgentRelay
               agents={relayAgents}
               value={validSelectedId}

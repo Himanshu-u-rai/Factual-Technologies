@@ -13,7 +13,6 @@ import {
 import {
   ArrowUpRight,
   Check,
-  Sparkles,
 } from "lucide-react";
 import {
   PiCheckCircleDuotone as CheckCircle2,
@@ -105,7 +104,7 @@ function WorkflowToolBadge({ label }: { label: string }) {
           <Icon className="w-3.5 h-3.5 shrink-0" />
         </span>
       ) : (
-        <Sparkles className="w-3 h-3 text-blue-600 shrink-0" aria-hidden="true" />
+        <Terminal className="w-3.5 h-3.5 text-blue-600 shrink-0" aria-hidden="true" />
       )}
       <span>{label}</span>
     </span>
@@ -129,41 +128,31 @@ function WorkflowVisualStage({
 
   return (
     <div
-      className="relative rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-6 min-h-0 lg:min-h-[360px] xl:min-h-[380px] overflow-hidden flex flex-col justify-between gap-2.5 sm:gap-4 border border-blue-200/70 bg-[#eef4ff]"
+      className="relative rounded-[20px] sm:rounded-[22px] p-3.5 sm:p-6 min-h-0 lg:min-h-[360px] xl:min-h-[380px] overflow-hidden flex flex-col justify-between gap-2.5 sm:gap-4 border border-slate-200 bg-slate-50"
       aria-hidden="true"
     >
-      {/* Subtle architectural coordinate dot matrix */}
-      <div
-        className="pointer-events-none absolute inset-0 opacity-45"
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(37, 99, 235, 0.16) 1px, transparent 1px)",
-          backgroundSize: "18px 18px",
-        }}
-      />
-
-      {/* PHASE 0 — DISCOVER: Trace Waterfall + Schema Graph + Verified Signoff */}
+      {/* PHASE 0 — DISCOVER: Clean Non-Overlapping Trace Waterfall + Schema Graph + Signoff */}
       {phaseIdx === 0 && (
-        <div className="relative z-10 flex-1 lg:h-[336px] xl:h-[352px] flex flex-col justify-between lg:block">
-          {/* Card A — Top-left Waterfall Latency Probe */}
+        <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+          {/* Card A — Waterfall Latency Probe */}
           <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, x: -6 }}
-            animate={{ opacity: 1, y: 0, x: 0 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.42, ease: EASE_ARCHITECTURAL }}
-            className="lg:absolute lg:top-2 lg:left-2 lg:w-[50%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.22)] z-20"
+            className="rounded-2xl bg-white border border-slate-200 p-4 shadow-xs flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-3">
-              <span>{cardA?.label || "Domain Boundaries"}</span>
-              <span className="text-blue-600 font-mono text-[11px]">{cardA?.status || "Ready"}</span>
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-3 gap-2">
+              <span className="truncate">{cardA?.label || "Domain Boundaries"}</span>
+              <span className="text-blue-600 font-mono text-xs shrink-0">{cardA?.status || "Ready"}</span>
             </div>
-            <div className="space-y-2">
+            <div className="space-y-2.5">
               {[
-                { name: "Edge Auth", ms: "11ms", w: "22%", bar: "bg-blue-600" },
+                { name: "Edge Auth", ms: "11ms", w: "4%", bar: "bg-blue-600" },
                 { name: "SQL Join", ms: "248ms", w: "86%", bar: "bg-slate-400" },
-                { name: "Vector Index", ms: "19ms", w: "34%", bar: "bg-blue-500" },
+                { name: "Vector Index", ms: "19ms", w: "7%", bar: "bg-blue-500" },
               ].map((row) => (
                 <div key={row.name} className="space-y-1">
-                  <div className="flex justify-between text-[11px] font-mono text-slate-600">
+                  <div className="flex justify-between text-xs font-mono text-slate-600">
                     <span>{row.name}</span>
                     <span>{row.ms}</span>
                   </div>
@@ -175,26 +164,26 @@ function WorkflowVisualStage({
             </div>
           </motion.div>
 
-          {/* Card B — Right Architecture Node Topology */}
+          {/* Card B — Architecture Node Topology */}
           <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, x: 6 }}
-            animate={{ opacity: 1, y: 0, x: 0 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.48, delay: 0.06, ease: EASE_ARCHITECTURAL }}
-            className="mt-3 lg:mt-0 lg:absolute lg:top-6 lg:right-2 lg:w-[54%] rounded-2xl bg-slate-950 text-white border border-slate-800 p-5 shadow-[0_24px_50px_-20px_rgba(2,6,23,0.45)] z-10"
+            className="rounded-2xl bg-slate-950 text-white border border-slate-800 p-4 flex flex-col justify-between"
           >
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-4">
-              <span>System audit map</span>
-              <span className="text-blue-400">{cardB?.value || "6 Mapped"}</span>
+            <div className="flex items-center justify-between text-xs font-mono text-slate-300 mb-3 gap-2">
+              <span className="truncate">System audit map</span>
+              <span className="text-blue-400 shrink-0">{cardB?.value || "3 Mapped"}</span>
             </div>
-            <div className="space-y-2.5">
+            <div className="space-y-2">
               {["01 · API Gateway", "02 · Multi-Tenant PostgreSQL", "03 · Scoped Vector Store"].map(
                 (node, idx) => (
                   <div
                     key={node}
-                    className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium"
+                    className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-medium"
                   >
                     <span className="truncate">{node}</span>
-                    <span className="text-[11px] font-mono text-blue-300">
+                    <span className="text-xs font-mono text-blue-300 shrink-0">
                       {idx === 1 ? cardB?.status || "Verified" : "Typed"}
                     </span>
                   </div>
@@ -203,18 +192,18 @@ function WorkflowVisualStage({
             </div>
           </motion.div>
 
-          {/* Card C — Overlapping Bottom Checklist */}
+          {/* Card C — Full-Width Signoff Strip */}
           <motion.div
-            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
+            initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.52, delay: 0.12, ease: EASE_ARCHITECTURAL }}
-            className="mt-2.5 lg:mt-0 lg:absolute lg:bottom-2 lg:left-10 lg:w-[62%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_20px_46px_-22px_rgba(15,23,42,0.28)] z-30 hidden lg:flex items-center justify-between gap-3"
+            className="lg:col-span-2 rounded-2xl bg-white border border-slate-200 p-4 shadow-xs flex items-center justify-between gap-3"
           >
-            <div>
-              <div className="text-[11px] font-mono tracking-[0.01em] text-slate-500">
+            <div className="min-w-0">
+              <div className="text-xs font-mono text-slate-500">
                 {cardC?.label || "Delivery Blueprint"}
               </div>
-              <div className="font-display text-lg font-semibold text-slate-950">
+              <div className="font-display text-base sm:text-lg font-semibold text-slate-950 truncate">
                 {cardC?.value || "Bi-weekly Milestones"}
               </div>
             </div>
@@ -226,15 +215,15 @@ function WorkflowVisualStage({
         </div>
       )}
 
-      {/* PHASE 1 — ARCHITECT: Orbix-Signature Overlapping Aa Type Card + Product UI Screen + Token Inspector */}
+      {/* PHASE 1 — ARCHITECT: Clean Non-Overlapping Aa Type Card + Product UI Screen + Token Inspector */}
       {phaseIdx === 1 && (
-        <div className="relative z-10 flex-1 lg:h-[336px] xl:h-[352px] flex flex-col justify-between lg:block">
-          {/* Top-left Type Direction & Brand Swatches */}
+        <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+          {/* Card A — Type Direction & Brand Swatches */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, x: -6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.42, ease: EASE_ARCHITECTURAL }}
-            className="lg:absolute lg:top-2 lg:left-2 lg:w-[46%] rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.22)] z-20"
+            className="rounded-2xl bg-white border border-slate-200/90 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0"
           >
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-1">
               <span>{cardA?.label || "Visual Direction"}</span>
@@ -244,7 +233,7 @@ function WorkflowVisualStage({
               Aa
             </div>
             <div className="text-xs font-mono text-slate-500 mb-3">
-              {cardA?.value || "Inter · Space Grotesk"}
+              {cardA?.value || "Inter Tight"}
             </div>
             <div className="flex items-center -space-x-1.5">
               {["#020617", "#2563eb", "#60a5fa", "#cbd5e1"].map((swatch) => (
@@ -257,21 +246,21 @@ function WorkflowVisualStage({
             </div>
           </motion.div>
 
-          {/* Right Tall Product UI Frame */}
+          {/* Card B — Product UI Frame */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, x: 6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.48, delay: 0.06, ease: EASE_ARCHITECTURAL }}
-            className="mt-3 lg:mt-0 lg:absolute lg:top-3 lg:right-2 lg:w-[53%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_22px_50px_-20px_rgba(15,23,42,0.25)] z-10"
+            className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between min-w-0"
           >
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2.5">
               <span>UI Architecture</span>
-              <span className="font-mono text-[11px] text-blue-600">{cardB?.status || "Typed"}</span>
+              <span className="font-mono text-xs text-blue-600">{cardB?.status || "Typed"}</span>
             </div>
             <div className="rounded-xl bg-slate-950 border border-blue-900/60 text-white p-4 space-y-3">
-              <div className="flex items-center justify-between text-[11px] text-blue-300 font-mono">
+              <div className="flex items-center justify-between text-xs text-blue-300 font-mono">
                 <span>{cardB?.label || "API Contracts"}</span>
-                <span>99.98% SLA</span>
+                <span>99.9% target</span>
               </div>
               <div className="font-display text-2xl font-semibold tracking-tight">
                 {cardB?.value || "OpenAPI + TS"}
@@ -289,36 +278,36 @@ function WorkflowVisualStage({
             </div>
           </motion.div>
 
-          {/* Overlapping Bottom Component & Token Inspector */}
+          {/* Card C — Full-Width Component & Token Inspector */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.52, delay: 0.12, ease: EASE_ARCHITECTURAL }}
-            className="mt-2.5 lg:mt-0 lg:absolute lg:bottom-2 lg:left-8 lg:w-[64%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_22px_48px_-20px_rgba(15,23,42,0.28)] z-30 hidden lg:block"
+            className="lg:col-span-2 rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs min-w-0"
           >
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2.5">
               <span>{cardC?.label || "Component System"}</span>
-              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px]">
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-xs">
                 {cardC?.status || "WCAG AA"}
               </span>
             </div>
-            <div className="grid grid-cols-12 gap-3 items-center">
-              <div className="col-span-6 space-y-1.5 p-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/40">
-                <div className="w-full py-1.5 rounded-full bg-blue-600 text-white text-[11px] font-semibold text-center">
+            <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div className="sm:col-span-6 space-y-1.5 p-2 rounded-xl border border-dashed border-blue-200 bg-blue-50/40">
+                <div className="w-full py-1.5 rounded-full bg-blue-600 text-white text-xs font-semibold text-center">
                   Continue
                 </div>
-                <div className="w-full py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-[11px] font-medium text-center">
+                <div className="w-full py-1 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-medium text-center">
                   Secondary
                 </div>
               </div>
-              <div className="col-span-6 space-y-1.5 text-[11px] font-mono text-slate-600">
+              <div className="sm:col-span-6 space-y-1.5 text-xs font-mono text-slate-600">
                 <div className="flex justify-between px-2 py-1 rounded bg-slate-50">
                   <span>Radius</span>
-                  <span className="text-slate-950 font-semibold">14px</span>
+                  <span className="text-slate-950 font-semibold">16px</span>
                 </div>
                 <div className="flex justify-between px-2 py-1 rounded bg-slate-50">
                   <span>Spacing</span>
-                  <span className="text-slate-950 font-semibold">8pt Grid</span>
+                  <span className="text-slate-950 font-semibold">4px Scale</span>
                 </div>
                 <div className="flex justify-between px-2 py-1 rounded bg-slate-50">
                   <span>State</span>
@@ -330,24 +319,24 @@ function WorkflowVisualStage({
         </div>
       )}
 
-      {/* PHASE 2 — BUILD: PR Diff Artifact + Dark CI Console + Weekly Sync Card */}
+      {/* PHASE 2 — BUILD: Clean Non-Overlapping PR Diff Artifact + Dark CI Console + Weekly Sync Card */}
       {phaseIdx === 2 && (
-        <div className="relative z-10 flex-1 lg:h-[336px] xl:h-[352px] flex flex-col justify-between lg:block">
-          {/* Code PR Card */}
+        <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+          {/* Card A — Code PR Card */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, x: -6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.42, ease: EASE_ARCHITECTURAL }}
-            className="lg:absolute lg:top-2 lg:left-2 lg:w-[50%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.22)] z-20"
+            className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between min-w-0"
           >
-            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2">
-              <span className="inline-flex items-center gap-1.5">
-                <GitBranch className="w-3.5 h-3.5 text-blue-600" />
+            <div className="flex items-center justify-between text-xs font-semibold text-slate-700 mb-2 gap-2">
+              <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                <GitBranch className="w-3.5 h-3.5 text-blue-600 shrink-0" />
                 {cardA?.label || "Repository Ownership"}
               </span>
-              <span className="text-blue-700 font-mono text-[11px]">+312 / -48</span>
+              <span className="text-blue-700 font-mono text-xs shrink-0">+312 / -48</span>
             </div>
-            <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 font-mono text-[11px] leading-relaxed text-slate-700 space-y-0.5">
+            <div className="rounded-xl bg-slate-50 border border-slate-200/70 p-2.5 font-mono text-xs leading-relaxed text-slate-700 space-y-0.5 overflow-x-auto">
               <div className="text-blue-700 bg-blue-50 px-1.5 rounded">
                 + export async function syncTenantIndex()
               </div>
@@ -356,71 +345,71 @@ function WorkflowVisualStage({
             </div>
           </motion.div>
 
-          {/* Dark Terminal Pipeline Card */}
+          {/* Card B — Dark Terminal Pipeline Card */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, x: 6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.48, delay: 0.06, ease: EASE_ARCHITECTURAL }}
-            className="mt-3 lg:mt-0 lg:absolute lg:top-5 lg:right-2 lg:w-[53%] rounded-2xl bg-slate-950 text-white border border-slate-800 p-4 sm:p-5 shadow-[0_24px_50px_-20px_rgba(2,6,23,0.45)] z-10"
+            className="rounded-2xl bg-slate-950 text-white border border-slate-800 p-4 sm:p-5 shadow-xs flex flex-col justify-between min-w-0"
           >
-            <div className="flex items-center justify-between text-[11px] font-mono text-slate-300 mb-3">
-              <span className="inline-flex items-center gap-1.5">
-                <Terminal className="w-3.5 h-3.5 text-blue-400" />
+            <div className="flex items-center justify-between text-xs font-mono text-slate-300 mb-3 gap-2">
+              <span className="inline-flex items-center gap-1.5 min-w-0 truncate">
+                <Terminal className="w-3.5 h-3.5 text-blue-400 shrink-0" />
                 {cardB?.label || "CI & Security Checks"}
               </span>
-              <span className="text-blue-300">{cardB?.status || "Passing"}</span>
+              <span className="text-blue-300 shrink-0">{cardB?.status || "Passing"}</span>
             </div>
             <div className="space-y-2 text-xs font-mono">
               {[
                 "tsc --noEmit · 0 errors",
                 "security-check · 0 violations",
-                `test suite · ${cardB?.value || "Automated"} ✓`,
+                `test suite · ${cardB?.value || "Automated"}`,
               ].map((line) => (
                 <div
                   key={line}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800/80 text-slate-200"
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 shrink-0" />
-                  <span className="truncate text-[11px]">{line}</span>
+                  <span className="truncate text-xs">{line}</span>
                 </div>
               ))}
             </div>
           </motion.div>
 
-          {/* Bottom Deploy Card */}
+          {/* Card C — Full-Width Deploy Card */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.52, delay: 0.12, ease: EASE_ARCHITECTURAL }}
-            className="mt-2.5 lg:mt-0 lg:absolute lg:bottom-2 lg:left-8 lg:w-[60%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_20px_46px_-22px_rgba(15,23,42,0.28)] z-30 hidden lg:flex items-center justify-between gap-3"
+            className="lg:col-span-2 rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs flex items-center justify-between gap-3 min-w-0"
           >
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-3 min-w-0">
               <span className="w-2.5 h-2.5 rounded-full bg-blue-600 shrink-0" aria-hidden="true" />
-              <div>
-                <div className="text-[11px] font-mono text-slate-500">
+              <div className="min-w-0">
+                <div className="text-xs font-mono text-slate-500">
                   {cardC?.label || "Staging Deployments"}
                 </div>
-                <div className="font-display text-lg font-semibold text-slate-950">
+                <div className="font-display text-lg font-semibold text-slate-950 truncate">
                   {cardC?.value || "Weekly Working Builds"}
                 </div>
               </div>
             </div>
-            <span className="px-2.5 py-1 rounded-full bg-slate-950 text-white text-xs font-semibold">
+            <span className="px-2.5 py-1 rounded-full bg-slate-950 text-white text-xs font-semibold shrink-0">
               {cardC?.status || "Live"}
             </span>
           </motion.div>
         </div>
       )}
 
-      {/* PHASE 3 — OPTIMIZE: Latency Comparison + Area Chart + Handoff Card */}
+      {/* PHASE 3 — OPTIMIZE: Clean Non-Overlapping Latency Comparison + Area Chart + Handoff Card */}
       {phaseIdx >= 3 && (
-        <div className="relative z-10 flex-1 lg:h-[336px] xl:h-[352px] flex flex-col justify-between lg:block">
-          {/* Top-left Latency Reduction Bars */}
+        <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-2 gap-3.5 items-stretch">
+          {/* Card A — Latency Reduction Bars */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12, x: -6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.42, ease: EASE_ARCHITECTURAL }}
-            className="lg:absolute lg:top-2 lg:left-2 lg:w-[46%] rounded-2xl bg-white border border-slate-200/90 p-4 shadow-[0_18px_40px_-20px_rgba(15,23,42,0.22)] z-20"
+            className="rounded-2xl bg-white border border-slate-200/90 p-4 shadow-xs flex flex-col justify-between min-w-0"
           >
             <div className="text-xs font-semibold text-slate-600 mb-1">
               {cardA?.label || "P95 Query Latency"}
@@ -428,7 +417,7 @@ function WorkflowVisualStage({
             <div className="font-display text-3xl font-semibold tracking-tight text-blue-600 mb-3 tabular-nums">
               {cardA?.value || "-64%"}
             </div>
-            <div className="space-y-2 text-[11px] font-mono text-slate-600">
+            <div className="space-y-2 text-xs font-mono text-slate-600">
               <div>
                 <div className="flex justify-between mb-1">
                   <span>Baseline</span>
@@ -439,23 +428,23 @@ function WorkflowVisualStage({
               <div>
                 <div className="flex justify-between mb-1 text-slate-950 font-semibold">
                   <span>{cardA?.status || "Indexed"}</span>
-                  <span>19ms</span>
+                  <span>112ms</span>
                 </div>
-                <div className="h-1.5 rounded-full bg-blue-600 w-1/4" />
+                <div className="h-1.5 rounded-full bg-blue-600 w-[36%]" />
               </div>
             </div>
           </motion.div>
 
-          {/* Right Live Area Waveform Card */}
+          {/* Card B — Live Area Waveform Card */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16, x: 6 }}
             animate={{ opacity: 1, y: 0, x: 0 }}
             transition={{ duration: 0.48, delay: 0.06, ease: EASE_ARCHITECTURAL }}
-            className="mt-3 lg:mt-0 lg:absolute lg:top-4 lg:right-2 lg:w-[54%] rounded-2xl bg-white border border-slate-200/90 p-5 shadow-[0_22px_50px_-20px_rgba(15,23,42,0.25)] z-10"
+            className="rounded-2xl bg-white border border-slate-200/90 p-5 shadow-xs flex flex-col justify-between min-w-0"
           >
             <div className="flex items-center justify-between text-xs font-semibold text-slate-600 mb-2">
               <span>{cardB?.label || "Cache Hit Rate"}</span>
-              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-mono text-[11px]">
+              <span className="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 font-mono text-xs">
                 {cardB?.status || "Edge"}
               </span>
             </div>
@@ -483,18 +472,18 @@ function WorkflowVisualStage({
             </svg>
           </motion.div>
 
-          {/* Bottom Ownership Runbook Card */}
+          {/* Card C — Full-Width Ownership Runbook Card */}
           <motion.div
             initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.52, delay: 0.12, ease: EASE_ARCHITECTURAL }}
-            className="mt-2.5 lg:mt-0 lg:absolute lg:bottom-2 lg:left-8 lg:w-[62%] rounded-2xl bg-slate-950 text-white border border-slate-800 p-4 shadow-[0_20px_46px_-22px_rgba(2,6,23,0.45)] z-30 hidden lg:flex items-center justify-between gap-3"
+            className="lg:col-span-2 rounded-2xl bg-slate-950 text-white border border-slate-800 p-4 shadow-xs flex items-center justify-between gap-3 min-w-0"
           >
-            <div>
-              <div className="text-[11px] font-mono tracking-[0.01em] text-slate-300">
+            <div className="min-w-0">
+              <div className="text-xs font-mono tracking-[0.01em] text-slate-300">
                 {cardC?.label || "Infra Runbooks"}
               </div>
-              <div className="font-display text-lg font-semibold">
+              <div className="font-display text-lg font-semibold truncate">
                 {cardC?.value || "IaC Ready · Zero Lock-In"}
               </div>
             </div>
@@ -655,7 +644,7 @@ export default function WorkflowStage({ config }: WorkflowStageProps) {
                 ? undefined
                 : ({ "--wf-clip": stageClipPath } as React.CSSProperties)
             }
-            className="ft-workflow-expand relative overflow-hidden lg:h-full ft-gradient-flow flex flex-col items-center justify-center p-5 sm:p-8 lg:px-14 lg:py-8 shadow-[0_24px_60px_-24px_rgba(2,6,23,0.4)]"
+            className="ft-workflow-expand relative overflow-hidden lg:h-full bg-slate-950 flex flex-col items-center justify-center p-5 sm:p-8 lg:px-14 lg:py-8"
           >
             <div className="relative z-10 w-full">
               {/* Flush Connected 4-Tab Pill Strip */}
@@ -688,7 +677,7 @@ export default function WorkflowStage({ config }: WorkflowStageProps) {
               {/* Seamless Connected White Split Panel */}
               <div
                 role="tabpanel"
-                className="relative z-10 max-w-[1280px] mx-auto rounded-[22px] sm:rounded-[28px] bg-white p-4 sm:p-8 lg:p-9 shadow-[0_20px_60px_-24px_rgba(15,23,42,0.22)]"
+                className="relative z-10 max-w-[1280px] mx-auto rounded-2xl bg-white p-4 sm:p-8 lg:p-9 shadow-md"
               >
                 <AnimatePresence mode="wait">
                   <motion.div

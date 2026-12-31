@@ -3,22 +3,24 @@
 import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { useInitialSiteContent } from "@/components/providers/SiteContentProvider";
 import {
+  DEFAULT_HERO_BG,
   DEFAULT_APPROACH,
-  DEFAULT_BOX_GRID,
+  DEFAULT_NAVBAR,
+  DEFAULT_CLIENTS_SECTION,
+  DEFAULT_FOOTER,
+  DEFAULT_BACK_TO_TOP,
   DEFAULT_DEPTH_CAROUSEL,
   DEFAULT_DRIFT_WALL,
   DEFAULT_ENGAGEMENT_BENEFITS,
   DEFAULT_FAQ_INTRO,
   DEFAULT_LATEST_INSIGHTS,
   DEFAULT_MANIFESTO,
-  DEFAULT_PRELOADER,
   DEFAULT_SCROLL_STACK,
   DEFAULT_SITE_CONTENT,
   DEFAULT_DESIGN_GALLERY,
   DEFAULT_DESIGN_GALLERY_ITEMS,
   DEFAULT_TESTIMONIALS_SECTION,
   DEFAULT_WORKFLOW_STAGE,
-  DEFAULT_WORK_CARD,
   DEFAULT_WORK_SECTION,
   MASONRY_PRESETS,
   SCROLL_STACK_PRESETS,
@@ -29,7 +31,11 @@ import {
   type ApproachCardTheme,
   type ApproachSectionConfig,
   type ApproachVisualKind,
-  type BoxGridConfig,
+  type NavbarConfig,
+  type NavbarDockPosition,
+  type ClientsMarqueeConfig,
+  type FooterConfig,
+  type BackToTopConfig,
   type ContactPageContent,
   type ContactTimelineContent,
   type CTABannerContent,
@@ -38,6 +44,8 @@ import {
   type DesignGalleryItem,
   type DriftWallConfig,
   type DriftWallDirection,
+  type EditableProduct,
+  type EditableServicePillar,
   type EngagementBenefitItem,
   type EngagementBenefitsConfig,
   type FAQContent,
@@ -61,15 +69,6 @@ import {
   type MasonryPreset,
   type MasonryPresetValues,
   type NavLinkContent,
-  type PreloaderConfig,
-  type PreloaderCounterPosition,
-  type PreloaderProgressPosition,
-  type PreloaderReducedFallback,
-  type PreloaderSlideDirection,
-  type PreloaderStairsDirection,
-  type PreloaderStairsFrom,
-  type PreloaderTheme,
-  type PreloaderVariant,
   type ProcessStepContent,
   type ProjectContent,
   type ScrollStackConfig,
@@ -81,14 +80,17 @@ import {
   type ShapeGridShape,
   type SiteMetaContent,
   type SiteSnapshot,
-  type StrategicPillarContent,
   type TechStackContent,
   type TestimonialContent,
   type TestimonialsSectionConfig,
-  type TiltedCardAxis,
-  type TiltedCardConfig,
+  type HeroHeightPreset,
+  type HeroMediaFit,
+  type HeroMediaPosition,
+  type HeroMediaType,
+  type HeroTextAlign,
+  type HeroTextTone,
+  type HeroTextVertical,
   type VisionMissionContent,
-  type WaveAnimationConfig,
   type WorkPageContent,
   type WorkSectionConfig,
   type WorkflowMiniCard,
@@ -97,22 +99,24 @@ import {
 } from "@/lib/site-defaults";
 
 export {
+  DEFAULT_HERO_BG,
   DEFAULT_APPROACH,
-  DEFAULT_BOX_GRID,
+  DEFAULT_NAVBAR,
+  DEFAULT_CLIENTS_SECTION,
+  DEFAULT_FOOTER,
+  DEFAULT_BACK_TO_TOP,
   DEFAULT_DEPTH_CAROUSEL,
   DEFAULT_DRIFT_WALL,
   DEFAULT_ENGAGEMENT_BENEFITS,
   DEFAULT_FAQ_INTRO,
   DEFAULT_LATEST_INSIGHTS,
   DEFAULT_MANIFESTO,
-  DEFAULT_PRELOADER,
   DEFAULT_SCROLL_STACK,
   DEFAULT_SITE_CONTENT,
   DEFAULT_DESIGN_GALLERY,
   DEFAULT_DESIGN_GALLERY_ITEMS,
   DEFAULT_TESTIMONIALS_SECTION,
   DEFAULT_WORKFLOW_STAGE,
-  DEFAULT_WORK_CARD,
   DEFAULT_WORK_SECTION,
   MASONRY_PRESETS,
   SCROLL_STACK_PRESETS,
@@ -123,7 +127,11 @@ export {
   type ApproachCardTheme,
   type ApproachSectionConfig,
   type ApproachVisualKind,
-  type BoxGridConfig,
+  type NavbarConfig,
+  type NavbarDockPosition,
+  type ClientsMarqueeConfig,
+  type FooterConfig,
+  type BackToTopConfig,
   type ContactPageContent,
   type ContactTimelineContent,
   type CTABannerContent,
@@ -132,6 +140,8 @@ export {
   type DesignGalleryItem,
   type DriftWallConfig,
   type DriftWallDirection,
+  type EditableProduct,
+  type EditableServicePillar,
   type EngagementBenefitItem,
   type EngagementBenefitsConfig,
   type FAQContent,
@@ -155,15 +165,6 @@ export {
   type MasonryPreset,
   type MasonryPresetValues,
   type NavLinkContent,
-  type PreloaderConfig,
-  type PreloaderCounterPosition,
-  type PreloaderProgressPosition,
-  type PreloaderReducedFallback,
-  type PreloaderSlideDirection,
-  type PreloaderStairsDirection,
-  type PreloaderStairsFrom,
-  type PreloaderTheme,
-  type PreloaderVariant,
   type ProcessStepContent,
   type ProjectContent,
   type ScrollStackConfig,
@@ -175,14 +176,17 @@ export {
   type ShapeGridShape,
   type SiteMetaContent,
   type SiteSnapshot,
-  type StrategicPillarContent,
   type TechStackContent,
   type TestimonialContent,
   type TestimonialsSectionConfig,
-  type TiltedCardAxis,
-  type TiltedCardConfig,
+  type HeroHeightPreset,
+  type HeroMediaFit,
+  type HeroMediaPosition,
+  type HeroMediaType,
+  type HeroTextAlign,
+  type HeroTextTone,
+  type HeroTextVertical,
   type VisionMissionContent,
-  type WaveAnimationConfig,
   type WorkPageContent,
   type WorkSectionConfig,
   type WorkflowMiniCard,
@@ -205,12 +209,16 @@ interface SiteStoreSnapshot {
   status: SiteStoreStatus;
   content: FullSiteContent;
   snapshots: SiteSnapshot[];
+  saveStatus?: "idle" | "saving" | "saved" | "error";
+  saveError?: string | null;
 }
 
 const SERVER_STORE_SNAPSHOT: SiteStoreSnapshot = {
   status: "hydrating",
   content: DEFAULT_SITE_CONTENT,
   snapshots: [],
+  saveStatus: "idle",
+  saveError: null,
 };
 
 let storeSnapshot: SiteStoreSnapshot = SERVER_STORE_SNAPSHOT;
@@ -223,6 +231,8 @@ let readyScope: "none" | "public" | "admin" = "none";
 let localRevision = 0;
 let saveTimer: ReturnType<typeof setTimeout> | null = null;
 let pendingReason: string | undefined;
+let activeSavePromise: Promise<void> | null = null;
+let queuedSave: { content: FullSiteContent; reason?: string } | null = null;
 
 function sanitizePublicContent(content: FullSiteContent): FullSiteContent {
   return content.messages.length === 0 ? content : { ...content, messages: [] };
@@ -438,7 +448,53 @@ export function invalidateSiteStore(): void {
   emitStoreChange();
 }
 
-async function persistSiteContentToServer(content: FullSiteContent, reason?: string): Promise<void> {
+function reportStoreFailure(actionLabel: string, status?: number, detail?: string): void {
+  const message =
+    status === 401
+      ? `Session expired. Sign in again — ${actionLabel} was NOT saved.`
+      : `${actionLabel} failed (${detail || (status ? `HTTP ${status}` : "network error")}). Please try again.`;
+  storeSnapshot = { ...storeSnapshot, saveStatus: "error", saveError: message };
+  emitStoreChange();
+}
+
+async function readErrorDetail(res: Response): Promise<string> {
+  try {
+    const body = (await res.json()) as { error?: string };
+    if (body?.error) return body.error;
+  } catch {
+    // Ignore non-JSON error body
+  }
+  return `HTTP ${res.status}`;
+}
+
+async function postSnapshotToServer(label: string): Promise<boolean> {
+  try {
+    const res = await fetch("/api/admin/snapshots", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify({ name: label }),
+    });
+    if (!res.ok) {
+      reportStoreFailure("Snapshot backup", res.status, await readErrorDetail(res));
+      return false;
+    }
+    const data = (await res.json()) as { snapshots?: SiteSnapshot[] };
+    if (Array.isArray(data.snapshots)) {
+      storeSnapshot = { ...storeSnapshot, snapshots: data.snapshots };
+      emitStoreChange();
+    }
+    return true;
+  } catch (err) {
+    console.error("Failed to create snapshot:", err);
+    reportStoreFailure("Snapshot backup");
+    return false;
+  }
+}
+
+async function sendSingleSave(content: FullSiteContent, reason?: string): Promise<void> {
+  storeSnapshot = { ...storeSnapshot, saveStatus: "saving", saveError: null };
+  emitStoreChange();
   try {
     const res = await fetch("/api/admin/site-content", {
       method: "PUT",
@@ -447,11 +503,30 @@ async function persistSiteContentToServer(content: FullSiteContent, reason?: str
       body: JSON.stringify({ content, reason }),
     });
     if (!res.ok) {
-      throw new Error(`HTTP ${res.status}`);
+      reportStoreFailure("Your latest change", res.status, await readErrorDetail(res));
+      return;
     }
+    storeSnapshot = { ...storeSnapshot, saveStatus: "saved", saveError: null };
+    emitStoreChange();
   } catch (err) {
     console.error("Failed to persist site content to PostgreSQL:", err);
+    reportStoreFailure("Your latest change");
   }
+}
+
+function persistSiteContentToServer(content: FullSiteContent, reason?: string): void {
+  // Serialize PUT requests so an earlier slower save never overwrites a newer edit.
+  queuedSave = { content, reason };
+  if (activeSavePromise) return;
+  const drain = async () => {
+    while (queuedSave) {
+      const next = queuedSave;
+      queuedSave = null;
+      await sendSingleSave(next.content, next.reason);
+    }
+    activeSavePromise = null;
+  };
+  activeSavePromise = drain();
 }
 
 function saveContent(
@@ -590,45 +665,12 @@ export function useSiteContent() {
     });
   };
 
-  const addStrategicPillar = (pillar: Omit<StrategicPillarContent, "id">) => {
-    mutateContent((current) => {
-      const existing = current.servicesPage[0] || DEFAULT_SITE_CONTENT.servicesPage[0];
-      const newPillar: StrategicPillarContent = { ...pillar, id: `spill-${Date.now()}` };
-      return {
-        ...current,
-        servicesPage: [
-          { ...existing, strategicPillars: [...(existing.strategicPillars || []), newPillar] },
-        ],
-      };
-    });
+  const updateServicePillars = (servicePillars: EditableServicePillar[]) => {
+    mutateContent((current) => ({ ...current, servicePillars }));
   };
 
-  const updateStrategicPillar = (id: string, updates: Partial<StrategicPillarContent>) => {
-    mutateContent((current) => {
-      const existing = current.servicesPage[0] || DEFAULT_SITE_CONTENT.servicesPage[0];
-      const updatedPillars = (existing.strategicPillars || []).map((p) =>
-        p.id === id ? { ...p, ...updates } : p
-      );
-      return {
-        ...current,
-        servicesPage: [{ ...existing, strategicPillars: updatedPillars }],
-      };
-    });
-  };
-
-  const deleteStrategicPillar = (id: string) => {
-    mutateContent((current) => {
-      const existing = current.servicesPage[0] || DEFAULT_SITE_CONTENT.servicesPage[0];
-      return {
-        ...current,
-        servicesPage: [
-          {
-            ...existing,
-            strategicPillars: (existing.strategicPillars || []).filter((p) => p.id !== id),
-          },
-        ],
-      };
-    });
+  const updateProducts = (products: EditableProduct[]) => {
+    mutateContent((current) => ({ ...current, products }));
   };
 
   const addProcessStep = (step: Omit<ProcessStepContent, "id">) => {
@@ -879,9 +921,10 @@ export function useSiteContent() {
 
   const updateSection = <
     K extends
-      | "boxGrid"
-      | "workCard"
-      | "preloader"
+      | "navbar"
+      | "clientsSection"
+      | "footer"
+      | "backToTop"
       | "depthCarousel"
       | "manifesto"
       | "approach"
@@ -906,14 +949,17 @@ export function useSiteContent() {
     }));
   };
 
-  const updateBoxGrid = (updates: Partial<BoxGridConfig>) =>
-    updateSection("boxGrid", DEFAULT_BOX_GRID, updates);
+  const updateNavbar = (updates: Partial<NavbarConfig>) =>
+    updateSection("navbar", DEFAULT_NAVBAR, updates);
 
-  const updateWorkCard = (updates: Partial<TiltedCardConfig>) =>
-    updateSection("workCard", DEFAULT_WORK_CARD, updates);
+  const updateClientsSection = (updates: Partial<ClientsMarqueeConfig>) =>
+    updateSection("clientsSection", DEFAULT_CLIENTS_SECTION, updates);
 
-  const updatePreloader = (updates: Partial<PreloaderConfig>) =>
-    updateSection("preloader", DEFAULT_PRELOADER, updates);
+  const updateFooter = (updates: Partial<FooterConfig>) =>
+    updateSection("footer", DEFAULT_FOOTER, updates);
+
+  const updateBackToTop = (updates: Partial<BackToTopConfig>) =>
+    updateSection("backToTop", DEFAULT_BACK_TO_TOP, updates);
 
   const updateManifesto = (updates: Partial<ManifestoSectionConfig>) =>
     updateSection("manifesto", DEFAULT_MANIFESTO, updates);
@@ -1056,43 +1102,67 @@ export function useSiteContent() {
   };
 
   const deleteMessage = (id: string) => {
+    const prevMessages = storeSnapshot.content.messages;
     storeSnapshot = {
       ...storeSnapshot,
       content: {
         ...storeSnapshot.content,
-        messages: storeSnapshot.content.messages.filter((m) => m.id !== id),
+        messages: prevMessages.filter((m) => m.id !== id),
       },
     };
     emitStoreChange();
-    void fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-    });
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "same-origin",
+        });
+        if (!res.ok) {
+          storeSnapshot = { ...storeSnapshot, content: { ...storeSnapshot.content, messages: prevMessages } };
+          reportStoreFailure("Delete inquiry", res.status, await readErrorDetail(res));
+        }
+      } catch {
+        storeSnapshot = { ...storeSnapshot, content: { ...storeSnapshot.content, messages: prevMessages } };
+        reportStoreFailure("Delete inquiry");
+      }
+    })();
   };
 
   const markMessageRead = (id: string) => {
+    const prevMessages = storeSnapshot.content.messages;
     storeSnapshot = {
       ...storeSnapshot,
       content: {
         ...storeSnapshot.content,
-        messages: storeSnapshot.content.messages.map((m) =>
+        messages: prevMessages.map((m) =>
           m.id === id ? { ...m, read: true } : m
         ),
       },
     };
     emitStoreChange();
-    void fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({ read: true }),
-    });
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          credentials: "same-origin",
+          body: JSON.stringify({ read: true }),
+        });
+        if (!res.ok) {
+          storeSnapshot = { ...storeSnapshot, content: { ...storeSnapshot.content, messages: prevMessages } };
+          reportStoreFailure("Mark inquiry read", res.status, await readErrorDetail(res));
+        }
+      } catch {
+        storeSnapshot = { ...storeSnapshot, content: { ...storeSnapshot.content, messages: prevMessages } };
+        reportStoreFailure("Mark inquiry read");
+      }
+    })();
   };
 
   const createSnapshot = (name?: string): SiteSnapshot => {
     const label = name || `Revision at ${new Date().toLocaleTimeString()}`;
     const optimistic: SiteSnapshot = {
-      id: `snap-${Date.now()}`,
+      id: `snap-pending-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       name: label,
       timestamp: new Date().toISOString(),
       author: "Administrator",
@@ -1104,25 +1174,15 @@ export function useSiteContent() {
     };
     emitStoreChange();
 
-    void (async () => {
-      try {
-        const res = await fetch("/api/admin/snapshots", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "same-origin",
-          body: JSON.stringify({ name: label }),
-        });
-        if (res.ok) {
-          const data = (await res.json()) as { snapshots?: SiteSnapshot[] };
-          if (Array.isArray(data.snapshots)) {
-            storeSnapshot = { ...storeSnapshot, snapshots: data.snapshots };
-            emitStoreChange();
-          }
-        }
-      } catch (err) {
-        console.error("Failed to create snapshot:", err);
+    void postSnapshotToServer(label).then((ok) => {
+      if (!ok) {
+        storeSnapshot = {
+          ...storeSnapshot,
+          snapshots: storeSnapshot.snapshots.filter((s) => s.id !== optimistic.id),
+        };
+        emitStoreChange();
       }
-    })();
+    });
 
     return optimistic;
   };
@@ -1130,6 +1190,7 @@ export function useSiteContent() {
   const restoreSnapshot = (id: string): boolean => {
     const target = storeSnapshot.snapshots.find((s) => s.id === id);
     if (!target) return false;
+    const prevContent = storeSnapshot.content;
     storeSnapshot = {
       ...storeSnapshot,
       content: mergeSiteContent(target.content),
@@ -1142,27 +1203,75 @@ export function useSiteContent() {
           method: "POST",
           credentials: "same-origin",
         });
-        if (res.ok) {
-          void bootstrapSiteStore(true);
+        if (!res.ok) {
+          storeSnapshot = { ...storeSnapshot, content: prevContent };
+          reportStoreFailure("Snapshot restore", res.status, await readErrorDetail(res));
+          return;
         }
+        void bootstrapSiteStore(true);
       } catch (err) {
         console.error("Failed to restore snapshot:", err);
+        storeSnapshot = { ...storeSnapshot, content: prevContent };
+        reportStoreFailure("Snapshot restore");
       }
     })();
     return true;
   };
 
   const deleteSnapshot = (id: string) => {
+    const prevSnapshots = storeSnapshot.snapshots;
     storeSnapshot = {
       ...storeSnapshot,
-      snapshots: storeSnapshot.snapshots.filter((s) => s.id !== id),
+      snapshots: prevSnapshots.filter((s) => s.id !== id),
     };
     emitStoreChange();
 
-    void fetch(`/api/admin/snapshots/${encodeURIComponent(id)}`, {
-      method: "DELETE",
-      credentials: "same-origin",
-    });
+    void (async () => {
+      try {
+        const res = await fetch(`/api/admin/snapshots/${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          credentials: "same-origin",
+        });
+        if (!res.ok) {
+          storeSnapshot = { ...storeSnapshot, snapshots: prevSnapshots };
+          reportStoreFailure("Delete snapshot", res.status, await readErrorDetail(res));
+        }
+      } catch {
+        storeSnapshot = { ...storeSnapshot, snapshots: prevSnapshots };
+        reportStoreFailure("Delete snapshot");
+      }
+    })();
+  };
+
+  const backupThenSave = (snapshotLabel: string, nextContent: FullSiteContent, reason: string) => {
+    // Wait for server backup before overwriting live content so rollback captures pre-change state.
+    const prevContent = storeSnapshot.content;
+    localRevision += 1;
+    storeSnapshot = {
+      ...storeSnapshot,
+      status: "ready",
+      content: nextContent,
+      saveStatus: "saving",
+      saveError: null,
+    };
+    emitStoreChange();
+    if (typeof window === "undefined") return;
+    dispatchSiteContentUpdated(nextContent);
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    pendingReason = undefined;
+    void (async () => {
+      const backedUp = await postSnapshotToServer(snapshotLabel);
+      if (!backedUp) {
+        storeSnapshot = { ...storeSnapshot, content: prevContent };
+        dispatchSiteContentUpdated(prevContent);
+        emitStoreChange();
+        return;
+      }
+      persistSiteContentToServer(nextContent, reason);
+    })();
   };
 
   const exportBackupJSON = (): string => {
@@ -1184,11 +1293,11 @@ export function useSiteContent() {
       if (!parsed || !parsed.content || !parsed.content.hero) {
         return { success: false, error: "Invalid backup format: missing required content schema." };
       }
-      createSnapshot("Pre-import automatic safety backup");
-      saveContent(mergeSiteContent(parsed.content), {
-        immediate: true,
-        reason: `Imported full site JSON backup (version ${parsed.version || "unknown"})`,
-      });
+      backupThenSave(
+        "Pre-import automatic safety backup",
+        mergeSiteContent(parsed.content),
+        `Imported full site JSON backup (version ${parsed.version || "unknown"})`
+      );
       return { success: true };
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "Invalid JSON syntax";
@@ -1197,25 +1306,32 @@ export function useSiteContent() {
   };
 
   const resetDefaults = () => {
-    createSnapshot("Pre-reset automatic backup");
-    saveContent(DEFAULT_SITE_CONTENT, {
-      immediate: true,
-      reason: "Restored all website pages and sections to baseline defaults",
-    });
+    backupThenSave(
+      "Pre-reset automatic backup",
+      DEFAULT_SITE_CONTENT,
+      "Restored all website pages and sections to baseline defaults"
+    );
+  };
+
+  const clearSaveError = () => {
+    storeSnapshot = { ...storeSnapshot, saveStatus: "idle", saveError: null };
+    emitStoreChange();
   };
 
   return {
     content,
     isLoaded,
     snapshots,
+    saveStatus: snapshot.saveStatus ?? "idle",
+    saveError: snapshot.saveError ?? null,
+    clearSaveError,
     updateHero,
     updateServices,
     addService,
     deleteService,
     updateServicesPage,
-    addStrategicPillar,
-    updateStrategicPillar,
-    deleteStrategicPillar,
+    updateServicePillars,
+    updateProducts,
     addProcessStep,
     deleteProcessStep,
     updateServiceMetrics,
@@ -1244,9 +1360,10 @@ export function useSiteContent() {
     updateDepthCarousel,
     updateScrollStack,
     updateDriftWall,
-    updateBoxGrid,
-    updateWorkCard,
-    updatePreloader,
+    updateNavbar,
+    updateClientsSection,
+    updateFooter,
+    updateBackToTop,
     updateManifesto,
     updateApproach,
     updateWorkflowStage,

@@ -147,12 +147,12 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
       {/* 1. DPDP Consent Proof & Live Metrics */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-5 h-5 text-blue-600 shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-slate-950">
+              <h2 className="text-base font-semibold text-slate-950">
                 DPDP Consent Proof &amp; Acceptance Audit Log
               </h2>
               <p className="text-xs text-slate-500">
@@ -182,12 +182,12 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl bg-slate-50/80 border border-slate-200/70 p-3.5"
+              className="rounded-xl bg-slate-50/80 border border-slate-200 p-3.5"
             >
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+              <div className="text-xs font-semibold text-slate-500">
                 {stat.label}
               </div>
-              <div className={`mt-1 text-2xl font-display font-bold ${stat.tone}`}>
+              <div className={`mt-1 text-2xl font-display font-semibold ${stat.tone}`}>
                 {loadingLogs && !stats ? "—" : stat.value}
               </div>
             </div>
@@ -198,10 +198,10 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
           <p className="text-xs text-rose-600 font-medium">{logsError}</p>
         )}
 
-        <div className="border border-slate-200/80 rounded-xl overflow-hidden">
+        <div className="border border-slate-200 rounded-xl overflow-hidden">
           <div className="overflow-x-auto max-h-64 overflow-y-auto custom-scrollbar">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider border-b border-slate-200">
+              <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
                 <tr>
                   <th className="py-2.5 px-4 font-semibold">Timestamp</th>
                   <th className="py-2.5 px-4 font-semibold">Version</th>
@@ -234,7 +234,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
                               : "bg-slate-100 text-slate-700"
                           }`}
                         >
-                          {row.decision.replace("_", " ")}
+                          {row.decision.replace("_","")}
                         </span>
                       </td>
                       <td className="py-2.5 px-4 font-mono">
@@ -251,12 +251,12 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
       </div>
 
       {/* 2. Consent Notice Controls & Version Management */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div className="flex items-center gap-2.5">
             <Scale className="w-5 h-5 text-blue-600 shrink-0" />
             <div>
-              <h2 className="text-base font-bold text-slate-950">
+              <h2 className="text-base font-semibold text-slate-950">
                 Consent Banner &amp; Intake Enforcement
               </h2>
               <p className="text-xs text-slate-500">
@@ -298,7 +298,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 text-left cursor-pointer"
           >
             <div>
-              <div className="text-sm font-bold text-slate-950">Public Consent Notice Banner</div>
+              <div className="text-sm font-semibold text-slate-950">Public Consent Notice Banner</div>
               <div className="text-xs text-slate-500 mt-0.5">
                 Shows DPDP Accept All / Essential Only / Preferences notice to visitors.
               </div>
@@ -322,7 +322,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             className="flex items-center justify-between p-4 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 text-left cursor-pointer"
           >
             <div>
-              <div className="text-sm font-bold text-slate-950">Mandatory Form Consent Checkbox</div>
+              <div className="text-sm font-semibold text-slate-950">Mandatory Form Consent Checkbox</div>
               <div className="text-xs text-slate-500 mt-0.5">
                 Enforces unchecked DPDP acceptance on /contact and POST /api/inquiries.
               </div>
@@ -339,7 +339,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Policy Version</label>
+            <label className="text-xs font-semibold text-slate-700">Policy Version</label>
             <input
               type="text"
               value={legal.policyVersion}
@@ -349,7 +349,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Last Updated Date</label>
+            <label className="text-xs font-semibold text-slate-700">Last Updated Date</label>
             <input
               type="text"
               value={legal.lastUpdated}
@@ -370,7 +370,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-1 md:col-span-2">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Banner Headline</label>
+            <label className="text-xs font-semibold text-slate-700">Banner Headline</label>
             <input
               type="text"
               value={legal.bannerTitle}
@@ -379,7 +379,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1 md:col-span-2">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Banner Plain Notice Copy</label>
+            <label className="text-xs font-semibold text-slate-700">Banner Plain Notice Copy</label>
             <textarea
               rows={2}
               value={legal.bannerDescription}
@@ -388,7 +388,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Accept Button Label</label>
+            <label className="text-xs font-semibold text-slate-700">Accept Button Label</label>
             <input
               type="text"
               value={legal.acceptAllLabel}
@@ -397,7 +397,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Essential Only Button Label</label>
+            <label className="text-xs font-semibold text-slate-700">Essential Only Button Label</label>
             <input
               type="text"
               value={legal.essentialOnlyLabel}
@@ -406,7 +406,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1 md:col-span-2">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Contact Form Consent Checkbox Label</label>
+            <label className="text-xs font-semibold text-slate-700">Contact Form Consent Checkbox Label</label>
             <input
               type="text"
               value={legal.formConsentLabel}
@@ -418,9 +418,9 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
       </div>
 
       {/* 3. DPDP Grievance Officer & Jurisdiction */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-semibold text-slate-950">
             Data Fiduciary &amp; Grievance Officer Details
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -430,7 +430,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Legal Entity Name</label>
+            <label className="text-xs font-semibold text-slate-700">Legal Entity Name</label>
             <input
               type="text"
               value={legal.entityName}
@@ -439,7 +439,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Governing Jurisdiction</label>
+            <label className="text-xs font-semibold text-slate-700">Governing Jurisdiction</label>
             <input
               type="text"
               value={legal.jurisdiction}
@@ -448,7 +448,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Grievance Officer Name</label>
+            <label className="text-xs font-semibold text-slate-700">Grievance Officer Name</label>
             <input
               type="text"
               value={legal.grievanceOfficerName}
@@ -457,7 +457,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Officer Designation</label>
+            <label className="text-xs font-semibold text-slate-700">Officer Designation</label>
             <input
               type="text"
               value={legal.grievanceOfficerRole}
@@ -466,7 +466,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Grievance Email</label>
+            <label className="text-xs font-semibold text-slate-700">Grievance Email</label>
             <input
               type="email"
               value={legal.grievanceEmail}
@@ -475,7 +475,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Registered Address</label>
+            <label className="text-xs font-semibold text-slate-700">Registered Address</label>
             <input
               type="text"
               value={legal.grievanceAddress}
@@ -484,7 +484,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
             />
           </div>
           <div className="space-y-1 sm:col-span-2">
-            <label className="text-xs font-semibold text-slate-700 uppercase">Resolution SLA</label>
+            <label className="text-xs font-semibold text-slate-700">Resolution SLA</label>
             <input
               type="text"
               value={legal.grievanceSla}
@@ -496,10 +496,10 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
       </div>
 
       {/* 4. Itemized Personal Data Schedule */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
           <div>
-            <h2 className="text-base font-bold text-slate-950">
+            <h2 className="text-base font-semibold text-slate-950">
               Itemized Data Processing Schedule ({legal.dataPurposes.length})
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -520,7 +520,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
           {legal.dataPurposes.map((item) => (
             <div
               key={item.id}
-              className="p-4 rounded-xl bg-slate-50/70 border border-slate-200/80 space-y-3 relative"
+              className="p-4 rounded-xl bg-slate-50/70 border border-slate-200 space-y-3 relative"
             >
               <button
                 type="button"
@@ -533,7 +533,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pr-8">
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase">Category</label>
+                  <label className="text-xs font-semibold text-slate-500">Category</label>
                   <input
                     type="text"
                     value={item.category}
@@ -542,7 +542,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase">Legal Basis</label>
+                  <label className="text-xs font-semibold text-slate-500">Legal Basis</label>
                   <input
                     type="text"
                     value={item.legalBasis}
@@ -551,7 +551,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase">Data Collected</label>
+                  <label className="text-xs font-semibold text-slate-500">Data Collected</label>
                   <input
                     type="text"
                     value={item.dataCollected}
@@ -560,7 +560,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase">Retention</label>
+                  <label className="text-xs font-semibold text-slate-500">Retention</label>
                   <input
                     type="text"
                     value={item.retention}
@@ -569,7 +569,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
                   />
                 </div>
                 <div className="space-y-1 sm:col-span-2">
-                  <label className="text-[11px] font-bold text-slate-500 uppercase">Specific Purpose</label>
+                  <label className="text-xs font-semibold text-slate-500">Specific Purpose</label>
                   <input
                     type="text"
                     value={item.purpose}
@@ -584,9 +584,9 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
       </div>
 
       {/* 5. Privacy Policy & Terms Markdown Content */}
-      <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
         <div className="border-b border-slate-100 pb-4">
-          <h2 className="text-base font-bold text-slate-950">
+          <h2 className="text-base font-semibold text-slate-950">
             Policy &amp; Terms Document Text (Markdown)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -596,7 +596,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
 
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 uppercase">
+            <label className="text-xs font-semibold text-slate-700">
               Privacy Notice Body (/privacy)
             </label>
             <textarea
@@ -608,7 +608,7 @@ export default function LegalComplianceEditor({ onNotify }: LegalComplianceEdito
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-slate-700 uppercase">
+            <label className="text-xs font-semibold text-slate-700">
               Terms of Service Body (/terms)
             </label>
             <textarea

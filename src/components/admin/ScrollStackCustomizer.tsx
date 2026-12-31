@@ -18,19 +18,19 @@ interface ScrollStackCustomizerProps {
 }
 
 type NumericField =
-  | "itemDistance"
-  | "itemStackDistance"
-  | "stackPositionPct"
-  | "itemScale"
-  | "baseScale"
-  | "dimAmount"
-  | "blurAmount"
-  | "tiltAmount"
-  | "rotationAmount"
-  | "holdDistance"
-  | "cardHeight";
+  |"itemDistance"
+  |"itemStackDistance"
+  |"stackPositionPct"
+  |"itemScale"
+  |"baseScale"
+  |"dimAmount"
+  |"blurAmount"
+  |"tiltAmount"
+  |"rotationAmount"
+  |"holdDistance"
+  |"cardHeight";
 
-type BooleanField = "smoothScroll" | "snap";
+type BooleanField ="smoothScroll" |"snap";
 
 interface SliderSpec {
   key: NumericField;
@@ -61,7 +61,7 @@ const TOGGLES: Array<{ key: BooleanField; label: string; hint: string }> = [
   { key: "snap", label: "Snap", hint: "Settle scroll onto nearest card" },
 ];
 
-const PRESET_OPTIONS: ScrollStackPreset[] = ["stack", "deck", "pile", "focus", "flat"];
+const PRESET_OPTIONS: ScrollStackPreset[] = ["stack","deck","pile","focus","flat"];
 
 const PREVIEW_CARDS = [
   { title: "Digital Product Engineering", src: "/services/product-engineering.jpg" },
@@ -85,11 +85,11 @@ export default function ScrollStackCustomizer({
   return (
     <div
       id="scroll-stack-customizer"
-      className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6"
+      className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <h2 className="text-lg font-bold text-slate-950">
+          <h2 className="text-lg font-semibold text-slate-950">
             Engineering Services ScrollStack Customizer
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -97,19 +97,82 @@ export default function ScrollStackCustomizer({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Stack</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={config.enabled !== false}
+            onClick={() => onChange({ enabled: config.enabled === false })}
+            className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+              config.enabled !== false
+                ? "bg-slate-950 text-white border-slate-950"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {config.enabled !== false ? "Section Shown" : "Section Hidden"}
+          </button>
+          <button
+            type="button"
+            onClick={onReset}
+            className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset Stack</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Section Heading & CTA Copy */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Section Headline</label>
+          <input
+            type="text"
+            value={config.headline ?? DEFAULT_SCROLL_STACK.headline ?? ""}
+            onChange={(e) => onChange({ headline: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1 sm:col-span-2">
+          <label className="text-xs font-medium text-slate-700 block">Section Subtitle</label>
+          <input
+            type="text"
+            value={config.subtitle ?? DEFAULT_SCROLL_STACK.subtitle ?? ""}
+            onChange={(e) => onChange({ subtitle: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Header Link Text</label>
+          <input
+            type="text"
+            value={config.ctaText ?? DEFAULT_SCROLL_STACK.ctaText ?? ""}
+            onChange={(e) => onChange({ ctaText: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Header Link URL</label>
+          <input
+            type="text"
+            value={config.ctaHref ?? DEFAULT_SCROLL_STACK.ctaHref ?? ""}
+            onChange={(e) => onChange({ ctaHref: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-mono bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Card Button Label</label>
+          <input
+            type="text"
+            value={config.cardCtaText ?? DEFAULT_SCROLL_STACK.cardCtaText ?? ""}
+            onChange={(e) => onChange({ cardCtaText: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
       </div>
 
       {/* Interactive Contained Scroll Preview */}
-      <div className="rounded-2xl bg-slate-50/70 border border-slate-200 overflow-hidden">
-        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 px-4 py-2.5 border-b border-slate-200/70 bg-white">
+      <div className="rounded-xl bg-slate-50/70 border border-slate-200 overflow-hidden">
+        <div className="flex items-center justify-between text-xs font-mono text-slate-500 px-4 py-2.5 border-b border-slate-200 bg-white">
           <span>LIVE SCROLL PREVIEW · PRESET: {config.preset.toUpperCase()}</span>
           <span>Scroll inside frame · 6 service cards</span>
         </div>
@@ -149,11 +212,11 @@ export default function ScrollStackCustomizer({
                     aria-hidden="true"
                   />
                   <div className="relative z-10 h-full flex flex-col items-center justify-center px-6 text-center">
-                    <span className="font-display text-lg sm:text-2xl font-bold text-white tracking-tight">
+                    <span className="font-display text-lg sm:text-2xl font-semibold text-white tracking-tight">
                       {card.title}
                     </span>
                   </div>
-                  <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-[10px] font-semibold">
+                  <span className="absolute bottom-3 right-3 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/95 text-slate-950 text-xs font-semibold">
                     <span>View more</span>
                     <ArrowUpRight className="w-3 h-3" aria-hidden="true" />
                   </span>
@@ -165,15 +228,15 @@ export default function ScrollStackCustomizer({
       </div>
 
       {/* Preset Selector */}
-      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <label
             htmlFor="ss-preset"
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wide"
+            className="block text-xs font-semibold text-slate-700"
           >
             Preset
           </label>
-          <p className="text-[11px] text-slate-500">
+          <p className="text-xs text-slate-500">
             Applies React Bits optical stack presets (`Stack`, `Deck`, `Pile`, `Focus`, `Flat`).
           </p>
         </div>
@@ -198,7 +261,7 @@ export default function ScrollStackCustomizer({
           return (
             <div
               key={spec.key}
-              className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2"
+              className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor={`ss-${spec.key}`} className="font-semibold text-slate-700">
@@ -248,7 +311,7 @@ export default function ScrollStackCustomizer({
               <div className="min-w-0">
                 <div className="text-xs font-semibold truncate">{toggle.label}</div>
                 <div
-                  className={`text-[10px] truncate ${
+                  className={`text-xs truncate ${
                     enabled ? "text-slate-300" : "text-slate-500"
                   }`}
                 >
@@ -272,7 +335,7 @@ export default function ScrollStackCustomizer({
       </div>
 
       {config.preset === DEFAULT_SCROLL_STACK.preset && (
-        <p className="text-[11px] text-slate-400">
+        <p className="text-xs text-slate-400">
           Changes persist automatically to PostgreSQL and sync to live Engineering Services on the homepage.
         </p>
       )}

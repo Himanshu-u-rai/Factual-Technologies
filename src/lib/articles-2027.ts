@@ -90,7 +90,7 @@ Before returning any structured response to a clinician, compliance analyst, or 
 
 Vendor pricing, latency SLAs, and open-weight capability shift every quarter. Wrapping model invocation behind typed TypeScript or Python adapters lets teams shift classification steps onto smaller low-latency models while keeping high-stakes synthesis on frontier endpoints—gated continuously by golden Recall@K, citation faithfulness, and P95 latency assertions inside GitHub Actions.
 
-> The highest-leverage enterprise AI investment for 2027 is an automated evaluation harness tied directly to real domain documents and strict user permissions.
+> The highest-value enterprise AI investment for 2027 is an automated evaluation harness tied directly to real domain documents and strict user permissions.
 
 ## Production Checklist Before Rollout
 
@@ -107,7 +107,7 @@ Explore how we engineer cited knowledge platforms inside our [AI Systems & Autom
     subtitle:
       "Scoped tool contracts, idempotent state transitions, human approval queues, and telemetry bounds for multi-step AI workflows.",
     excerpt:
-      "Multi-step AI agents unlock genuine workflow automation in 2027 only when constrained by typed tool boundaries, explicit cost ceilings, and reversible human review gates.",
+      "Multi-step AI agents enable genuine workflow automation in 2027 only when constrained by typed tool boundaries, explicit cost ceilings, and reversible human review gates.",
     focusKeyword: "Production AI Agents 2027",
     metaTitle: "Production AI Agents 2027: Guardrails & Evals Guide",
     metaDescription:
@@ -169,7 +169,7 @@ Pair OpenTelemetry span tracing across every model and tool boundary with a vers
 
 ## Transparent Code Over Black-Box Frameworks
 
-Clean, typed state transitions authored directly in TypeScript or Python avoid brittle black-box framework abstractions so your own engineers inspect, test, and maintain every workflow effortlessly.
+Clean, typed state transitions authored directly in TypeScript or Python avoid brittle black-box framework abstractions so your own engineers inspect, test, and maintain every workflow easily.
 
 See this human-in-the-loop pattern in action inside our [Clinical Pathology Triage Queue case study](/work/clinical-pathology-triage-queue) or [book a technical architecture review](/contact).`,
   },
@@ -522,7 +522,7 @@ Before cutting field releases in **2027**, test synchronization integrity system
 
 ### Field Readiness Validation Checklist
 
-Confirm encrypted local storage passes hardware keystore protection checks on both iOS and Android devices and verify deterministic schema migrations upgrade offline client SQLite tables seamlessly without discarding pending crew entries during app store updates. Track sync queue age percentiles cleanly alongside battery telemetry so mobile field applications maintain smooth day-long shift performance even across challenging industrial coverage footprints and intermittent warehouse signal shadows across regional enterprise service depots and remote rural zones.
+Confirm encrypted local storage passes hardware keystore protection checks on both iOS and Android devices and verify deterministic schema migrations upgrade offline client SQLite tables in place without discarding pending crew entries during app store updates. Track sync queue age percentiles cleanly alongside battery telemetry so mobile field applications maintain smooth day-long shift performance even across challenging industrial coverage footprints and intermittent warehouse signal shadows across regional enterprise service depots and remote rural zones.
 
 Explore our [Field Operations Dispatch App case study](/work/field-operations-dispatch-app) and [Digital Product Engineering practice](/services/digital-product-engineering).`,
   },

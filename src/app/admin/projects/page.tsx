@@ -41,7 +41,7 @@ import ImageUploadButton from "@/components/admin/ImageUploadButton";
 
 interface CategoryOption {
   label: string;
-  value: ProjectCategory | "all";
+  value: ProjectCategory |"all";
 }
 
 const CATEGORY_TABS: CategoryOption[] = [
@@ -124,10 +124,10 @@ export default function ProjectsCMSPage() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   // Filters
-  const [categoryFilter, setCategoryFilter] = useState<ProjectCategory | "all">("all");
-  const [publishFilter, setPublishFilter] = useState<"all" | "published" | "draft">("all");
+  const [categoryFilter, setCategoryFilter] = useState<ProjectCategory |"all">("all");
+  const [publishFilter, setPublishFilter] = useState<"all" |"published" |"draft">("all");
   const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"cards" | "table">("cards");
+  const [viewMode, setViewMode] = useState<"cards" |"table">("cards");
 
   // Discriminated union modal state (prevents overlapping modals & stale form data)
   const [modalState, setModalState] = useState<ModalState>({ mode: "closed" });
@@ -160,7 +160,7 @@ export default function ProjectsCMSPage() {
 
   // Sync with store
   useEffect(() => {
-    document.title = "Case Studies & Portfolio CMS | Factual Console";
+    document.title ="Case Studies & Portfolio CMS | Factual Console";
     const syncProjects = () => {
       setProjects(getProjects());
     };
@@ -216,7 +216,7 @@ export default function ProjectsCMSPage() {
     });
   }, [projects, categoryFilter, publishFilter, searchQuery]);
 
-  // Open "New" Modal
+  // Open"New" Modal
   const handleOpenNewModal = () => {
     setModalState({
       mode: "creating",
@@ -229,7 +229,7 @@ export default function ProjectsCMSPage() {
     });
   };
 
-  // Open "Edit" Modal
+  // Open"Edit" Modal
   const handleOpenEditModal = (project: CaseStudy) => {
     setModalState({
       mode: "editing",
@@ -239,7 +239,7 @@ export default function ProjectsCMSPage() {
         category: project.category,
         metrics: project.metrics,
         description: project.description,
-        tagsInput: project.tags.join(", "),
+        tagsInput: project.tags.join(","),
         image: project.image || "",
         published: project.published,
       },
@@ -264,18 +264,18 @@ export default function ProjectsCMSPage() {
   }, [modalState.mode]);
 
   const SUGGESTED_TAGS = [
-    "PyTorch",
-    "Kafka",
-    "Next.js 16",
-    "Distributed Systems",
-    "AWS Cloud",
-    "PostgreSQL",
-    "Docker",
-    "Kubernetes",
-    "GraphQL",
-    "Rust",
-    "TypeScript",
-    "FastAPI",
+"PyTorch",
+"Kafka",
+"Next.js 16",
+"Distributed Systems",
+"AWS Cloud",
+"PostgreSQL",
+"Docker",
+"Kubernetes",
+"GraphQL",
+"Rust",
+"TypeScript",
+"FastAPI",
   ];
 
   const handleAddSuggestedTag = (tag: string) => {
@@ -285,7 +285,7 @@ export default function ProjectsCMSPage() {
       .map((t) => t.trim())
       .filter((t) => t.length > 0);
     if (!currentTags.includes(tag)) {
-      const updated = [...currentTags, tag].join(", ");
+      const updated = [...currentTags, tag].join(",");
       updateFormFields({ tagsInput: updated });
     }
   };
@@ -414,9 +414,9 @@ export default function ProjectsCMSPage() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight font-display">
             Case Studies &amp; Portfolio
           </h1>
         </div>
@@ -435,44 +435,44 @@ export default function ProjectsCMSPage() {
 
       {/* Metrics Bar (Concentric, hairline border, soft shadow) */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
           <div>
             <span className="text-xs font-medium text-slate-500 block mb-1">Total Case Studies</span>
-            <span className="text-2xl font-bold text-slate-950 font-display tabular-nums">{totalCount}</span>
+            <span className="text-2xl font-semibold text-slate-950 font-display tabular-nums">{totalCount}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600 border border-slate-200/60">
             <FolderKanban className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-slate-600 block mb-1">
               Published
             </span>
-            <span className="text-2xl font-bold text-slate-900 font-display tabular-nums">{publishedCount}</span>
+            <span className="text-2xl font-semibold text-slate-900 font-display tabular-nums">{publishedCount}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-700 border border-emerald-200/60">
             <Globe className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200/70 bg-amber-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-amber-200/70 bg-amber-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-amber-700 block mb-1">
               Unpublished Drafts
             </span>
-            <span className="text-2xl font-bold text-amber-700 font-display tabular-nums">{draftCount}</span>
+            <span className="text-2xl font-semibold text-amber-700 font-display tabular-nums">{draftCount}</span>
           </div>
           <div className="w-11 h-11 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 border border-amber-200/60">
             <EyeOff className="w-5 h-5" />
           </div>
         </div>
 
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/70 bg-blue-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-blue-200/70 bg-blue-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)] flex items-center justify-between">
           <div>
             <span className="text-xs font-semibold text-blue-700 block mb-1">Primary Domain</span>
-            <span className="text-sm font-bold text-blue-900 mt-1 block">
+            <span className="text-sm font-semibold text-blue-900 mt-1 block">
               AI & Web Infra
             </span>
           </div>
@@ -483,9 +483,9 @@ export default function ProjectsCMSPage() {
       </div>
 
       {/* Main CMS Container */}
-      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
         {/* Category Tabs */}
-        <div className="border-b border-slate-200/70 px-4 sm:px-6 pt-3 overflow-x-auto scrollbar-none">
+        <div className="border-b border-slate-200 px-4 sm:px-6 pt-3 overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1 min-w-max">
             {CATEGORY_TABS.map((tab) => {
               const count = categoryCounts[tab.value] ?? 0;
@@ -502,7 +502,7 @@ export default function ProjectsCMSPage() {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-bold tabular-nums transition-colors ${
+                    className={`px-2 py-0.5 rounded-full text-xs font-semibold tabular-nums transition-colors ${
                       isActive
                         ? "bg-blue-600 text-white"
                         : "bg-slate-100 text-slate-600"
@@ -517,7 +517,7 @@ export default function ProjectsCMSPage() {
         </div>
 
         {/* Toolbar & Filters */}
-        <div className="p-4 sm:p-6 bg-slate-50/50 border-b border-slate-200/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 bg-slate-50/50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Left: Search input */}
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -526,7 +526,7 @@ export default function ProjectsCMSPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search case studies by title, metric, tags, or description..."
-              className="w-full min-h-[44px] pl-10 pr-9 py-2 bg-white text-sm text-slate-900 placeholder-slate-400 border border-slate-200/80 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all"
+              className="w-full min-h-[44px] pl-10 pr-9 py-2 bg-white text-sm text-slate-900 placeholder-slate-400 border border-slate-200 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all"
             />
             {searchQuery && (
               <button
@@ -550,9 +550,9 @@ export default function ProjectsCMSPage() {
                 id="publish-status-select"
                 value={publishFilter}
                 onChange={(e) =>
-                  setPublishFilter(e.target.value as "all" | "published" | "draft")
+                  setPublishFilter(e.target.value as"all" |"published" |"draft")
                 }
-                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200/80 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
+                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
               >
                 <option value="all">All Statuses</option>
                 <option value="published">Published Only</option>
@@ -561,7 +561,7 @@ export default function ProjectsCMSPage() {
             </div>
 
             {/* View Mode Toggle */}
-            <div className="flex items-center bg-white border border-slate-200/80 rounded-xl p-0.5 shadow-2xs">
+            <div className="flex items-center bg-white border border-slate-200 rounded-xl p-0.5 shadow-2xs">
               <button
                 onClick={() => setViewMode("cards")}
                 className={`min-h-[40px] px-3 py-1.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
@@ -596,7 +596,7 @@ export default function ProjectsCMSPage() {
                   setCategoryFilter("all");
                   setPublishFilter("all");
                 }}
-                className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-100 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 Reset
               </button>
@@ -608,10 +608,10 @@ export default function ProjectsCMSPage() {
         {filteredProjects.length === 0 ? (
           <div className="py-16 text-center">
             <div className="flex flex-col items-center justify-center gap-3 max-w-md mx-auto text-center px-4">
-              <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                 <FolderKanban className="w-6 h-6 stroke-1.5" />
               </div>
-              <p className="text-lg font-bold text-slate-950 font-display">No Case Studies Found</p>
+              <p className="text-lg font-semibold text-slate-950 font-display">No Case Studies Found</p>
               <p className="text-base text-slate-600 leading-relaxed">
                 {searchQuery || categoryFilter !== "all" || publishFilter !== "all"
                   ? "No case studies match your active filter criteria. Try resetting your search filters or switching category."
@@ -649,7 +649,7 @@ export default function ProjectsCMSPage() {
               return (
                 <div
                   key={project.id}
-                  className="group bg-white rounded-2xl border border-slate-200/80 hover:border-slate-300 transition-all shadow-xs hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] flex flex-col overflow-hidden"
+                  className="group bg-white rounded-xl border border-slate-200 hover:border-slate-300 transition-all shadow-xs hover:shadow-[0_8px_30px_rgba(0,0,0,0.06)] flex flex-col overflow-hidden"
                 >
                   {/* Card Image Banner */}
                   <div className="relative h-44 bg-slate-950 overflow-hidden flex items-center justify-center">
@@ -664,7 +664,7 @@ export default function ProjectsCMSPage() {
                         className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300 opacity-90"
                         onError={(e) => {
                           // Hide broken image and fallback to placeholder
-                          (e.target as HTMLElement).style.display = "none";
+                          (e.target as HTMLElement).style.display ="none";
                         }}
                       />
                     )}
@@ -700,14 +700,14 @@ export default function ProjectsCMSPage() {
                   <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
                     <div className="space-y-3">
                       {/* Project Title */}
-                      <h3 className="text-base font-bold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
+                      <h3 className="text-base font-semibold text-slate-900 group-hover:text-blue-600 transition-colors line-clamp-2 leading-snug">
                         {project.title}
                       </h3>
 
                       {/* Highlight Impact Metric */}
                       <div className="bg-blue-50/70 border border-blue-200/70 rounded-xl p-3 flex items-center gap-2.5 text-blue-900">
                         <TrendingUp className="w-4 h-4 text-blue-600 shrink-0" />
-                        <span className="text-xs font-bold leading-tight">
+                        <span className="text-xs font-semibold leading-tight">
                           {project.metrics}
                         </span>
                       </div>
@@ -725,13 +725,13 @@ export default function ProjectsCMSPage() {
                           {project.tags.slice(0, 4).map((tag) => (
                             <span
                               key={tag}
-                              className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/60"
+                              className="text-xs font-mono px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-200/60"
                             >
                               {tag}
                             </span>
                           ))}
                           {project.tags.length > 4 && (
-                            <span className="text-[10px] text-slate-400 font-mono self-center">
+                            <span className="text-xs text-slate-400 font-mono self-center">
                               +{project.tags.length - 4}
                             </span>
                           )}
@@ -740,7 +740,7 @@ export default function ProjectsCMSPage() {
 
                       {/* Card Footer: Timestamp & Actions */}
                       <div className="flex items-center justify-between pt-1">
-                        <span className="text-[11px] text-slate-400 flex items-center gap-1 font-mono">
+                        <span className="text-xs text-slate-400 flex items-center gap-1 font-mono">
                           <Clock className="w-3 h-3" />
                           <span>{formatTimeAgo(project.updatedAt)}</span>
                         </span>
@@ -749,7 +749,7 @@ export default function ProjectsCMSPage() {
                           <button
                             type="button"
                             onClick={() => handleDuplicateProject(project)}
-                            className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200/80 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none inline-flex items-center gap-1 cursor-pointer"
                             title="Duplicate as draft copy"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -759,7 +759,7 @@ export default function ProjectsCMSPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditModal(project)}
-                            className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border border-slate-200/80 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none inline-flex items-center gap-1 cursor-pointer"
+                            className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-600 bg-slate-50 hover:bg-blue-50 border border-slate-200 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none inline-flex items-center gap-1 cursor-pointer"
                           >
                             <Edit3 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -786,7 +786,7 @@ export default function ProjectsCMSPage() {
           <div className="overflow-x-auto custom-scrollbar">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="border-b border-slate-200/70 bg-slate-50/80 text-[11px] font-mono uppercase tracking-wider text-slate-500">
+                <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-mono text-slate-500">
                   <th className="py-3.5 pl-6 pr-3">Case Study Title</th>
                   <th className="py-3.5 px-3">Domain</th>
                   <th className="py-3.5 px-3">Impact Metric</th>
@@ -817,7 +817,7 @@ export default function ProjectsCMSPage() {
                             {project.tags.slice(0, 3).map((t) => (
                               <span
                                 key={t}
-                                className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200/60"
+                                className="text-xs font-mono px-1.5 py-0.2 rounded bg-slate-100 text-slate-600 border border-slate-200/60"
                               >
                                 {t}
                               </span>
@@ -837,7 +837,7 @@ export default function ProjectsCMSPage() {
 
                       {/* Impact Metric */}
                       <td className="py-4 px-3 whitespace-nowrap">
-                        <span className="text-xs font-bold text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
+                        <span className="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/80 px-2.5 py-1 rounded-lg inline-flex items-center gap-1.5">
                           <TrendingUp className="w-3.5 h-3.5" />
                           {project.metrics}
                         </span>
@@ -868,7 +868,7 @@ export default function ProjectsCMSPage() {
                           <button
                             type="button"
                             onClick={() => handleDuplicateProject(project)}
-                            className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200/80 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer inline-flex items-center gap-1"
+                            className="min-h-[44px] px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900 bg-white hover:bg-slate-50 border border-slate-200 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer inline-flex items-center gap-1"
                             title="Duplicate as draft copy"
                           >
                             <Copy className="w-3.5 h-3.5" />
@@ -877,7 +877,7 @@ export default function ProjectsCMSPage() {
                           <button
                             type="button"
                             onClick={() => handleOpenEditModal(project)}
-                            className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-600 bg-white hover:bg-blue-50 border border-slate-200/80 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
+                            className="min-h-[44px] px-3 py-1.5 text-xs font-semibold text-slate-700 hover:text-blue-600 bg-white hover:bg-blue-50 border border-slate-200 rounded-xl transition-all focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
                           >
                             Edit
                           </button>
@@ -900,9 +900,9 @@ export default function ProjectsCMSPage() {
         )}
 
         {/* CMS Footer */}
-        <div className="p-4 bg-slate-50/50 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+        <div className="p-4 bg-slate-50/50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
           <span>
-            Displaying <strong className="text-slate-700 tabular-nums">{filteredProjects.length}</strong> of{" "}
+            Displaying <strong className="text-slate-700 tabular-nums">{filteredProjects.length}</strong> of{""}
             <strong className="text-slate-700 tabular-nums">{projects.length}</strong> case studies
           </span>
           <span className="text-xs text-slate-500">
@@ -917,7 +917,7 @@ export default function ProjectsCMSPage() {
       {(modalState.mode === "creating" || modalState.mode === "editing") && (() => {
         const isCreating = modalState.mode === "creating";
         const { formData, error: formError } = modalState;
-        const idPrefix = isCreating ? "new" : "edit";
+        const idPrefix = isCreating ? "new " : "edit";
 
         return (
           <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -928,17 +928,17 @@ export default function ProjectsCMSPage() {
             />
 
             <div className="flex min-h-full items-center justify-center p-4">
-              <div className="relative w-full max-w-2xl bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 sm:p-8 space-y-6 animate-in zoom-in-95 duration-150">
+              <div className="relative w-full max-w-2xl bg-white rounded-xl shadow-2xl border border-slate-200 p-5 sm:p-6 space-y-6 animate-in zoom-in-95 duration-150">
                 {/* Header */}
                 <div className="flex items-start justify-between border-b border-slate-100 pb-4">
                   <div>
                     {modalState.mode === "editing" && (
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded">
+                        <span className="font-mono text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded">
                           {modalState.project.id}
                         </span>
                         <span
-                          className={`text-[10px] font-semibold px-2 py-0.5 rounded-full border ${
+                          className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${
                             modalState.project.published
                               ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                               : "bg-slate-100 text-slate-600 border-slate-200"
@@ -948,7 +948,7 @@ export default function ProjectsCMSPage() {
                         </span>
                       </div>
                     )}
-                    <h2 className="text-xl font-bold text-slate-950 tracking-tight [text-wrap:balance]">
+                    <h2 className="text-xl font-semibold text-slate-950 tracking-tight [text-wrap:balance]">
                       {isCreating ? "Add Enterprise Case Study" : "Edit Case Study"}
                     </h2>
                     <p className="text-xs text-slate-600 mt-1 [text-wrap:pretty]">
@@ -996,7 +996,7 @@ export default function ProjectsCMSPage() {
                       value={formData.title}
                       onChange={(e) => updateFormFields({ title: e.target.value })}
                       placeholder={isCreating ? "e.g. Regulatory Archive Knowledge Search" : undefined}
-                      className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                     />
                   </div>
 
@@ -1013,7 +1013,7 @@ export default function ProjectsCMSPage() {
                         onChange={(e) =>
                           updateFormFields({ category: e.target.value as ProjectCategory })
                         }
-                        className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-800 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                        className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200 rounded-xl text-slate-800 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                       >
                         <option value="ai">AI &amp; ML (ai)</option>
                         <option value="web">Web Systems (web)</option>
@@ -1042,7 +1042,7 @@ export default function ProjectsCMSPage() {
                         value={formData.metrics}
                         onChange={(e) => updateFormFields({ metrics: e.target.value })}
                         placeholder="e.g. Multi-region AWS and GCP streaming"
-                        className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                        className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                       />
                     </div>
                   </div>
@@ -1071,7 +1071,7 @@ export default function ProjectsCMSPage() {
                           ? "Engineered a high-concurrency multi-agent RAG pipeline indexing internal technical documents with sub-50ms retrieval..."
                           : undefined
                       }
-                      className="w-full p-3 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none leading-relaxed"
+                      className="w-full p-3 text-base bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none leading-relaxed"
                     />
                   </div>
 
@@ -1086,10 +1086,10 @@ export default function ProjectsCMSPage() {
                       value={formData.tagsInput}
                       onChange={(e) => updateFormFields({ tagsInput: e.target.value })}
                       placeholder={isCreating ? "Next.js, TypeScript, Kafka, Docker, Kubernetes" : undefined}
-                      className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                      className="w-full min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                     />
                     <div className="flex flex-wrap items-center gap-2 mt-2">
-                      <span className="text-[11px] font-mono text-slate-500 font-semibold mr-0.5">
+                      <span className="text-xs font-mono text-slate-500 font-semibold mr-0.5">
                         Quick Tags:
                       </span>
                       {SUGGESTED_TAGS.map((tag) => (
@@ -1097,7 +1097,7 @@ export default function ProjectsCMSPage() {
                           key={tag}
                           type="button"
                           onClick={() => handleAddSuggestedTag(tag)}
-                          className="min-h-[36px] text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/70 transition-colors cursor-pointer"
+                          className="min-h-[36px] text-xs font-mono px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 transition-colors cursor-pointer"
                         >
                           +{tag}
                         </button>
@@ -1117,7 +1117,7 @@ export default function ProjectsCMSPage() {
                         value={formData.image}
                         onChange={(e) => updateFormFields({ image: e.target.value })}
                         placeholder={isCreating ? "https://..." : undefined}
-                        className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                        className="flex-1 min-w-0 min-h-[44px] px-3.5 py-2 text-base bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                       />
                       <ImageUploadButton
                         size="lg"
@@ -1127,26 +1127,26 @@ export default function ProjectsCMSPage() {
                   </div>
 
                   {/* Live Card Showcase Preview */}
-                  <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200/70 space-y-2">
+                  <div className="p-3.5 bg-slate-50/80 rounded-xl border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-mono text-slate-500 uppercase tracking-wider font-semibold flex items-center gap-1.5">
+                      <span className="text-xs font-mono text-slate-500 font-semibold flex items-center gap-1.5">
                         <Eye className="w-3.5 h-3.5 text-blue-600" />
                         <span>Live Showcase Card Preview</span>
                       </span>
-                      <span className="text-[10px] text-slate-400 font-mono">
+                      <span className="text-xs text-slate-400 font-mono">
                         {formData.published ? "Live on public feed" : "Draft preview"}
                       </span>
                     </div>
-                    <div className="bg-white p-3 rounded-lg border border-slate-200/80 shadow-2xs space-y-2">
+                    <div className="bg-white p-3 rounded-lg border border-slate-200 shadow-2xs space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-md">
+                        <span className="text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200/70 px-2 py-0.5 rounded-md">
                           {CATEGORY_MAP[formData.category]?.label || formData.category}
                         </span>
-                        <span className="text-xs font-bold font-mono text-slate-900 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
+                        <span className="text-xs font-semibold font-mono text-slate-900 bg-slate-50 px-2 py-0.5 rounded border border-slate-200">
                           {formData.metrics || "Metric preview"}
                         </span>
                       </div>
-                      <div className="text-sm font-bold text-slate-950 truncate">
+                      <div className="text-sm font-semibold text-slate-950 truncate">
                         {formData.title || "Project Title Preview"}
                       </div>
                       <p className="text-xs text-slate-500 line-clamp-1">
@@ -1156,7 +1156,7 @@ export default function ProjectsCMSPage() {
                   </div>
 
                   {/* Published Checkbox Toggle */}
-                  <div className="pt-2 flex items-center justify-between bg-slate-50/70 p-3.5 rounded-xl border border-slate-200/70">
+                  <div className="pt-2 flex items-center justify-between bg-slate-50/70 p-3.5 rounded-xl border border-slate-200">
                     <div>
                       <label
                         htmlFor={isCreating ? "publish-toggle" : "edit-publish-toggle"}
@@ -1164,7 +1164,7 @@ export default function ProjectsCMSPage() {
                       >
                         {isCreating ? "Publish to Production Showcase" : "Published Status"}
                       </label>
-                      <span className="text-[11px] text-slate-400 block">
+                      <span className="text-xs text-slate-400 block">
                         {isCreating
                           ? "When checked, this study will immediately be visible on public case studies feeds."
                           : "Toggle to make visible on public enterprise portfolio."}
@@ -1184,7 +1184,7 @@ export default function ProjectsCMSPage() {
                     <button
                       type="button"
                       onClick={handleCloseModals}
-                      className="min-h-[44px] px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-blue-600"
+                      className="min-h-[44px] px-4 py-2 text-sm font-semibold text-slate-600 hover:text-slate-900 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-blue-600"
                     >
                       Cancel
                     </button>
@@ -1214,13 +1214,13 @@ export default function ProjectsCMSPage() {
           />
 
           <div className="flex min-h-full items-center justify-center p-4">
-            <div className="relative w-full max-w-md bg-white rounded-2xl shadow-2xl border border-slate-200/80 p-6 space-y-4 animate-in zoom-in-95 duration-150">
+            <div className="relative w-full max-w-md bg-white rounded-xl shadow-2xl border border-slate-200 p-6 space-y-4 animate-in zoom-in-95 duration-150">
               <div className="flex items-start gap-3">
                 <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                   <AlertCircle className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900">
+                  <h3 className="text-base font-semibold text-slate-900">
                     Delete Case Study?
                   </h3>
                   <p className="text-xs text-slate-500 mt-1">
@@ -1233,7 +1233,7 @@ export default function ProjectsCMSPage() {
                 <button
                   type="button"
                   onClick={handleCloseModals}
-                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-blue-600"
+                  className="min-h-[44px] px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all focus-visible:ring-2 focus-visible:ring-blue-600"
                 >
                   Cancel
                 </button>

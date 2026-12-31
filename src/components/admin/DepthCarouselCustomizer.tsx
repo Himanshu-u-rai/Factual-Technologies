@@ -11,30 +11,32 @@ import {
   type DepthCarouselConfig,
   type DepthCarouselEase,
   type DepthCarouselTiltDirection,
+  type EditableProduct,
 } from "@/lib/site-defaults";
 import { PRODUCTS } from "@/lib/products";
 
 interface DepthCarouselCustomizerProps {
   config: DepthCarouselConfig;
+  products?: EditableProduct[];
   onChange: (updates: Partial<DepthCarouselConfig>) => void;
   onReset: () => void;
 }
 
 type NumericField =
-  | "cardWidth"
-  | "cardHeight"
-  | "radius"
-  | "depth"
-  | "spread"
-  | "tilt"
-  | "perspective"
-  | "visibleCards"
-  | "falloff"
-  | "blur"
-  | "duration"
-  | "autoplayDelay";
+  |"cardWidth"
+  |"cardHeight"
+  |"radius"
+  |"depth"
+  |"spread"
+  |"tilt"
+  |"perspective"
+  |"visibleCards"
+  |"falloff"
+  |"blur"
+  |"duration"
+  |"autoplayDelay";
 
-type BooleanField = "autoplay" | "loop" | "showControls" | "showIndicators";
+type BooleanField ="autoplay" |"loop" |"showControls" |"showIndicators";
 
 interface SliderSpec {
   key: NumericField;
@@ -92,6 +94,7 @@ function toColorInputHex(hex: string): string {
 /** Admin customizer exposing all 19 ReactBits DepthCarousel controls with live 3D preview. */
 export default function DepthCarouselCustomizer({
   config,
+  products,
   onChange,
   onReset,
 }: DepthCarouselCustomizerProps) {
@@ -100,25 +103,27 @@ export default function DepthCarouselCustomizer({
 
   const previewItems = useMemo<DepthCarouselItem[]>(
     () =>
-      PRODUCTS.map((p) => ({
-        id: p.slug,
-        image: p.image,
-        alt: p.imageAlt,
-        title: p.name,
-        subtitle: p.category,
-        href: `/products/${p.slug}`,
-      })),
-    []
+      (products ?? PRODUCTS)
+        .filter((p) => !("enabled" in p && p.enabled === false))
+        .map((p) => ({
+          id: p.slug,
+          image: p.image,
+          alt: p.imageAlt,
+          title: p.name,
+          subtitle: p.category,
+          href: `/products/${p.slug}`,
+        })),
+    [products]
   );
 
   return (
     <section
       id="depth-carousel-customizer"
-      className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_6px_30px_rgba(2,6,23,0.03)] space-y-6"
+      className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-[0_6px_30px_rgba(2,6,23,0.03)] space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="font-display text-lg font-semibold text-slate-900">
             Software Products DepthCarousel Customizer
           </h3>
           <p className="text-sm text-slate-500 mt-0.5">
@@ -126,24 +131,78 @@ export default function DepthCarouselCustomizer({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-50 hover:bg-slate-100 border border-slate-200 transition-colors cursor-pointer self-start sm:self-auto"
-        >
-          <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-          Reset Depth Carousel
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={config.enabled !== false}
+            onClick={() => onChange({ enabled: config.enabled === false })}
+            className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+              config.enabled !== false
+                ? "bg-slate-950 text-white border-slate-950"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {config.enabled !== false ? "Section Shown" : "Section Hidden"}
+          </button>
+          <button
+            type="button"
+            onClick={onReset}
+            className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-200 transition-colors cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            Reset Depth Carousel
+          </button>
+        </div>
+      </div>
+
+      {/* Section Heading & CTA Copy */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Section Headline</label>
+          <input
+            type="text"
+            value={config.headline ?? DEFAULT_DEPTH_CAROUSEL.headline ?? ""}
+            onChange={(e) => onChange({ headline: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Header Link Text</label>
+          <input
+            type="text"
+            value={config.ctaText ?? DEFAULT_DEPTH_CAROUSEL.ctaText ?? ""}
+            onChange={(e) => onChange({ ctaText: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Section Subtitle</label>
+          <input
+            type="text"
+            value={config.subtitle ?? DEFAULT_DEPTH_CAROUSEL.subtitle ?? ""}
+            onChange={(e) => onChange({ subtitle: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Header Link URL</label>
+          <input
+            type="text"
+            value={config.ctaHref ?? DEFAULT_DEPTH_CAROUSEL.ctaHref ?? ""}
+            onChange={(e) => onChange({ ctaHref: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-mono bg-white text-slate-900"
+          />
+        </div>
       </div>
 
       {/* Interactive 3D Live Preview */}
-      <div className="relative h-[460px] w-full rounded-2xl border border-slate-200/90 bg-slate-50/75 overflow-hidden">
+      <div className="relative h-[460px] w-full rounded-xl border border-slate-200/90 bg-slate-50/75 overflow-hidden">
         <DepthCarousel ref={previewRef} items={previewItems} {...config} />
       </div>
 
       {/* Depth Tint + Selectors + 12 Sliders + 4 Switches */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3">
+        <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3">
           <span className="text-xs font-semibold text-slate-700">Depth Tint</span>
           <div className="flex items-center gap-2">
             <input
@@ -168,7 +227,7 @@ export default function DepthCarouselCustomizer({
           </div>
         </div>
 
-        <label className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3 text-xs">
+        <label className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3 text-xs">
           <span className="font-semibold text-slate-700">Tilt Direction</span>
           <select
             value={config.tiltDirection}
@@ -182,7 +241,7 @@ export default function DepthCarouselCustomizer({
           </select>
         </label>
 
-        <label className="rounded-2xl border border-slate-200/80 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3 text-xs">
+        <label className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5 flex items-center justify-between gap-3 text-xs">
           <span className="font-semibold text-slate-700">Ease</span>
           <select
             value={config.ease}
@@ -206,7 +265,7 @@ export default function DepthCarouselCustomizer({
           return (
             <label
               key={s.key}
-              className={`rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 space-y-2 block ${
+              className={`rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2 block ${
                 isDelayDisabled ? "opacity-55" : ""
               }`}
             >

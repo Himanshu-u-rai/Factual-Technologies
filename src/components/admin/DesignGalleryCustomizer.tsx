@@ -24,20 +24,20 @@ interface DesignGalleryCustomizerProps {
 }
 
 type NumericField =
-  | "columnWidth"
-  | "gap"
-  | "radius"
-  | "stagger"
-  | "duration"
-  | "bounce"
-  | "parallax";
+  |"columnWidth"
+  |"gap"
+  |"radius"
+  |"stagger"
+  |"duration"
+  |"bounce"
+  |"parallax";
 
 type BooleanField =
-  | "blurToFocus"
-  | "focusOnHover"
-  | "lightbox"
-  | "draggable"
-  | "revealOnScroll";
+  |"blurToFocus"
+  |"focusOnHover"
+  |"lightbox"
+  |"draggable"
+  |"revealOnScroll";
 
 interface SliderSpec {
   key: NumericField;
@@ -177,11 +177,11 @@ export default function DesignGalleryCustomizer({
   return (
     <section
       id="design-gallery-customizer"
-      className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-[0_6px_30px_rgba(2,6,23,0.03)] space-y-6"
+      className="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200 shadow-[0_6px_30px_rgba(2,6,23,0.03)] space-y-6"
     >
       <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <h3 className="font-display text-lg font-bold text-slate-900">
+          <h3 className="font-display text-lg font-semibold text-slate-900">
             Latest Design Work (Masonry Customizer)
           </h3>
           <p className="text-sm text-slate-500 mt-0.5">
@@ -238,13 +238,13 @@ export default function DesignGalleryCustomizer({
       </div>
 
       {/* Interactive Live Preview (drag tiles to persist new order directly) */}
-      <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4 sm:p-5 space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
-          <span className="font-semibold text-slate-700 uppercase tracking-wider text-[11px]">
+          <span className="font-semibold text-slate-700 text-xs">
             Live Interactive Masonry Preview
           </span>
           <span>
-            {config.draggable ? "Drag tiles to reorder" : "Drag disabled"} ·{" "}
+            {config.draggable ? "Drag tiles to reorder" : "Drag disabled"} ·{""}
             {config.lightbox ? "Click any tile to test Lightbox" : "Lightbox disabled"}
           </span>
         </div>
@@ -397,7 +397,7 @@ export default function DesignGalleryCustomizer({
           return (
             <label
               key={s.key}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50/50 p-3.5 space-y-2 block"
+              className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 space-y-2 block"
             >
               <div className="flex items-center justify-between text-xs">
                 <span className="font-semibold text-slate-700">{s.label}</span>
@@ -458,7 +458,7 @@ export default function DesignGalleryCustomizer({
       <div className="border-t border-slate-100 pt-5 space-y-4">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h4 className="text-sm font-bold text-slate-900">
+            <h4 className="text-sm font-semibold text-slate-900">
               Showcase Frames ({config.items.length}/24)
             </h4>
             <p className="text-xs text-slate-500">
@@ -480,7 +480,7 @@ export default function DesignGalleryCustomizer({
           {config.items.map((item, idx) => (
             <div
               key={item.id}
-              className="rounded-2xl border border-slate-200/80 bg-slate-50/40 p-4 space-y-3"
+              className="rounded-xl border border-slate-200 bg-slate-50/40 p-4 space-y-3"
             >
               <div className="flex items-center gap-3">
                 <div className="relative w-14 h-11 rounded-lg overflow-hidden border border-slate-200 bg-slate-100 shrink-0">
@@ -513,7 +513,7 @@ export default function DesignGalleryCustomizer({
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <label className="space-y-1 text-[11px] font-semibold text-slate-600">
+                <label className="space-y-1 text-xs font-semibold text-slate-600">
                   <span>Pick Local Product Asset</span>
                   <select
                     value={
@@ -535,7 +535,7 @@ export default function DesignGalleryCustomizer({
                   </select>
                 </label>
 
-                <label className="space-y-1 text-[11px] font-semibold text-slate-600">
+                <label className="space-y-1 text-xs font-semibold text-slate-600">
                   <span>Image Path</span>
                   <input
                     type="text"
@@ -551,12 +551,12 @@ export default function DesignGalleryCustomizer({
                   size="sm"
                   onUploaded={(url) => updateItem(idx, { img: url })}
                 />
-                <span className="text-[11px] text-slate-400 self-center">
+                <span className="text-xs text-slate-400 self-center">
                   JPEG, PNG, WebP, or AVIF (max 1.8 MB)
                 </span>
               </div>
 
-              <label className="block space-y-1 text-[11px] font-semibold text-slate-600">
+              <label className="block space-y-1 text-xs font-semibold text-slate-600">
                 <span>Caption Description</span>
                 <input
                   type="text"
@@ -567,7 +567,7 @@ export default function DesignGalleryCustomizer({
               </label>
 
               <div className="grid grid-cols-3 gap-2">
-                <label className="space-y-1 text-[11px] font-semibold text-slate-600">
+                <label className="space-y-1 text-xs font-semibold text-slate-600">
                   <span>Width hint</span>
                   <input
                     type="number"
@@ -580,7 +580,7 @@ export default function DesignGalleryCustomizer({
                     className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 font-mono"
                   />
                 </label>
-                <label className="space-y-1 text-[11px] font-semibold text-slate-600">
+                <label className="space-y-1 text-xs font-semibold text-slate-600">
                   <span>Height hint</span>
                   <input
                     type="number"
@@ -593,7 +593,7 @@ export default function DesignGalleryCustomizer({
                     className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 font-mono"
                   />
                 </label>
-                <label className="space-y-1 text-[11px] font-semibold text-slate-600">
+                <label className="space-y-1 text-xs font-semibold text-slate-600">
                   <span>Link URL</span>
                   <input
                     type="text"

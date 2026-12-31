@@ -17,7 +17,7 @@ function ResetPasswordForm() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    document.title = "Set New Password | Factual Technologies";
+    document.title ="Set New Password | Factual Technologies";
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -41,7 +41,7 @@ function ResetPasswordForm() {
     try {
       const res = await fetch("/api/auth/reset-password", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ token, password }),
       });
       const data = (await res.json()) as { ok?: boolean; error?: string };
@@ -60,7 +60,7 @@ function ResetPasswordForm() {
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
           Set new password
         </h1>
         <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -120,7 +120,7 @@ export default function ResetPasswordPage() {
     <AdminAuthShell
       securityLabel="CREDENTIALS_RESET // SESSION_ROTATION"
       backHref="/admin/login"
-      backLabel="Back to sign in"
+      backLabel="Back to sign in "
     >
       <Suspense
         fallback={

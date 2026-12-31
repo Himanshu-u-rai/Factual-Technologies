@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useRef } from "react";
-import Link from "next/link";
 import Image from "next/image";
 import {
   motion,
@@ -118,7 +117,7 @@ function CaseStudyCard({
 
   return (
     <article
-      className={`bg-white text-slate-950 rounded-[28px] border border-white/15 shadow-[0_32px_80px_-24px_rgba(0,0,0,0.8)] grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] p-3 gap-0 lg:gap-8 xl:gap-10 overflow-hidden ${
+      className={`bg-white text-slate-950 rounded-2xl border border-white/15 shadow-2xl grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)] p-3 gap-0 lg:gap-8 xl:gap-10 overflow-hidden ${
         fillHeight ? "h-full" : ""
       }`}
     >
@@ -135,7 +134,7 @@ function CaseStudyCard({
       <div className="lg:col-span-6 min-h-0 p-4 sm:p-5 xl:p-6 flex flex-col justify-between gap-3">
         <div className="space-y-2.5 sm:space-y-3">
           <div
-            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center shrink-0 shadow-[0_12px_24px_-10px_rgba(15,23,42,0.35)]"
+            className="w-10 h-10 sm:w-11 sm:h-11 rounded-full text-white flex items-center justify-center shrink-0"
             style={{ backgroundColor: meta.accent }}
             aria-hidden="true"
           >

@@ -45,61 +45,60 @@ import {
 } from "lucide-react";
 import {
   DEFAULT_APPROACH,
-  DEFAULT_BOX_GRID,
+  DEFAULT_BACK_TO_TOP,
+  DEFAULT_CLIENTS_SECTION,
+  DEFAULT_FOOTER,
+  DEFAULT_NAVBAR,
   DEFAULT_DEPTH_CAROUSEL,
   DEFAULT_DRIFT_WALL,
   DEFAULT_ENGAGEMENT_BENEFITS,
   DEFAULT_FAQ_INTRO,
   DEFAULT_DESIGN_GALLERY,
+  DEFAULT_HERO_BG,
   DEFAULT_LATEST_INSIGHTS,
   DEFAULT_MANIFESTO,
-  DEFAULT_PRELOADER,
   DEFAULT_SCROLL_STACK,
   DEFAULT_TESTIMONIALS_SECTION,
   DEFAULT_WORKFLOW_STAGE,
-  DEFAULT_WORK_CARD,
   DEFAULT_WORK_SECTION,
   useSiteContent,
   ServiceContent,
   ProjectContent,
   FAQContent,
-  BoxGridConfig,
+  BackToTopConfig,
+  ClientsMarqueeConfig,
+  FooterConfig,
+  NavbarConfig,
   DepthCarouselConfig,
   DesignGalleryConfig,
   DriftWallConfig,
-  PreloaderConfig,
   ScrollStackConfig,
-  TiltedCardConfig,
   ProcessStepContent,
   AboutValueContent,
-  WaveAnimationConfig,
   SiteSnapshot,
 } from "@/lib/site-store";
-import MorphingWaveAnimation, { SHAPES } from "@/components/animations/MorphingWaveAnimation";
 import LegalComplianceEditor from "@/components/admin/LegalComplianceEditor";
-import BoxGridCustomizer from "@/components/admin/BoxGridCustomizer";
+import FooterCustomizer from "@/components/admin/FooterCustomizer";
+import NavbarCustomizer from "@/components/admin/NavbarCustomizer";
+import HeroBgCustomizer from "@/components/admin/HeroBgCustomizer";
 import DepthCarouselCustomizer from "@/components/admin/DepthCarouselCustomizer";
 import DriftWallCustomizer from "@/components/admin/DriftWallCustomizer";
-import PreloaderCustomizer from "@/components/admin/PreloaderCustomizer";
 import DesignGalleryCustomizer from "@/components/admin/DesignGalleryCustomizer";
 import ImageUploadButton from "@/components/admin/ImageUploadButton";
+import { ProductsEditor, ServicePillarsEditor } from "@/components/admin/CatalogCrudEditors";
 import HomeExperienceEditors, {
+  type HomeExperienceSectionKey,
   TestimonialsSectionSettings,
 } from "@/components/admin/HomeExperienceEditors";
+import {
+  ADMIN_GROUPS,
+  type AdminTabId,
+  getAdminNavEntry,
+  resolveAdminTab,
+} from "@/lib/admin-nav";
 import ScrollStackCustomizer from "@/components/admin/ScrollStackCustomizer";
-import TiltedCardCustomizer from "@/components/admin/TiltedCardCustomizer";
 
-type ActiveTab =
-  | "hero"
-  | "home_sections"
-  | "services_page"
-  | "work_page"
-  | "about_page"
-  | "contact_page"
-  | "site_meta"
-  | "legal_compliance"
-  | "messages"
-  | "backup_restore";
+type ActiveTab = AdminTabId;
 
 let clientItemSeq = 0;
 
@@ -113,14 +112,16 @@ export default function AdminWebsiteControllerPage() {
     content,
     isLoaded,
     snapshots,
+    saveStatus,
+    saveError,
+    clearSaveError,
     updateHero,
     updateServices,
     addService,
     deleteService,
     updateServicesPage,
-    addStrategicPillar,
-    updateStrategicPillar,
-    deleteStrategicPillar,
+    updateServicePillars,
+    updateProducts,
     addProcessStep,
     deleteProcessStep,
     updateServiceMetrics,
@@ -148,9 +149,10 @@ export default function AdminWebsiteControllerPage() {
     updateDepthCarousel,
     updateScrollStack,
     updateDriftWall,
-    updateBoxGrid,
-    updateWorkCard,
-    updatePreloader,
+    updateClientsSection,
+    updateFooter,
+    updateBackToTop,
+    updateNavbar,
     updateManifesto,
     updateApproach,
     updateWorkflowStage,
@@ -189,9 +191,9 @@ export default function AdminWebsiteControllerPage() {
   type CmsModalState =
     | { kind: "closed" }
     | { kind: "preview" }
-    | { kind: "import"; jsonText: string; error: string | null }
+    | { kind: "import "; jsonText: string; error: string | null }
     | { kind: "add_testimonial" }
-    | { kind: "confirm_delete"; title: string; description: string; onConfirm: () => void };
+    | { kind: "confirm_delete"; title: string; description: string; confirmLabel?: string; onConfirm: () => void };
 
   const [modalState, setModalState] = useState<CmsModalState>({ kind: "closed" });
 
@@ -210,7 +212,7 @@ export default function AdminWebsiteControllerPage() {
   });
 
   // Device Preview Emulator Mode
-  const [previewDevice, setPreviewDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
+  const [previewDevice, setPreviewDevice] = useState<"desktop" |"tablet" |"mobile">("desktop");
 
   // Snapshot Creation & File Upload Ref
   const [newSnapshotName, setNewSnapshotName] = useState("");
@@ -218,7 +220,7 @@ export default function AdminWebsiteControllerPage() {
   const fileReadTokenRef = useRef(0);
 
   const showPreviewModal = modalState.kind === "preview";
-  const showImportModal = modalState.kind === "import";
+  const showImportModal = modalState.kind === "import ";
   const showAddTestimonialModal = modalState.kind === "add_testimonial";
   const deleteConfirm =
     modalState.kind === "confirm_delete"
@@ -226,6 +228,7 @@ export default function AdminWebsiteControllerPage() {
           isOpen: true,
           title: modalState.title,
           description: modalState.description,
+          confirmLabel: modalState.confirmLabel,
           onConfirm: modalState.onConfirm,
         }
       : null;
@@ -235,12 +238,18 @@ export default function AdminWebsiteControllerPage() {
     setModalState({ kind: "closed" });
   }, []);
 
-  const requestDelete = (title: string, description: string, onConfirm: () => void) => {
+  const requestDelete = (
+    title: string,
+    description: string,
+    onConfirm: () => void,
+    confirmLabel?: string
+  ) => {
     fileReadTokenRef.current += 1;
     setModalState({
       kind: "confirm_delete",
       title,
       description,
+      confirmLabel,
       onConfirm: () => {
         onConfirm();
         setModalState({ kind: "closed" });
@@ -251,34 +260,21 @@ export default function AdminWebsiteControllerPage() {
   // Tab Sync with URL search params
   useEffect(() => {
     if (typeof window === "undefined") return;
-    document.title = "Website Controller & CMS | Factual Console";
+    document.title ="Website Controller & CMS | Factual Console";
 
     const checkTab = () => {
       const params = new URLSearchParams(window.location.search);
-      const tab = params.get("tab") as ActiveTab | null;
-      if (
-        tab &&
-        [
-          "hero",
-          "home_sections",
-          "services_page",
-          "work_page",
-          "about_page",
-          "contact_page",
-          "site_meta",
-          "legal_compliance",
-          "messages",
-          "backup_restore",
-        ].includes(tab)
-      ) {
-        setActiveTab(tab);
+      const resolved = resolveAdminTab(params.get("tab"));
+      if (resolved) {
+        setActiveTab(resolved);
       }
     };
 
     const handleTabEvent = (e: Event) => {
-      const ce = e as CustomEvent<{ tab?: ActiveTab }>;
-      if (ce.detail?.tab) {
-        setActiveTab(ce.detail.tab);
+      const ce = e as CustomEvent<{ tab?: string }>;
+      const resolved = resolveAdminTab(ce.detail?.tab);
+      if (resolved) {
+        setActiveTab(resolved);
       }
     };
 
@@ -307,7 +303,7 @@ export default function AdminWebsiteControllerPage() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.set("tab", tab);
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState({},"", url.toString());
       window.dispatchEvent(new CustomEvent("admin-tab-change", { detail: { tab } }));
     }
   };
@@ -317,26 +313,13 @@ export default function AdminWebsiteControllerPage() {
   const testimonials = content.testimonials || [];
   const ctaBanner = content.ctaBanner || {
     badge: "Enterprise Engagement",
-    title: "Ready to Engineer Your Next Competitive Advantage?",
+    title: "Ready to Engineer Your Next Competitive Advantage? ",
     subtitle:
-      "Partner with Factual Technologies to build resilient software, operationalize enterprise AI, and modernize distributed systems designed for the next decade.",
+"Partner with Factual Technologies to build resilient software, operationalize enterprise AI, and modernize distributed systems designed for the next decade.",
     buttonText: "Schedule a Consultation",
     buttonHref: "/contact",
     secondaryCtaText: "Explore Our Work",
     secondaryCtaHref: "/work",
-  };
-  const waveConfig = hero.waveConfig || {
-    enabled: true,
-    activeShape: "sphere",
-    autoMorph: true,
-    ringCount: 22,
-    baseRadius: 215,
-    focalLength: 680,
-    waveSpeed: 1.1,
-    waveAmplitude: 1.0,
-    autoRotateSpeed: 0.0045,
-    wireframeTheme: "graphite" as const,
-    strokeWidth: 1.55,
   };
 
   const services = content.services || [];
@@ -381,9 +364,10 @@ export default function AdminWebsiteControllerPage() {
   const depthCarousel = content.depthCarousel || DEFAULT_DEPTH_CAROUSEL;
   const scrollStack = content.scrollStack || DEFAULT_SCROLL_STACK;
   const driftWall = content.driftWall || DEFAULT_DRIFT_WALL;
-  const boxGrid = content.boxGrid ?? DEFAULT_BOX_GRID;
-  const workCard = content.workCard ?? DEFAULT_WORK_CARD;
-  const preloader = content.preloader ?? DEFAULT_PRELOADER;
+  const clientsSection = content.clientsSection ?? DEFAULT_CLIENTS_SECTION;
+  const footerCfg = content.footer ?? DEFAULT_FOOTER;
+  const backToTopCfg = content.backToTop ?? DEFAULT_BACK_TO_TOP;
+  const navbar = content.navbar ?? DEFAULT_NAVBAR;
   const manifesto = content.manifesto || DEFAULT_MANIFESTO;
   const approach = content.approach || DEFAULT_APPROACH;
   const workflowStage = content.workflowStage || DEFAULT_WORKFLOW_STAGE;
@@ -397,125 +381,8 @@ export default function AdminWebsiteControllerPage() {
   const meta = content.meta;
   const messages = content.messages || [];
 
-  // Controllers catalog for page selector dropdown
-  interface PageControllerOption {
-    id: ActiveTab;
-    title: string;
-    category: "Homepage Sections" | "Core Subpages" | "Site Systems & Ingestion";
-    route: string;
-    liveUrl: string;
-    description: string;
-    icon: React.ComponentType<{ className?: string }>;
-    badge?: string | null;
-  }
-
-  const pageControllers: PageControllerOption[] = useMemo(() => [
-    {
-      id: "hero",
-      title: "Hero & 3D Wave Engine",
-      category: "Homepage Sections",
-      route: "/ (Top Fold)",
-      liveUrl: "/",
-      description: "Headline, typewriter looping phrases, CTAs, and 12-geometry 3D wave engine",
-      icon: Sliders,
-      badge: null,
-    },
-    {
-      id: "home_sections",
-      title: "Homepage Sections & DriftWall",
-      category: "Homepage Sections",
-      route: "/ (Body)",
-      liveUrl: "/",
-      description: "Engineering Services ScrollStack, Software Products DepthCarousel, Tech Stack DriftWall, logos, and testimonials",
-      icon: BarChart3,
-      badge: null,
-    },
-    {
-      id: "services_page",
-      title: "Services & Capabilities (/services)",
-      category: "Core Subpages",
-      route: "/services",
-      liveUrl: "/services",
-      description: "Engineering pillars, SLA reliability benchmarks, architecture steps, and FAQs",
-      icon: Briefcase,
-      badge: null,
-    },
-    {
-      id: "work_page",
-      title: "Work & Case Studies (/work)",
-      category: "Core Subpages",
-      route: "/work",
-      liveUrl: "/work",
-      description: "Portfolio hero headline, domain categorization, and featured case studies showcase",
-      icon: Layers,
-      badge: `${projects.length} Studies`,
-    },
-    {
-      id: "about_page",
-      title: "About & Engineering Vision (/about)",
-      category: "Core Subpages",
-      route: "/about",
-      liveUrl: "/about",
-      description: "Founding conviction manifesto, institutional principles, and core value cards",
-      icon: Compass,
-      badge: null,
-    },
-    {
-      id: "contact_page",
-      title: "Contact & Intake (/contact)",
-      category: "Core Subpages",
-      route: "/contact",
-      liveUrl: "/contact",
-      description: "Office locations, direct engineering emails, phone, response time SLAs, and FAQs",
-      icon: Phone,
-      badge: null,
-    },
-    {
-      id: "site_meta",
-      title: "Global Layout & Banner",
-      category: "Site Systems & Ingestion",
-      route: "Site-Wide",
-      liveUrl: "/",
-      description: "Bottom enterprise engagement CTA banner, headline, and site metadata",
-      icon: Globe,
-      badge: null,
-    },
-    {
-      id: "legal_compliance",
-      title: "Legal, Privacy & Terms (India DPDP)",
-      category: "Site Systems & Ingestion",
-      route: "/privacy & /terms",
-      liveUrl: "/privacy",
-      description: "DPDP consent banner, policy version, grievance officer, data schedule, and consent logs",
-      icon: ShieldCheck,
-      badge: `v${content.legal?.policyVersion || "2026.1"}`,
-    },
-    {
-      id: "messages",
-      title: "Inbound Messages & Leads",
-      category: "Site Systems & Ingestion",
-      route: "/contact (Intake)",
-      liveUrl: "/contact",
-      description: "Real-time client proposals, unread badge alerts, and direct contact triage",
-      icon: Mail,
-      badge: messages.filter((m) => !m.read).length > 0
-        ? `${messages.filter((m) => !m.read).length} unread`
-        : `${messages.length} total`,
-    },
-    {
-      id: "backup_restore",
-      title: "Snapshots & Disaster Recovery",
-      category: "Site Systems & Ingestion",
-      route: "System Store",
-      liveUrl: "/",
-      description: "Point-in-time state snapshots, 1-click instant rollbacks, and JSON backups",
-      icon: History,
-      badge: `${snapshots.length} saved`,
-    },
-  ], [projects.length, messages, snapshots.length, content.legal?.policyVersion]);
-
-  const activeController = pageControllers.find((c) => c.id === activeTab) || pageControllers[0];
-  const ActiveControllerIcon = activeController.icon;
+  const activeEntry = getAdminNavEntry(activeTab);
+  const activeGroupLabel = ADMIN_GROUPS.find((g) => g.id === activeEntry.group)?.label ?? "Console";
 
   const showToast = (msg: string) => {
     if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
@@ -530,18 +397,9 @@ export default function AdminWebsiteControllerPage() {
       () => {
         resetDefaults();
         showToast("All website pages restored to default baseline. Safety backup created.");
-      }
+      },
+      "Reset Baseline"
     );
-  };
-
-  // Helper for updating wave config
-  const handleUpdateWave = (updates: Partial<WaveAnimationConfig>) => {
-    const nextConfig: WaveAnimationConfig = {
-      ...waveConfig,
-      ...updates,
-    };
-    updateHero({ waveConfig: nextConfig });
-    showToast("3D Wave parameter updated.");
   };
 
   const handleUpdateDepthCarousel = (updates: Partial<DepthCarouselConfig>) => {
@@ -574,39 +432,49 @@ export default function AdminWebsiteControllerPage() {
     showToast("DriftWall restored to default settings.");
   };
 
-  const handleUpdateBoxGrid = (updates: Partial<BoxGridConfig>) => {
-    updateBoxGrid(updates);
-    showToast("Global BoxGrid background updated.");
+  const handleUpdateNavbar = (updates: Partial<NavbarConfig>) => {
+    updateNavbar(updates);
+    showToast("Navbar setting updated.");
   };
 
-  const handleResetBoxGrid = () => {
-    updateBoxGrid(DEFAULT_BOX_GRID);
-    showToast("Global BoxGrid background restored to default settings.");
+  const handleResetNavbar = () => {
+    updateNavbar(DEFAULT_NAVBAR);
+    showToast("Navbar restored to default settings.");
   };
 
-  const handleUpdateWorkCard = (updates: Partial<TiltedCardConfig>) => {
-    updateWorkCard(updates);
-    showToast("Work TiltedCard setting updated.");
+  const handleUpdateClientsSection = (updates: Partial<ClientsMarqueeConfig>) => {
+    updateClientsSection(updates);
+    showToast("Marquee setting updated.");
   };
 
-  const handleResetWorkCard = () => {
-    updateWorkCard(DEFAULT_WORK_CARD);
-    showToast("Work TiltedCard restored to default settings.");
+  const handleResetClientsSection = () => {
+    updateClientsSection(DEFAULT_CLIENTS_SECTION);
+    showToast("Marquee settings restored to defaults.");
   };
 
-  const handleUpdatePreloader = (updates: Partial<PreloaderConfig>) => {
-    updatePreloader(updates);
-    showToast("Site Preloader setting updated.");
+  const handleUpdateFooter = (updates: Partial<FooterConfig>) => {
+    updateFooter(updates);
+    showToast("Footer setting updated.");
   };
 
-  const handleResetPreloader = () => {
-    updatePreloader(DEFAULT_PRELOADER);
-    showToast("Site Preloader restored to default settings.");
+  const handleResetFooter = () => {
+    updateFooter(DEFAULT_FOOTER);
+    showToast("Footer settings restored to defaults.");
+  };
+
+  const handleUpdateBackToTop = (updates: Partial<BackToTopConfig>) => {
+    updateBackToTop(updates);
+    showToast("Back-to-top button updated.");
+  };
+
+  const handleResetBackToTop = () => {
+    updateBackToTop(DEFAULT_BACK_TO_TOP);
+    showToast("Back-to-top button restored to defaults.");
   };
 
   // Rotating phrases helpers
   const handleAddPhrase = () => {
-    const newPhrases = [...hero.rotatingPhrases, "autonomous workflows"];
+    const newPhrases = [...hero.rotatingPhrases,"autonomous workflows"];
     updateHero({ rotatingPhrases: newPhrases });
     showToast("Rotating phrase added.");
   };
@@ -646,7 +514,7 @@ export default function AdminWebsiteControllerPage() {
       title: "New Engineering Capability",
       description: "Enterprise system design, architecture review, and hardened delivery pipeline.",
       icon: "Code",
-      capabilities: ["Architectural Specification", "Production CI/CD", "Automated Testing"],
+      capabilities: ["Architectural Specification","Production CI/CD","Automated Testing"],
       enabled: true,
     });
     showToast("New service capability pillar added.");
@@ -675,29 +543,13 @@ export default function AdminWebsiteControllerPage() {
     showToast("Delivery milestone removed.");
   };
 
-  // Strategic Pillars helpers
-  const handleAddStrategicPillar = () => {
-    addStrategicPillar({
-      title: "New Strategic Capability",
-      description: "Engineered outcome driving measurable enterprise velocity and technical leverage.",
-      icon: "Rocket",
-      bullet: "Deterministic verification and automated guardrails",
-    });
-    showToast("New strategic pillar added.");
-  };
-
-  const handleDeleteStrategicPillar = (id: string) => {
-    deleteStrategicPillar(id);
-    showToast("Strategic pillar removed.");
-  };
-
   // Services Metrics helpers
-  const handleUpdateServiceMetric = (id: string, field: "value" | "label", val: string) => {
+  const handleUpdateServiceMetric = (id: string, field: "value" |"label", val: string) => {
     const current = sp.metrics && sp.metrics.length > 0 ? sp.metrics : [
-      { id: "sm-1", value: sp.slaMetric || "Bi-weekly", label: sp.slaLabel || "Release cadence" },
-      { id: "sm-2", value: "Direct", label: "Senior engineering" },
-      { id: "sm-3", value: "Full IP", label: "Source ownership" },
-      { id: "sm-4", value: "Weekly", label: "Architecture review" },
+      { id: "sm-1", value: "2 weeks", label: "Discovery & proof of concept" },
+      { id: "sm-2", value: "Bi-weekly", label: "Production release cadence" },
+      { id: "sm-3", value: "100% IP", label: "Authored in your repository" },
+      { id: "sm-4", value: "Zero lock-in", label: "Standard containers & IaC" },
     ];
     const updated = current.map((m) => (m.id === id ? { ...m, [field]: val } : m));
     updateServiceMetrics(updated);
@@ -747,12 +599,8 @@ export default function AdminWebsiteControllerPage() {
 
   // Navigation Links helpers
   const handleAddNavLink = () => {
-    const label = prompt("Enter navigation link label (e.g. Careers, Blog):");
-    if (label && label.trim()) {
-      const href = prompt("Enter link URL (e.g. /careers, /blog):") || `/${label.toLowerCase()}`;
-      addNavLink({ label: label.trim(), href: href.trim() });
-      showToast(`Added navigation link '${label.trim()}'.`);
-    }
+    addNavLink({ label: "New Link", href: "/new-page" });
+    showToast("Navigation link slot added. Edit label and URL inline.");
   };
 
   const handleDeleteNavLink = (id: string) => {
@@ -771,7 +619,7 @@ export default function AdminWebsiteControllerPage() {
     showToast("Procurement FAQ added.");
   };
 
-  const handleUpdateServiceFaq = (id: string, field: "q" | "a", val: string) => {
+  const handleUpdateServiceFaq = (id: string, field: "q" |"a", val: string) => {
     const updatedFaqs = (sp.faqs || []).map((faq) =>
       faq.id === id ? { ...faq, [field]: val } : faq
     );
@@ -805,7 +653,7 @@ export default function AdminWebsiteControllerPage() {
       category: "ai",
       metrics: "In production",
       description: "Software engagement focused on reliability, clean architecture, and maintainable delivery.",
-      tags: ["TypeScript", "Next.js", "PostgreSQL"],
+      tags: ["TypeScript","Next.js","PostgreSQL"],
       image: "/projects/regulatory-search.jpg",
       featuredOnHome: false,
     };
@@ -815,7 +663,7 @@ export default function AdminWebsiteControllerPage() {
 
   const handleDeleteProject = (id: string, title?: string) => {
     requestDelete(
-      "Delete Case Study",
+                          "Delete Case Study",
       `Are you sure you want to remove "${title || "this case study"}" from portfolio? This action cannot be undone.`,
       () => {
         updateProjects(projects.filter((p) => p.id !== id));
@@ -825,7 +673,7 @@ export default function AdminWebsiteControllerPage() {
   };
 
   // About Values helpers
-  const handleUpdateAboutValue = (id: string, field: "title" | "description", val: string) => {
+  const handleUpdateAboutValue = (id: string, field: "title" |"description", val: string) => {
     const updatedValues = (aboutPage.values || []).map((v) =>
       v.id === id ? { ...v, [field]: val } : v
     );
@@ -843,7 +691,7 @@ export default function AdminWebsiteControllerPage() {
   // Contact FAQ helpers
   const handleAddContactFaq = () => {
     addContactFaq({
-      q: "What is your typical discovery timeline?",
+      q: "What is your typical discovery timeline? ",
       a: "Our principal architects schedule discovery sessions within 24 to 48 hours of initial intake.",
     });
     showToast("Contact FAQ added.");
@@ -851,17 +699,46 @@ export default function AdminWebsiteControllerPage() {
 
   // Clients helpers
   const handleAddClient = () => {
-    const next = prompt("Enter client company name:");
-    if (next && next.trim()) {
-      updateClients([...clients, next.trim()]);
-      showToast(`Added '${next.trim()}' to client marquee.`);
-    }
+    updateClients([...clients, "New Partner"]);
+    showToast("Client slot added. Edit the name inline.");
+  };
+
+  const handleUpdateClient = (idx: number, val: string) => {
+    const updated = clients.map((c, i) => (i === idx ? val : c));
+    updateClients(updated);
   };
 
   const handleRemoveClient = (idx: number) => {
     const updated = clients.filter((_, i) => i !== idx);
     updateClients(updated);
     showToast("Removed client company.");
+  };
+
+  // CTA banner highlights helpers (mirror CTABanner.tsx defaults when unset)
+  const DEFAULT_CTA_HIGHLIGHTS = [
+    "Code authored in your repository",
+    "Direct access to senior engineers",
+    "Weekly staging builds",
+  ];
+  const ctaHighlights =
+    ctaBanner.highlights !== undefined ? ctaBanner.highlights : DEFAULT_CTA_HIGHLIGHTS;
+
+  const handleAddCtaHighlight = () => {
+    updateCtaBanner({ highlights: [...ctaHighlights, "New guarantee"] });
+    showToast("CTA highlight added.");
+  };
+
+  const handleUpdateCtaHighlight = (idx: number, val: string) => {
+    updateCtaBanner({
+      highlights: ctaHighlights.map((item, i) => (i === idx ? val : item)),
+    });
+  };
+
+  const handleRemoveCtaHighlight = (idx: number) => {
+    updateCtaBanner({
+      highlights: ctaHighlights.filter((_, i) => i !== idx),
+    });
+    showToast("CTA highlight removed.");
   };
 
   // Snapshot & Backup Handlers
@@ -883,7 +760,8 @@ export default function AdminWebsiteControllerPage() {
         } else {
           showToast("Failed to restore snapshot.");
         }
-      }
+      },
+      "Restore Snapshot"
     );
   };
 
@@ -903,27 +781,27 @@ export default function AdminWebsiteControllerPage() {
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    e.target.value = "";
+    e.target.value ="";
     if (!file) return;
     const readToken = ++fileReadTokenRef.current;
     const reader = new FileReader();
     reader.onload = (event) => {
       if (fileReadTokenRef.current !== readToken) return;
       const text = (event.target?.result as string) || "";
-      setModalState({ kind: "import", jsonText: text, error: null });
+      setModalState({ kind: "import ", jsonText: text, error: null });
     };
     reader.readAsText(file);
   };
 
   const handleExecuteImport = () => {
-    if (modalState.kind !== "import" || !modalState.jsonText.trim()) return;
+    if (modalState.kind !== "import " || !modalState.jsonText.trim()) return;
     const res = importBackupJSON(modalState.jsonText);
     if (res.success) {
       setModalState({ kind: "closed" });
       showToast("Site backup imported and activated successfully.");
     } else {
       setModalState({
-        kind: "import",
+        kind: "import ",
         jsonText: modalState.jsonText,
         error: res.error || "Invalid backup JSON format.",
       });
@@ -953,21 +831,25 @@ export default function AdminWebsiteControllerPage() {
       {/* Top Header */}
       <SpotlightCard className="p-5 sm:p-6">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
-              {activeController.title}
+          <div className="space-y-1">
+            <p className="text-xs font-medium text-slate-500">
+              {activeGroupLabel}{activeEntry.order ? ` · Section ${activeEntry.order}` : ""} · {activeEntry.route}
+            </p>
+            <h1 className="text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight font-display">
+              {activeEntry.label}
             </h1>
+            <p className="text-sm text-slate-600">{activeEntry.description}</p>
           </div>
 
           {/* Action Buttons */}
           <div className="flex items-center gap-2 shrink-0 flex-wrap">
             <Button
-              href={activeController.liveUrl}
+              href={activeEntry.liveUrl}
               target="_blank"
               rel="noopener noreferrer"
               variant="outline"
               size="sm"
-              title={`Open live route ${activeController.liveUrl} in new tab`}
+              title={`Open live route ${activeEntry.liveUrl} in new tab`}
               icon={<ExternalLink className="w-3.5 h-3.5 text-slate-400" />}
             >
               Live Route
@@ -1009,17 +891,87 @@ export default function AdminWebsiteControllerPage() {
         </div>
       </SpotlightCard>
 
+      {saveError && (
+        <div
+          role="alert"
+          className="rounded-xl border border-rose-300 bg-rose-50 px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-sm text-rose-900"
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span className="font-medium">{saveError}</span>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            {saveError.includes("Session expired") && (
+              <a
+                href={`/admin/login?tab=${encodeURIComponent(activeTab)}&reason=unauthenticated`}
+                className="min-h-[34px] px-3 py-1 rounded-lg bg-rose-700 hover:bg-rose-800 text-white text-xs font-semibold inline-flex items-center"
+              >
+                Sign in again
+              </a>
+            )}
+            <button
+              type="button"
+              onClick={clearSaveError}
+              className="min-h-[34px] px-2.5 py-1 rounded-lg border border-rose-200 bg-white hover:bg-rose-100 text-xs font-medium text-rose-800 cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+        </div>
+      )}
+
+      {saveStatus === "saving" && !saveError && (
+        <div aria-live="polite" className="text-xs text-slate-500 px-1 -my-3">
+          Saving changes...
+        </div>
+      )}
+
       {/* TAB 1: HERO & 3D WAVE CONTROLLER */}
       {activeTab === "hero" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* Hero Content Card */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-8">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-base font-bold text-slate-950">Hero Copy &amp; CTAs</h2>
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-8">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-950">Hero Copy &amp; CTAs</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Hide the hero without deleting copy, or edit the eyebrow, rotating headline, and buttons.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-pressed={hero.enabled !== false}
+                onClick={() => {
+                  const next = hero.enabled === false;
+                  updateHero({ enabled: next });
+                  showToast(`Hero section ${next ? "shown" : "hidden"}.`);
+                }}
+                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+                  hero.enabled !== false
+                    ? "bg-slate-950 text-white border-slate-950"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                {hero.enabled !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{hero.enabled !== false ? "Section Shown" : "Section Hidden"}</span>
+              </button>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
+                Optional Eyebrow Label
+              </label>
+              <input
+                type="text"
+                value={hero.eyebrow || ""}
+                onChange={(e) => updateHero({ eyebrow: e.target.value })}
+                className="w-full min-h-[42px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                placeholder="Leave blank to hide eyebrow"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700">
                 Main Headline Fixed Prefix
               </label>
               <input
@@ -1035,7 +987,7 @@ export default function AdminWebsiteControllerPage() {
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+                  <label className="text-xs font-semibold text-slate-700">
                     Rotating Phrases
                   </label>
                 </div>
@@ -1064,7 +1016,7 @@ export default function AdminWebsiteControllerPage() {
                         type="button"
                         onClick={() =>
                           requestDelete(
-                            "Delete Rotating Phrase",
+                          "Delete Rotating Phrase",
                             `Are you sure you want to remove phrase "${phrase}"?`,
                             () => handleRemovePhrase(idx)
                           )
@@ -1082,7 +1034,7 @@ export default function AdminWebsiteControllerPage() {
 
             {/* Hero Subtitle */}
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Description Paragraph
               </label>
               <textarea
@@ -1095,8 +1047,8 @@ export default function AdminWebsiteControllerPage() {
 
             {/* CTA Buttons */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-2">
-              <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="text-xs font-bold text-slate-900 uppercase">Primary CTA Button</span>
+              <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-xs font-semibold text-slate-900">Primary CTA Button</span>
                 <div className="space-y-2">
                   <input
                     type="text"
@@ -1115,8 +1067,8 @@ export default function AdminWebsiteControllerPage() {
                 </div>
               </div>
 
-              <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                <span className="text-xs font-bold text-slate-900 uppercase">Secondary CTA Button</span>
+              <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <span className="text-xs font-semibold text-slate-900">Secondary CTA Button</span>
                 <div className="space-y-2">
                   <input
                     type="text"
@@ -1137,318 +1089,55 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
 
-          {/* 3D WAVE ENGINE */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-8">
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-base font-bold text-slate-950">
-                  3D Wave Animation
-                </h2>
-              </div>
-
-              <div className="flex items-center gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !hero.showWaveAnimation;
-                    updateHero({ showWaveAnimation: next });
-                    showToast(`Wave visibility ${next ? "enabled" : "hidden"}`);
-                  }}
-                  className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                    hero.showWaveAnimation
-                      ? "bg-blue-600 text-white shadow-xs"
-                      : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
-                >
-                  {hero.showWaveAnimation ? "Hero Wave Active" : "Wave Hidden"}
-                </button>
-              </div>
-            </div>
-
-            {/* Split Grid: Left = Sliders & Controls, Right = Live Interactive Wave Stage */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* Left Column: Shape Selector & Sliders */}
-              <div className="lg:col-span-7 space-y-6">
-                {/* 1. All 12 Procedural Shapes Selector */}
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                      Active Shape Target (12 Procedural Geometries)
-                    </label>
-                    <span className="text-xs text-blue-700 font-semibold uppercase">
-                      Current: {waveConfig.activeShape}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                    {SHAPES.map((sh) => {
-                      const isSelected = waveConfig.activeShape === sh.id;
-                      return (
-                        <button
-                          key={sh.id}
-                          type="button"
-                          onClick={() => handleUpdateWave({ activeShape: sh.id })}
-                          className={`min-h-[44px] px-3 py-2 rounded-xl text-xs font-medium text-left border transition-all flex items-center justify-between cursor-pointer ${
-                            isSelected
-                              ? "bg-slate-900 text-white border-slate-900 shadow-sm"
-                              : "bg-slate-50 text-slate-700 border-slate-200 hover:border-slate-300 hover:bg-slate-100"
-                          }`}
-                        >
-                          <span className="truncate">{sh.shortName}</span>
-                          {isSelected && <Check className="w-3.5 h-3.5 text-blue-400 shrink-0 ml-1" />}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-
-                {/* 2. Theme Selector & Auto-Morph Toggle */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
-                    <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
-                      Wireframe Color Theme
-                    </label>
-                    <select
-                      value={waveConfig.wireframeTheme || "graphite"}
-                      onChange={(e) =>
-                        handleUpdateWave({
-                          wireframeTheme: e.target.value as "graphite" | "silver" | "blue" | "dark",
-                        })
-                      }
-                      className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm bg-white text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer"
-                    >
-                      <option value="graphite">Slate Graphite (Technical)</option>
-                      <option value="silver">Architectural Silver (Mist)</option>
-                      <option value="blue">Electric Blue (Cyber High-Tech)</option>
-                      <option value="dark">Obsidian Dark (Deep Contrast)</option>
-                    </select>
-                  </div>
-
-                  <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2 flex flex-col justify-between">
-                    <div>
-                      <span className="text-xs font-semibold text-slate-700 uppercase tracking-wide block">
-                        Harmonic Auto-Morph
-                      </span>
-                      <p className="text-[11px] text-slate-500 mt-0.5">
-                        Seamlessly morphs to next shape at each wave cycle.
-                      </p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleUpdateWave({ autoMorph: !waveConfig.autoMorph })}
-                      className={`min-h-[40px] w-full px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
-                        waveConfig.autoMorph
-                          ? "bg-slate-900 text-white"
-                          : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
-                      }`}
-                    >
-                      {waveConfig.autoMorph ? "Auto-Morph Cycle ON" : "Hold Static Shape"}
-                    </button>
-                  </div>
-                </div>
-
-                {/* 3. Range Sliders for Physics & Geometry */}
-                <div className="space-y-5 pt-2">
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wider border-b border-slate-100 pb-2">
-                    Harmonic Animation Parameters
-                  </h3>
-
-                  {/* Wave Speed */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Wave Speed (Cycle Frequency)</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {waveConfig.waveSpeed.toFixed(2)}x
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.2"
-                      max="2.5"
-                      step="0.05"
-                      value={waveConfig.waveSpeed}
-                      onChange={(e) => handleUpdateWave({ waveSpeed: parseFloat(e.target.value) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>0.2x (Subtle slow)</span>
-                      <span>1.1x (Baseline)</span>
-                      <span>2.5x (Fast ripple)</span>
-                    </div>
-                  </div>
-
-                  {/* Wave Amplitude */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Wave Pulse Amplitude</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {waveConfig.waveAmplitude.toFixed(2)}x
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.2"
-                      max="2.5"
-                      step="0.05"
-                      value={waveConfig.waveAmplitude}
-                      onChange={(e) => handleUpdateWave({ waveAmplitude: parseFloat(e.target.value) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>0.2x (Calm)</span>
-                      <span>1.0x (Standard)</span>
-                      <span>2.5x (Deep swell)</span>
-                    </div>
-                  </div>
-
-                  {/* Ring Count */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Ring Count (Geometric Density)</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {waveConfig.ringCount} Rings
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="14"
-                      max="32"
-                      step="1"
-                      value={waveConfig.ringCount}
-                      onChange={(e) => handleUpdateWave({ ringCount: parseInt(e.target.value, 10) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>14 (Airy)</span>
-                      <span>22 (Standard)</span>
-                      <span>32 (Dense wireframe)</span>
-                    </div>
-                  </div>
-
-                  {/* Base Radius */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Base Radius (Scale in Stage)</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {waveConfig.baseRadius}px
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="160"
-                      max="260"
-                      step="5"
-                      value={waveConfig.baseRadius}
-                      onChange={(e) => handleUpdateWave({ baseRadius: parseInt(e.target.value, 10) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>160px (Compact)</span>
-                      <span>215px (Default)</span>
-                      <span>260px (Max Stage)</span>
-                    </div>
-                  </div>
-
-                  {/* Auto-Rotate Speed */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Auto-Rotate Speed (Idle Gyroscope)</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {(waveConfig.autoRotateSpeed * 1000).toFixed(1)} mrad/s
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.0"
-                      max="0.012"
-                      step="0.0005"
-                      value={waveConfig.autoRotateSpeed}
-                      onChange={(e) => handleUpdateWave({ autoRotateSpeed: parseFloat(e.target.value) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-xs text-slate-500">
-                      <span>0.0 (Locked)</span>
-                      <span>0.0045 (Serene)</span>
-                      <span>0.012 (Rapid)</span>
-                    </div>
-                  </div>
-
-                  {/* Wireframe Stroke Width */}
-                  <div className="space-y-1">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-slate-700">Wireframe Hairline Stroke Width</span>
-                      <span className="tabular-nums font-semibold text-slate-700 bg-slate-100 px-2 py-0.5 rounded">
-                        {waveConfig.strokeWidth.toFixed(2)}px
-                      </span>
-                    </div>
-                    <input
-                      type="range"
-                      min="0.8"
-                      max="2.8"
-                      step="0.1"
-                      value={waveConfig.strokeWidth}
-                      onChange={(e) => handleUpdateWave({ strokeWidth: parseFloat(e.target.value) })}
-                      className="w-full accent-blue-600 cursor-pointer"
-                    />
-                    <div className="flex justify-between text-[10px] text-slate-400">
-                      <span>0.8px (Ultra-thin)</span>
-                      <span>1.55px (Balanced)</span>
-                      <span>2.8px (Bold ink)</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Right Column: Live Interactive Preview Stage */}
-              <div className="lg:col-span-5 sticky top-24">
-                <div className="rounded-2xl border border-slate-200/90 bg-slate-50/60 p-4 space-y-3">
-                  <div className="flex items-center justify-between px-2">
-                    <span className="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                      Wave Stage Preview
-                    </span>
-                    <span className="text-[11px] font-mono text-slate-500">
-                      Drag to orbit 3D
-                    </span>
-                  </div>
-
-                  <div className="w-full h-[380px] sm:h-[440px] bg-white rounded-xl border border-slate-200/80 shadow-xs flex items-center justify-center overflow-hidden relative">
-                    <MorphingWaveAnimation
-                      config={waveConfig}
-                      forceShape={waveConfig.activeShape}
-                      className="w-full h-full p-5 sm:p-7"
-                    />
-                  </div>
-
-                  <div className="p-3 bg-white rounded-xl border border-slate-200/70 text-xs text-slate-500 space-y-1">
-                    <p className="font-semibold text-slate-900">
-                      Interactive Preview
-                    </p>
-                    <p>
-                      Click and drag in the preview above to spin and inspect vertices in 3D space. Any change to shapes or sliders immediately takes effect on the live homepage hero.
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <HeroBgCustomizer
+            hero={hero}
+            onChange={updateHero}
+            onReset={() => {
+              updateHero(DEFAULT_HERO_BG);
+              showToast("Hero background reset to defaults.");
+            }}
+          />
         </div>
       )}
 
-      {/* TAB 2: HOMEPAGE SECTIONS */}
-      {activeTab === "home_sections" && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          {/* Client Ticker Logos */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h2 className="text-base font-bold text-slate-950">
-                    Client Ticker Logos ({clients.length})
-                  </h2>
-                  <p className="text-xs text-slate-500">
-                    Trusted partner names rendered in the client logo ticker.
-                  </p>
-                </div>
+      {/* HOMEPAGE 02: PARTNER MARQUEE */}
+      {activeTab === "home_marquee" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          {/* Client Ticker Settings & Logos */}
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-950">
+                  Partner Marquee ({clients.length})
+                </h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Show or hide the ticker, tune speed and spacing, and edit partner names inline.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  aria-pressed={clientsSection.enabled}
+                  onClick={() =>
+                    handleUpdateClientsSection({ enabled: !clientsSection.enabled })
+                  }
+                  className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer ${
+                    clientsSection.enabled
+                      ? "bg-slate-950 text-white border-slate-950"
+                      : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                  }`}
+                >
+                  {clientsSection.enabled ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                  <span>{clientsSection.enabled ? "Section Shown" : "Section Hidden"}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleResetClientsSection}
+                  className="inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 cursor-pointer"
+                >
+                  <RotateCcw className="w-3.5 h-3.5" />
+                  <span>Reset</span>
+                </button>
                 <button
                   type="button"
                   onClick={handleAddClient}
@@ -1458,36 +1147,123 @@ export default function AdminWebsiteControllerPage() {
                   <span>Add Company</span>
                 </button>
               </div>
+            </div>
 
-              <div className="flex flex-wrap gap-2">
-                {clients.map((c, idx) => (
-                  <div
-                    key={idx}
-                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-800"
-                  >
-                    <span>{c}</span>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        requestDelete(
-                          "Remove Client Partner",
-                          `Are you sure you want to remove "${c}" from the ticker logos?`,
-                          () => handleRemoveClient(idx)
-                        )
-                      }
-                      className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                      title="Remove"
-                    >
-                      <Trash2 className="w-3 h-3" />
-                    </button>
-                  </div>
-                ))}
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+                  <label htmlFor="marquee-speed">Scroll Speed (s)</label>
+                  <span className="font-mono text-slate-500">{clientsSection.speed}s</span>
+                </div>
+                <input
+                  id="marquee-speed"
+                  type="range"
+                  min={10}
+                  max={120}
+                  step={2}
+                  value={clientsSection.speed}
+                  onChange={(e) => handleUpdateClientsSection({ speed: Number(e.target.value) })}
+                  className="w-full accent-slate-900"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+                  <label htmlFor="marquee-hover-speed">Hover Speed (s)</label>
+                  <span className="font-mono text-slate-500">{clientsSection.speedOnHover}s</span>
+                </div>
+                <input
+                  id="marquee-hover-speed"
+                  type="range"
+                  min={0}
+                  max={80}
+                  step={2}
+                  value={clientsSection.speedOnHover}
+                  onChange={(e) => handleUpdateClientsSection({ speedOnHover: Number(e.target.value) })}
+                  className="w-full accent-slate-900"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-xs font-medium text-slate-700">
+                  <label htmlFor="marquee-gap">Logo Gap (px)</label>
+                  <span className="font-mono text-slate-500">{clientsSection.gap}px</span>
+                </div>
+                <input
+                  id="marquee-gap"
+                  type="range"
+                  min={16}
+                  max={96}
+                  step={4}
+                  value={clientsSection.gap}
+                  onChange={(e) => handleUpdateClientsSection({ gap: Number(e.target.value) })}
+                  className="w-full accent-slate-900"
+                />
               </div>
             </div>
-          </div>
 
-          {/* Homepage Interactive Narrative & Experience Modules */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+              {clients.map((c, idx) => (
+                <div
+                  key={idx}
+                  className="flex items-center gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200"
+                >
+                  <span className="font-mono text-xs text-slate-400 w-5 text-center shrink-0">
+                    {idx + 1}
+                  </span>
+                  <input
+                    type="text"
+                    value={c}
+                    onChange={(e) => handleUpdateClient(idx, e.target.value)}
+                    aria-label={`Partner company ${idx + 1}`}
+                    className="flex-1 min-w-0 min-h-[34px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium bg-white text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+                  />
+                  <button
+                    type="button"
+                    onClick={() =>
+                      requestDelete(
+                        "Remove Client Partner",
+                        `Are you sure you want to remove "${c}" from the ticker logos?`,
+                        () => handleRemoveClient(idx)
+                      )
+                    }
+                    className="min-h-[34px] min-w-[34px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                    title="Remove"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* HOMEPAGE 03, 05, 06, 08, 12, 13, 14: INDIVIDUAL EXPERIENCE EDITORS */}
+      {(activeTab === "home_manifesto" ||
+        activeTab === "home_approach" ||
+        activeTab === "home_workflow" ||
+        activeTab === "home_work_deck" ||
+        activeTab === "home_engagement" ||
+        activeTab === "home_insights" ||
+        activeTab === "home_faq") && (
+        <div className="space-y-6 animate-in fade-in duration-200">
           <HomeExperienceEditors
+            only={
+              activeTab === "home_manifesto"
+                ? "manifesto"
+                : activeTab === "home_approach"
+                  ? "approach"
+                  : activeTab === "home_workflow"
+                    ? "workflow"
+                    : activeTab === "home_work_deck"
+                      ? "work_deck"
+                      : activeTab === "home_engagement"
+                        ? "engagement"
+                        : activeTab === "home_insights"
+                          ? "insights"
+                          : ("faq" as HomeExperienceSectionKey)
+            }
             manifesto={manifesto}
             onChangeManifesto={(u) => {
               updateManifesto(u);
@@ -1553,7 +1329,46 @@ export default function AdminWebsiteControllerPage() {
             }}
           />
 
-          {/* Latest Design Work (ReactBits Masonry Customizer — All 17 Controls) */}
+        </div>
+      )}
+
+      {/* HOMEPAGE 04: SERVICES STACK */}
+      {activeTab === "home_services" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <ScrollStackCustomizer
+            config={scrollStack}
+            onChange={handleUpdateScrollStack}
+            onReset={handleResetScrollStack}
+          />
+        </div>
+      )}
+
+      {/* HOMEPAGE 07: PRODUCTS CAROUSEL */}
+      {activeTab === "home_products" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <DepthCarouselCustomizer
+            config={depthCarousel}
+            products={content.products}
+            onChange={handleUpdateDepthCarousel}
+            onReset={handleResetDepthCarousel}
+          />
+        </div>
+      )}
+
+      {/* HOMEPAGE 09: TECH STACK WALL */}
+      {activeTab === "home_tech_wall" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <DriftWallCustomizer
+            config={driftWall}
+            onChange={handleUpdateDriftWall}
+            onReset={handleResetDriftWall}
+          />
+        </div>
+      )}
+
+      {/* HOMEPAGE 10: DESIGN GALLERY */}
+      {activeTab === "home_design" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
           <DesignGalleryCustomizer
             config={designGallery}
             onChange={(u: Partial<DesignGalleryConfig>) => {
@@ -1565,33 +1380,16 @@ export default function AdminWebsiteControllerPage() {
               showToast("Latest Design Work showcase restored to defaults.");
             }}
           />
+        </div>
+      )}
 
-          {/* Core Technology Stack DriftWall Customizer (All 20 Controls) */}
-          <DriftWallCustomizer
-            config={driftWall}
-            onChange={handleUpdateDriftWall}
-            onReset={handleResetDriftWall}
-          />
-
-          {/* Engineering Services ScrollStack Customizer */}
-          <ScrollStackCustomizer
-            config={scrollStack}
-            onChange={handleUpdateScrollStack}
-            onReset={handleResetScrollStack}
-          />
-
-          {/* Software Products DepthCarousel Customizer (All 19 3D Rail Controls) */}
-          <DepthCarouselCustomizer
-            config={depthCarousel}
-            onChange={handleUpdateDepthCarousel}
-            onReset={handleResetDepthCarousel}
-          />
-
-          {/* Client Testimonials CMS */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+      {/* HOMEPAGE 11: TESTIMONIALS */}
+      {activeTab === "home_testimonials" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">
+                <h2 className="text-lg font-semibold text-slate-950">
                   Client Testimonials ({testimonials.length})
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -1625,7 +1423,7 @@ export default function AdminWebsiteControllerPage() {
               {testimonials.map((t, idx) => (
                 <div
                   key={t.id || idx}
-                  className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-4 flex flex-col justify-between"
+                  className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between"
                 >
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
@@ -1636,7 +1434,7 @@ export default function AdminWebsiteControllerPage() {
                         type="button"
                         onClick={() =>
                           requestDelete(
-                            "Delete Testimonial",
+                          "Delete Testimonial",
                             `Are you sure you want to remove the testimonial from "${t.author}"?`,
                             () => {
                               deleteTestimonial(t.id);
@@ -1652,7 +1450,7 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase">Quote</label>
+                      <label className="text-xs font-semibold text-slate-500">Quote</label>
                       <textarea
                         rows={3}
                         value={t.quote}
@@ -1667,7 +1465,7 @@ export default function AdminWebsiteControllerPage() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">Author</label>
+                        <label className="text-xs font-semibold text-slate-500">Author</label>
                         <input
                           type="text"
                           value={t.author}
@@ -1680,7 +1478,7 @@ export default function AdminWebsiteControllerPage() {
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">Company</label>
+                        <label className="text-xs font-semibold text-slate-500">Company</label>
                         <input
                           type="text"
                           value={t.company}
@@ -1695,7 +1493,7 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase">Role / Title</label>
+                      <label className="text-xs font-semibold text-slate-500">Role / Title</label>
                       <input
                         type="text"
                         value={t.role}
@@ -1709,7 +1507,7 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase">Portrait URL</label>
+                      <label className="text-xs font-semibold text-slate-500">Portrait URL</label>
                       <input
                         type="text"
                         value={t.avatar || ""}
@@ -1725,7 +1523,7 @@ export default function AdminWebsiteControllerPage() {
 
                     <div className="grid grid-cols-3 gap-2">
                       <div className="space-y-1">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">Rating (1-5)</label>
+                        <label className="text-xs font-semibold text-slate-500">Rating (1-5)</label>
                         <input
                           type="number"
                           min={1}
@@ -1736,11 +1534,11 @@ export default function AdminWebsiteControllerPage() {
                             updated[idx] = { ...t, rating: Math.min(5, Math.max(1, Number(e.target.value) || 5)) };
                             updateTestimonials(updated);
                           }}
-                          className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-bold"
+                          className="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs bg-white font-semibold"
                         />
                       </div>
                       <div className="col-span-2 space-y-1">
-                        <label className="text-[11px] font-bold text-slate-500 uppercase">KPI 1 Value / Label</label>
+                        <label className="text-xs font-semibold text-slate-500">KPI 1 Value / Label</label>
                         <div className="flex gap-1.5">
                           <input
                             type="text"
@@ -1751,7 +1549,7 @@ export default function AdminWebsiteControllerPage() {
                               updated[idx] = { ...t, metricOneValue: e.target.value };
                               updateTestimonials(updated);
                             }}
-                            className="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white"
+                            className="w-20 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white"
                           />
                           <input
                             type="text"
@@ -1769,7 +1567,7 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-bold text-slate-500 uppercase">KPI 2 Value / Label</label>
+                      <label className="text-xs font-semibold text-slate-500">KPI 2 Value / Label</label>
                       <div className="flex gap-1.5">
                         <input
                           type="text"
@@ -1780,7 +1578,7 @@ export default function AdminWebsiteControllerPage() {
                             updated[idx] = { ...t, metricTwoValue: e.target.value };
                             updateTestimonials(updated);
                           }}
-                          className="w-24 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-bold bg-white"
+                          className="w-24 px-2 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold bg-white"
                         />
                         <input
                           type="text"
@@ -1801,10 +1599,37 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
 
-          {/* Global CTA Conversion Banner CMS */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-base font-bold text-slate-950">Global CTA Banner</h2>
+        </div>
+      )}
+
+      {/* HOMEPAGE 15: BOTTOM CTA BANNER */}
+      {activeTab === "home_cta" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 pb-4">
+              <div>
+                <h2 className="text-base font-semibold text-slate-950">Global CTA Banner</h2>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Hide or edit the closing call-to-action banner, buttons, and check-item highlights.
+                </p>
+              </div>
+              <button
+                type="button"
+                aria-pressed={ctaBanner.enabled !== false}
+                onClick={() => {
+                  const next = ctaBanner.enabled === false;
+                  updateCtaBanner({ enabled: next });
+                  showToast(`CTA banner ${next ? "shown" : "hidden"}.`);
+                }}
+                className={`inline-flex items-center gap-1.5 min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border transition-colors cursor-pointer shrink-0 ${
+                  ctaBanner.enabled !== false
+                    ? "bg-slate-950 text-white border-slate-950"
+                    : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                {ctaBanner.enabled !== false ? <Eye className="w-3.5 h-3.5" /> : <EyeOff className="w-3.5 h-3.5" />}
+                <span>{ctaBanner.enabled !== false ? "Banner Shown" : "Banner Hidden"}</span>
+              </button>
             </div>
 
             <div className="space-y-4">
@@ -1814,7 +1639,7 @@ export default function AdminWebsiteControllerPage() {
                   type="text"
                   value={ctaBanner.title}
                   onChange={(e) => updateCtaBanner({ title: e.target.value })}
-                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm font-bold text-slate-900"
+                  className="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-200 text-sm font-semibold text-slate-900"
                   placeholder="Discuss your upcoming software roadmap"
                 />
               </div>
@@ -1831,11 +1656,11 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
-                <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                  <span className="text-xs font-bold text-slate-900 block">Primary Action Button</span>
+                <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-xs font-semibold text-slate-900 block">Primary Action Button</span>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Text</label>
+                      <label className="text-xs font-semibold text-slate-500">Text</label>
                       <input
                         type="text"
                         value={ctaBanner.buttonText}
@@ -1844,7 +1669,7 @@ export default function AdminWebsiteControllerPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Link URL</label>
+                      <label className="text-xs font-semibold text-slate-500">Link URL</label>
                       <input
                         type="text"
                         value={ctaBanner.buttonHref}
@@ -1855,11 +1680,11 @@ export default function AdminWebsiteControllerPage() {
                   </div>
                 </div>
 
-                <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200/70">
-                  <span className="text-xs font-bold text-slate-900 block">Secondary Action Button</span>
+                <div className="space-y-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+                  <span className="text-xs font-semibold text-slate-900 block">Secondary Action Button</span>
                   <div className="grid grid-cols-2 gap-2">
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Text</label>
+                      <label className="text-xs font-semibold text-slate-500">Text</label>
                       <input
                         type="text"
                         value={ctaBanner.secondaryCtaText}
@@ -1868,7 +1693,7 @@ export default function AdminWebsiteControllerPage() {
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Link URL</label>
+                      <label className="text-xs font-semibold text-slate-500">Link URL</label>
                       <input
                         type="text"
                         value={ctaBanner.secondaryCtaHref}
@@ -1877,6 +1702,49 @@ export default function AdminWebsiteControllerPage() {
                       />
                     </div>
                   </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-4 border-t border-slate-100">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <span className="text-xs font-semibold text-slate-900 block">
+                      Banner Check-Item Highlights ({ctaHighlights.length})
+                    </span>
+                    <span className="text-xs text-slate-500">
+                      Short trust lines shown beneath the CTA banner subtitle.
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleAddCtaHighlight}
+                    className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-blue-600 hover:bg-blue-50 flex items-center gap-1.5 transition-colors cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add Highlight</span>
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {ctaHighlights.map((item, idx) => (
+                    <div key={idx} className="flex items-center gap-2">
+                      <input
+                        type="text"
+                        value={item}
+                        onChange={(e) => handleUpdateCtaHighlight(idx, e.target.value)}
+                        aria-label={`CTA highlight ${idx + 1}`}
+                        className="flex-1 min-w-0 min-h-[38px] px-3 py-1.5 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveCtaHighlight(idx)}
+                        className="min-h-[38px] min-w-[38px] flex items-center justify-center text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors cursor-pointer shrink-0"
+                        title="Remove highlight"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1888,16 +1756,16 @@ export default function AdminWebsiteControllerPage() {
       {activeTab === "services_page" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* Services Hero & SLA Header */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">Services Page Hero & Metrics</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Services Page Hero & Metrics</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Controls the hero copy and practice facts shown on /services.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Headline
               </label>
               <input
@@ -1905,12 +1773,12 @@ export default function AdminWebsiteControllerPage() {
                 value={sp.heroTitle}
                 onChange={(e) => updateServicesPage({ heroTitle: e.target.value })}
                 className="w-full min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 text-sm text-slate-900"
-                placeholder="Software, cloud infrastructure, and AI systems built for your team"
+                placeholder="We build websites, software, SaaS, AI tools, and cloud systems."
               />
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Subtitle Description
               </label>
               <textarea
@@ -1925,7 +1793,7 @@ export default function AdminWebsiteControllerPage() {
             <div className="pt-4 border-t border-slate-100 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                  <h3 className="text-xs font-semibold text-slate-900">
                     Services Metrics Strip ({(sp.metrics || []).length} Metrics)
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -1946,19 +1814,19 @@ export default function AdminWebsiteControllerPage() {
                 {(sp.metrics && sp.metrics.length > 0
                   ? sp.metrics
                   : [
-                      { id: "sm-1", value: sp.slaMetric || "Bi-weekly", label: sp.slaLabel || "Release cadence" },
-                      { id: "sm-2", value: "Direct", label: "Senior engineering" },
-                      { id: "sm-3", value: "Full IP", label: "Source ownership" },
-                      { id: "sm-4", value: "Weekly", label: "Architecture review" },
+                      { id: "sm-1", value: "2 weeks", label: "Discovery & proof of concept" },
+                      { id: "sm-2", value: "Bi-weekly", label: "Production release cadence" },
+                      { id: "sm-3", value: "100% IP", label: "Authored in your repository" },
+                      { id: "sm-4", value: "Zero lock-in", label: "Standard containers & IaC" },
                     ]
                 ).map((m) => (
-                  <div key={m.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2 relative group">
+                  <div key={m.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative group">
                     {(sp.metrics || []).length > 1 && (
                       <button
                         type="button"
                         onClick={() =>
                           requestDelete(
-                            "Delete Performance Metric",
+                          "Delete Performance Metric",
                             `Are you sure you want to remove "${m.label}"?`,
                             () => handleDeleteServiceMetric(m.id)
                           )
@@ -1970,20 +1838,20 @@ export default function AdminWebsiteControllerPage() {
                       </button>
                     )}
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Value</label>
+                      <label className="text-xs font-semibold text-slate-500">Value</label>
                       <input
                         type="text"
                         value={m.value}
-                        onChange={(e) => handleUpdateServiceMetric(m.id, "value", e.target.value)}
-                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                        onChange={(e) => handleUpdateServiceMetric(m.id,"value", e.target.value)}
+                        className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                       />
                     </div>
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Label</label>
+                      <label className="text-xs font-semibold text-slate-500">Label</label>
                       <input
                         type="text"
                         value={m.label}
-                        onChange={(e) => handleUpdateServiceMetric(m.id, "label", e.target.value)}
+                        onChange={(e) => handleUpdateServiceMetric(m.id,"label", e.target.value)}
                         className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white"
                       />
                     </div>
@@ -1994,10 +1862,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* Core Capability Cards CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-950">Technical Capabilities ({services.length})</h2>
+                <h2 className="text-base font-semibold text-slate-950">Technical Capabilities ({services.length})</h2>
               </div>
               <button
                 type="button"
@@ -2011,10 +1879,10 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {services.map((service) => (
-                <div key={service.id} className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 space-y-4 flex flex-col justify-between">
+                <div key={service.id} className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-blue-600 uppercase">Pillar</span>
+                      <span className="text-xs font-semibold text-blue-600">Pillar</span>
                       <div className="flex items-center gap-2">
                         <span className="text-xs font-mono text-slate-400">{service.id}</span>
                         {services.length > 1 && (
@@ -2022,7 +1890,7 @@ export default function AdminWebsiteControllerPage() {
                             type="button"
                             onClick={() =>
                               requestDelete(
-                                "Delete Capability Pillar",
+                          "Delete Capability Pillar",
                                 `Are you sure you want to remove "${service.title}"? This will remove its card from /services.`,
                                 () => deleteService(service.id)
                               )
@@ -2037,17 +1905,17 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Title</label>
+                      <label className="text-xs font-semibold text-slate-600">Title</label>
                       <input
                         type="text"
                         value={service.title}
                         onChange={(e) => handleUpdateService(service.id, { title: e.target.value })}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Description</label>
+                      <label className="text-xs font-semibold text-slate-600">Description</label>
                       <textarea
                         rows={3}
                         value={service.description}
@@ -2057,7 +1925,7 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-2 pt-2">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase block">
+                      <label className="text-xs font-semibold text-slate-600 block">
                         Deliverable Bullets
                       </label>
                       {service.capabilities.map((cap, capIdx) => (
@@ -2077,10 +1945,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* Delivery Process Framework CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950">
                   Delivery Process ({(sp.processSteps || []).length} Milestones)
                 </h2>
               </div>
@@ -2096,7 +1964,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {(sp.processSteps || []).map((step) => (
-                <div key={step.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2.5 relative group">
+                <div key={step.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5 relative group">
                   {(sp.processSteps || []).length > 1 && (
                     <button
                       type="button"
@@ -2113,14 +1981,14 @@ export default function AdminWebsiteControllerPage() {
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
                   )}
-                  <span className="text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md inline-block tabular-nums">
+                  <span className="text-xs font-semibold text-blue-700 bg-blue-50 px-2.5 py-0.5 rounded-md inline-block tabular-nums">
                     Phase {step.step}
                   </span>
                   <input
                     type="text"
                     value={step.title}
                     onChange={(e) => handleUpdateProcessStep(step.id, { title: e.target.value })}
-                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                    className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                   />
                   <textarea
                     rows={3}
@@ -2133,106 +2001,19 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
 
-          {/* Strategic Value & Outcomes Pillars CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-base font-bold text-slate-950">
-                  Strategic Outcomes ({(sp.strategicPillars || []).length} Pillars)
-                </h2>
-              </div>
-              <button
-                type="button"
-                onClick={handleAddStrategicPillar}
-                className="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-blue-600 text-white hover:bg-blue-700 font-semibold text-xs transition-colors flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-              >
-                <Plus className="w-3.5 h-3.5" />
-                <span>Add Strategic Pillar</span>
-              </button>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {(sp.strategicPillars || []).map((pillar) => (
-                <div key={pillar.id} className="p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4 flex flex-col justify-between">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-slate-700 uppercase">Outcome Pillar</span>
-                      {(sp.strategicPillars || []).length > 1 && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            requestDelete(
-                              "Delete Strategic Pillar",
-                              `Are you sure you want to remove pillar "${pillar.title}"?`,
-                              () => handleDeleteStrategicPillar(pillar.id)
-                            )
-                          }
-                          className="text-slate-400 hover:text-rose-600 transition-colors cursor-pointer p-1 rounded-md"
-                          title="Delete Pillar"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      )}
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Pillar Title</label>
-                      <input
-                        type="text"
-                        value={pillar.title}
-                        onChange={(e) => updateStrategicPillar(pillar.id, { title: e.target.value })}
-                        className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
-                      />
-                    </div>
-
-                    <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Description</label>
-                      <textarea
-                        rows={3}
-                        value={pillar.description}
-                        onChange={(e) => updateStrategicPillar(pillar.id, { description: e.target.value })}
-                        className="w-full p-2.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white leading-relaxed"
-                      />
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3 pt-1">
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-600 uppercase">Icon</label>
-                        <select
-                          value={pillar.icon}
-                          onChange={(e) => updateStrategicPillar(pillar.id, { icon: e.target.value })}
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-medium text-slate-800 bg-white cursor-pointer"
-                        >
-                          <option value="Rocket">Rocket (Velocity)</option>
-                          <option value="Brain">Brain (Intelligence)</option>
-                          <option value="Database">Database (Data Infra)</option>
-                          <option value="Code">Code (Engineering)</option>
-                          <option value="Cloud">Cloud (Resilience)</option>
-                          <option value="Zap">Zap (Performance)</option>
-                        </select>
-                      </div>
-                      <div className="space-y-1">
-                        <label className="text-[11px] font-semibold text-slate-600 uppercase">Bullet Guarantee</label>
-                        <input
-                          type="text"
-                          value={pillar.bullet}
-                          onChange={(e) => updateStrategicPillar(pillar.id, { bullet: e.target.value })}
-                          className="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs text-slate-800 bg-white"
-                          placeholder="Sub-millisecond data..."
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          {/* Core Service Pages CRUD (/services/[slug]) */}
+          <ServicePillarsEditor
+            servicePillars={content.servicePillars}
+            onChange={updateServicePillars}
+            requestDelete={requestDelete}
+            showToast={showToast}
+          />
 
           {/* Technical Procurement FAQs Accordion */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">Technical Procurement & Architecture FAQs</h2>
+                <h2 className="text-lg font-semibold text-slate-950">Technical Procurement & Architecture FAQs</h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                   Questions and answers displayed in the interactive accordion at the bottom of /services.
                 </p>
@@ -2249,14 +2030,14 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="space-y-4">
               {(sp.faqs || []).map((faq, idx) => (
-                <div key={faq.id || idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3">
+                <div key={faq.id || idx} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between gap-3">
-                    <span className="font-mono text-xs text-slate-400 font-bold">Q#{idx + 1}</span>
+                    <span className="font-mono text-xs text-slate-400 font-semibold">Q#{idx + 1}</span>
                     <input
                       type="text"
                       value={faq.q}
-                      onChange={(e) => handleUpdateServiceFaq(faq.id, "q", e.target.value)}
-                      className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                      onChange={(e) => handleUpdateServiceFaq(faq.id,"q", e.target.value)}
+                      className="flex-1 min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                       placeholder="Question"
                     />
                     <button
@@ -2277,7 +2058,7 @@ export default function AdminWebsiteControllerPage() {
                   <textarea
                     rows={2}
                     value={faq.a}
-                    onChange={(e) => handleUpdateServiceFaq(faq.id, "a", e.target.value)}
+                    onChange={(e) => handleUpdateServiceFaq(faq.id,"a", e.target.value)}
                     className="w-full p-3 rounded-lg border border-slate-200 text-xs sm:text-sm text-slate-700 bg-white leading-relaxed"
                     placeholder="Answer"
                   />
@@ -2288,20 +2069,32 @@ export default function AdminWebsiteControllerPage() {
         </div>
       )}
 
+      {/* TAB 3B: PRODUCTS PAGE CONTROLLER (/products) */}
+      {activeTab === "products_page" && (
+        <div className="space-y-8 animate-in fade-in duration-200">
+          <ProductsEditor
+            products={content.products}
+            onChange={updateProducts}
+            requestDelete={requestDelete}
+            showToast={showToast}
+          />
+        </div>
+      )}
+
       {/* TAB 4: WORK & PORTFOLIO (/work) */}
       {activeTab === "work_page" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* Work Hero Header */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">Work Page Hero Configuration</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Work Page Hero Configuration</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Controls the main headline and introduction of the /work portfolio page.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Headline
               </label>
               <input
@@ -2314,7 +2107,7 @@ export default function AdminWebsiteControllerPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Subtitle Description
               </label>
               <textarea
@@ -2326,18 +2119,11 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
 
-          {/* Work Case Studies TiltedCard Customizer (All 17 Controls) */}
-          <TiltedCardCustomizer
-            config={workCard}
-            onChange={handleUpdateWorkCard}
-            onReset={handleResetWorkCard}
-          />
-
           {/* Case Studies Portfolio CMS */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">Enterprise Case Studies ({projects.length})</h2>
+                <h2 className="text-lg font-semibold text-slate-950">Enterprise Case Studies ({projects.length})</h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                   Manage individual portfolio cards, tags, impact metrics, and home visibility.
                 </p>
@@ -2356,14 +2142,14 @@ export default function AdminWebsiteControllerPage() {
               {projects.map((project) => (
                 <div
                   key={project.id}
-                  className="p-5 rounded-xl bg-slate-50 border border-slate-200/80 space-y-4 hover:border-slate-300 transition-colors"
+                  className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4 hover:border-slate-300 transition-colors"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
                     <div className="flex items-center gap-2">
-                      <span className="text-xs font-mono uppercase bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-bold">
+                      <span className="text-xs font-mono bg-slate-200 text-slate-700 px-2 py-0.5 rounded font-semibold">
                         {project.category}
                       </span>
-                      <span className="text-sm font-bold text-slate-950">{project.title}</span>
+                      <span className="text-sm font-semibold text-slate-950">{project.title}</span>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -2402,7 +2188,7 @@ export default function AdminWebsiteControllerPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Case Title</label>
+                      <label className="text-xs font-semibold text-slate-600">Case Title</label>
                       <input
                         type="text"
                         value={project.title}
@@ -2412,12 +2198,12 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Category</label>
+                      <label className="text-xs font-semibold text-slate-600">Category</label>
                       <select
                         value={project.category}
                         onChange={(e) =>
                           handleUpdateProject(project.id, {
-                            category: e.target.value as "ai" | "web" | "cloud" | "mobile",
+                            category: e.target.value as"ai" |"web" |"cloud" |"mobile",
                           })
                         }
                         className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm bg-white cursor-pointer"
@@ -2432,21 +2218,21 @@ export default function AdminWebsiteControllerPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Metric Highlight</label>
+                      <label className="text-xs font-semibold text-slate-600">Metric Highlight</label>
                       <input
                         type="text"
                         value={project.metrics}
                         onChange={(e) => handleUpdateProject(project.id, { metrics: e.target.value })}
-                        className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold text-blue-700 bg-white"
+                        className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-blue-700 bg-white"
                         placeholder="e.g. Regulatory archive search with citations"
                       />
                     </div>
 
                     <div className="space-y-1 sm:col-span-2">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Tags (comma-separated)</label>
+                      <label className="text-xs font-semibold text-slate-600">Tags (comma-separated)</label>
                       <input
                         type="text"
-                        value={project.tags.join(", ")}
+                        value={project.tags.join(",")}
                         onChange={(e) =>
                           handleUpdateProject(project.id, {
                             tags: e.target.value.split(",").map((t) => t.trim()).filter(Boolean),
@@ -2459,7 +2245,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-600 uppercase">Preview Image Path / URL</label>
+                <label className="text-xs font-semibold text-slate-600">Preview Image Path / URL</label>
                 <div className="flex flex-col sm:flex-row sm:items-start gap-2">
                   <input
                     type="text"
@@ -2475,7 +2261,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
                   <div className="space-y-1">
-                    <label className="text-[11px] font-semibold text-slate-600 uppercase">Case Summary</label>
+                    <label className="text-xs font-semibold text-slate-600">Case Summary</label>
                     <textarea
                       rows={2}
                       value={project.description}
@@ -2494,16 +2280,16 @@ export default function AdminWebsiteControllerPage() {
       {activeTab === "about_page" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* About Hero Header */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">About Page Hero & Philosophy</h2>
+              <h2 className="text-lg font-semibold text-slate-950">About Page Hero & Philosophy</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Controls the main headline, subtitle, and founding conviction statement of /about.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Headline
               </label>
               <input
@@ -2516,7 +2302,7 @@ export default function AdminWebsiteControllerPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Subtitle Description
               </label>
               <textarea
@@ -2528,15 +2314,15 @@ export default function AdminWebsiteControllerPage() {
             </div>
 
             {/* Founding Conviction Callout */}
-            <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4">
+            <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
               <div>
-                <span className="text-xs font-bold text-slate-900 uppercase">Founding Conviction Headline</span>
+                <span className="text-xs font-semibold text-slate-900">Founding Conviction Headline</span>
                 <input
                   type="text"
                   value={aboutPage.foundingConvictionTitle}
                   onChange={(e) => updateAboutPage({ foundingConvictionTitle: e.target.value })}
                   placeholder="Blockquote Title"
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-bold bg-white mt-1.5"
+                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm font-semibold bg-white mt-1.5"
                 />
               </div>
 
@@ -2544,10 +2330,10 @@ export default function AdminWebsiteControllerPage() {
               <div className="pt-3 border-t border-slate-200/60 space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <label className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                    <label className="text-xs font-semibold text-slate-800">
                       Manifesto Narrative Paragraphs ({(aboutPage.narrativeParagraphs || []).length})
                     </label>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-500">
                       Editorial narrative paragraphs detailing our company philosophy on /about.
                     </p>
                   </div>
@@ -2565,7 +2351,7 @@ export default function AdminWebsiteControllerPage() {
                   {(aboutPage.narrativeParagraphs || []).map((para, pIdx) => (
                     <div key={pIdx} className="p-3.5 rounded-xl bg-white border border-slate-200 space-y-2 relative group">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono font-bold text-slate-400 uppercase">
+                        <span className="text-xs font-mono font-semibold text-slate-400">
                           Paragraph #{pIdx + 1}
                         </span>
                         {(aboutPage.narrativeParagraphs || []).length > 1 && (
@@ -2573,7 +2359,7 @@ export default function AdminWebsiteControllerPage() {
                             type="button"
                             onClick={() =>
                               requestDelete(
-                                "Delete Editorial Paragraph",
+                          "Delete Editorial Paragraph",
                                 `Are you sure you want to remove paragraph #${pIdx + 1}?`,
                                 () => handleDeleteAboutParagraph(pIdx)
                               )
@@ -2599,26 +2385,26 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* Vision & Mission CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-4">
-              <h2 className="text-base font-bold text-slate-950">Vision &amp; Mission Statements</h2>
+              <h2 className="text-base font-semibold text-slate-950">Vision &amp; Mission Statements</h2>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Vision Card */}
-              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4">
-                <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Our Vision</span>
+              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                <span className="text-xs font-semibold text-blue-700">Our Vision</span>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-600 uppercase">Vision Title</label>
+                  <label className="text-xs font-semibold text-slate-600">Vision Title</label>
                   <input
                     type="text"
                     value={aboutPage.visionMission?.visionTitle || "Our Vision"}
                     onChange={(e) => updateVisionMission({ visionTitle: e.target.value })}
-                    className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold bg-white"
+                    className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold bg-white"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-600 uppercase">Vision Body</label>
+                  <label className="text-xs font-semibold text-slate-600">Vision Body</label>
                   <textarea
                     rows={4}
                     value={aboutPage.visionMission?.visionText || ""}
@@ -2628,12 +2414,12 @@ export default function AdminWebsiteControllerPage() {
                 </div>
                 <div className="space-y-2 pt-2 border-t border-slate-200/60">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-600 uppercase">Checkmark Bullets</label>
+                    <label className="text-xs font-semibold text-slate-600">Checkmark Bullets</label>
                     <button
                       type="button"
                       onClick={() => {
                         const current = aboutPage.visionMission?.visionBullets || [];
-                        updateVisionMission({ visionBullets: [...current, "New vision guarantee bullet"] });
+                        updateVisionMission({ visionBullets: [...current,"New vision guarantee bullet"] });
                       }}
                       className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
                     >
@@ -2670,19 +2456,19 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               {/* Mission Card */}
-              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4">
-                <span className="text-xs font-semibold text-blue-700 uppercase tracking-wide">Our Mission</span>
+              <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4">
+                <span className="text-xs font-semibold text-blue-700">Our Mission</span>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-600 uppercase">Mission Title</label>
+                  <label className="text-xs font-semibold text-slate-600">Mission Title</label>
                   <input
                     type="text"
                     value={aboutPage.visionMission?.missionTitle || "Our Mission"}
                     onChange={(e) => updateVisionMission({ missionTitle: e.target.value })}
-                    className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold bg-white"
+                    className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold bg-white"
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="text-[11px] font-semibold text-slate-600 uppercase">Mission Body</label>
+                  <label className="text-xs font-semibold text-slate-600">Mission Body</label>
                   <textarea
                     rows={4}
                     value={aboutPage.visionMission?.missionText || ""}
@@ -2692,12 +2478,12 @@ export default function AdminWebsiteControllerPage() {
                 </div>
                 <div className="space-y-2 pt-2 border-t border-slate-200/60">
                   <div className="flex items-center justify-between">
-                    <label className="text-[11px] font-semibold text-slate-600 uppercase">Checkmark Bullets</label>
+                    <label className="text-xs font-semibold text-slate-600">Checkmark Bullets</label>
                     <button
                       type="button"
                       onClick={() => {
                         const current = aboutPage.visionMission?.missionBullets || [];
-                        updateVisionMission({ missionBullets: [...current, "New mission guarantee bullet"] });
+                        updateVisionMission({ missionBullets: [...current,"New mission guarantee bullet"] });
                       }}
                       className="text-xs font-semibold text-blue-600 hover:text-blue-700 flex items-center gap-1 cursor-pointer"
                     >
@@ -2736,10 +2522,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* 4 Core Value Cards CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">Core Engineering Values ({aboutPage.values?.length || 0})</h2>
+                <h2 className="text-lg font-semibold text-slate-950">Core Engineering Values ({aboutPage.values?.length || 0})</h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                   Architectural Rigor, Production Focus, Domain Expertise, and Direct Senior Ownership.
                 </p>
@@ -2756,13 +2542,13 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {(aboutPage.values || []).map((val) => (
-                <div key={val.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+                <div key={val.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
                     <input
                       type="text"
                       value={val.title}
-                      onChange={(e) => handleUpdateAboutValue(val.id, "title", e.target.value)}
-                      className="flex-1 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                      onChange={(e) => handleUpdateAboutValue(val.id,"title", e.target.value)}
+                      className="flex-1 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                     />
                     <button
                       type="button"
@@ -2782,7 +2568,7 @@ export default function AdminWebsiteControllerPage() {
                   <textarea
                     rows={3}
                     value={val.description}
-                    onChange={(e) => handleUpdateAboutValue(val.id, "description", e.target.value)}
+                    onChange={(e) => handleUpdateAboutValue(val.id,"description", e.target.value)}
                     className="w-full p-2.5 rounded-lg border border-slate-200 text-xs text-slate-700 bg-white leading-relaxed"
                   />
                 </div>
@@ -2791,10 +2577,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* 5 Engineering Leadership Profiles (E-E-A-T) */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex items-center justify-between border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">
+                <h2 className="text-lg font-semibold text-slate-950">
                   Engineering Leadership ({aboutPage.teamMembers?.length || 0})
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -2813,7 +2599,7 @@ export default function AdminWebsiteControllerPage() {
                         name: "Principal Engineer",
                         role: "Systems Architect",
                         bio: "Designs and delivers distributed cloud, web, and AI pipelines alongside client teams.",
-                        specialties: ["System Architecture", "Production Operations"],
+                        specialties: ["System Architecture","Production Operations"],
                       },
                     ],
                   });
@@ -2827,7 +2613,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="space-y-4">
               {(aboutPage.teamMembers || []).map((member, mIdx) => (
-                <div key={member.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3">
+                <div key={member.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
                     <input
                       type="text"
@@ -2838,7 +2624,7 @@ export default function AdminWebsiteControllerPage() {
                         updateAboutPage({ teamMembers: updated });
                       }}
                       placeholder="Full Name"
-                      className="sm:col-span-5 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                      className="sm:col-span-5 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                     />
                     <input
                       type="text"
@@ -2888,7 +2674,7 @@ export default function AdminWebsiteControllerPage() {
                     />
                     <input
                       type="text"
-                      value={(member.specialties || []).join(", ")}
+                      value={(member.specialties || []).join(",")}
                       onChange={(e) => {
                         const updated = [...(aboutPage.teamMembers || [])];
                         updated[mIdx] = {
@@ -2914,16 +2700,16 @@ export default function AdminWebsiteControllerPage() {
       {/* TAB 6: CONTACT PAGE (/contact) */}
       {activeTab === "contact_page" && (
         <div className="space-y-8 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">Contact Page & Office Details</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Contact Page & Office Details</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Controls the intake hero, office headquarters address, telephone, email, and response time copy.
               </p>
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Headline
               </label>
               <input
@@ -2936,7 +2722,7 @@ export default function AdminWebsiteControllerPage() {
             </div>
 
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 uppercase tracking-wide">
+              <label className="text-xs font-semibold text-slate-700">
                 Hero Subtitle Description
               </label>
               <textarea
@@ -2949,7 +2735,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Headquarters Address</label>
+                <label className="text-xs font-semibold text-slate-700">Headquarters Address</label>
                 <input
                   type="text"
                   value={contactPage.officeAddress}
@@ -2959,7 +2745,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Direct Email</label>
+                <label className="text-xs font-semibold text-slate-700">Direct Email</label>
                 <input
                   type="text"
                   value={contactPage.email}
@@ -2969,7 +2755,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Direct Phone</label>
+                <label className="text-xs font-semibold text-slate-700">Direct Phone</label>
                 <input
                   type="text"
                   value={contactPage.phone}
@@ -2979,7 +2765,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Typical Response Time</label>
+                <label className="text-xs font-semibold text-slate-700">Typical Response Time</label>
                 <input
                   type="text"
                   value={contactPage.responseTime}
@@ -2990,7 +2776,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Business Operating Hours</label>
+                <label className="text-xs font-semibold text-slate-700">Business Operating Hours</label>
                 <input
                   type="text"
                   value={contactPage.businessHours}
@@ -3003,10 +2789,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* Engagement Timeline Flow CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950">
                   Engagement Process Timeline ({(contactPage.timeline || []).length} Phases)
                 </h2>
               </div>
@@ -3022,10 +2808,10 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {(contactPage.timeline || []).map((step) => (
-                <div key={step.id} className="p-5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-4 flex flex-col justify-between">
+                <div key={step.id} className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-4 flex flex-col justify-between">
                   <div className="space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-semibold text-blue-700 uppercase">
+                      <span className="text-xs font-semibold text-blue-700">
                         {step.phase} ({step.timeframe})
                       </span>
                       {(contactPage.timeline || []).length > 1 && (
@@ -3033,7 +2819,7 @@ export default function AdminWebsiteControllerPage() {
                           type="button"
                           onClick={() =>
                             requestDelete(
-                              "Delete Timeline Step",
+                          "Delete Timeline Step",
                               `Are you sure you want to remove step "${step.title}"?`,
                               () => handleDeleteContactTimeline(step.id)
                             )
@@ -3048,16 +2834,16 @@ export default function AdminWebsiteControllerPage() {
 
                     <div className="grid grid-cols-2 gap-2">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-semibold text-slate-600 uppercase">Phase Tag</label>
+                        <label className="text-xs font-semibold text-slate-600">Phase Tag</label>
                         <input
                           type="text"
                           value={step.phase}
                           onChange={(e) => updateContactTimeline(step.id, { phase: e.target.value })}
-                          className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-bold text-slate-900 bg-white"
+                          className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs font-semibold text-slate-900 bg-white"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-semibold text-slate-600 uppercase">Timeframe</label>
+                        <label className="text-xs font-semibold text-slate-600">Timeframe</label>
                         <input
                           type="text"
                           value={step.timeframe}
@@ -3068,17 +2854,17 @@ export default function AdminWebsiteControllerPage() {
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Step Title</label>
+                      <label className="text-xs font-semibold text-slate-600">Step Title</label>
                       <input
                         type="text"
                         value={step.title}
                         onChange={(e) => updateContactTimeline(step.id, { title: e.target.value })}
-                        className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                        className="w-full min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                       />
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[11px] font-semibold text-slate-600 uppercase">Description</label>
+                      <label className="text-xs font-semibold text-slate-600">Description</label>
                       <textarea
                         rows={3}
                         value={step.description}
@@ -3093,10 +2879,10 @@ export default function AdminWebsiteControllerPage() {
           </div>
 
           {/* Contact FAQs CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-5">
               <div>
-                <h2 className="text-lg font-bold text-slate-950">
+                <h2 className="text-lg font-semibold text-slate-950">
                   Contact & Intake FAQs ({(contactPage.faqs || []).length})
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -3115,7 +2901,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="space-y-4">
               {(contactPage.faqs || []).map((faq) => (
-                <div key={faq.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200/70 space-y-3">
+                <div key={faq.id} className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <input
                       type="text"
@@ -3126,7 +2912,7 @@ export default function AdminWebsiteControllerPage() {
                         );
                         updateContactPage({ faqs: updated });
                       }}
-                      className="flex-1 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                      className="flex-1 min-h-[38px] px-3 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                       placeholder="Question"
                     />
                     <button
@@ -3134,7 +2920,7 @@ export default function AdminWebsiteControllerPage() {
                       onClick={() =>
                         requestDelete(
                           "Delete FAQ",
-                          "Are you sure you want to remove this FAQ item?",
+"Are you sure you want to remove this FAQ item? ",
                           () => deleteContactFaq(faq.id)
                         )
                       }
@@ -3163,28 +2949,22 @@ export default function AdminWebsiteControllerPage() {
         </div>
       )}
 
-      {/* TAB 7: GLOBAL LAYOUT & BANNER */}
-      {activeTab === "site_meta" && (
-        <div className="space-y-8 animate-in fade-in duration-200">
-          {/* Global Website BoxGrid Background Customizer (All 9 Controls) */}
-          <BoxGridCustomizer
-            config={boxGrid}
-            onChange={handleUpdateBoxGrid}
-            onReset={handleResetBoxGrid}
-          />
-
-          {/* Sitewide ReactBits Pro Preloader Customizer */}
-          <PreloaderCustomizer
-            config={preloader}
-            onChange={handleUpdatePreloader}
-            onReset={handleResetPreloader}
+      {/* SITE-WIDE: NAVBAR, ROUTES & ANNOUNCEMENT */}
+      {activeTab === "global_navbar" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <NavbarCustomizer
+            config={navbar}
+            onChange={handleUpdateNavbar}
+            onReset={handleResetNavbar}
+            meta={meta}
+            onChangeMeta={updateMeta}
           />
 
           {/* Main Navigation Menu Links CRUD */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
               <div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950">
                   Navbar Routes ({(meta.navLinks || []).length} Links)
                 </h2>
               </div>
@@ -3200,7 +2980,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               {(meta.navLinks || []).map((link) => (
-                <div key={link.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2 relative group">
+                <div key={link.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2 relative group">
                   {(meta.navLinks || []).length > 1 && (
                     <button
                       type="button"
@@ -3218,16 +2998,16 @@ export default function AdminWebsiteControllerPage() {
                     </button>
                   )}
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">Label</label>
+                    <label className="text-xs font-semibold text-slate-500">Label</label>
                     <input
                       type="text"
                       value={link.label}
                       onChange={(e) => updateNavLink(link.id, { label: e.target.value })}
-                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-bold text-slate-900 bg-white"
+                      className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-sm font-semibold text-slate-900 bg-white"
                     />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-[10px] font-bold text-slate-500 uppercase">Target URL</label>
+                    <label className="text-xs font-semibold text-slate-500">Target URL</label>
                     <input
                       type="text"
                       value={link.href}
@@ -3239,59 +3019,24 @@ export default function AdminWebsiteControllerPage() {
               ))}
             </div>
           </div>
+        </div>
+      )}
 
-          {/* Top Announcement Bar */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
-            <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <div>
-                <h2 className="text-base font-bold text-slate-950">Top Announcement Banner</h2>
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  const nextState = !meta.announcementEnabled;
-                  updateMeta({ announcementEnabled: nextState });
-                  showToast(`Announcement bar ${nextState ? "enabled" : "hidden"}`);
-                }}
-                className={`min-h-[40px] px-4 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                  meta.announcementEnabled
-                    ? "bg-blue-600 text-white shadow-xs"
-                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                }`}
-              >
-                {meta.announcementEnabled ? "Banner Active" : "Banner Hidden"}
-              </button>
-            </div>
+      {/* SITE-WIDE: FOOTER & SOCIALS */}
+      {activeTab === "global_footer" && (
+        <div className="space-y-6 animate-in fade-in duration-200">
+          <FooterCustomizer
+            footer={footerCfg}
+            backToTop={backToTopCfg}
+            onChangeFooter={handleUpdateFooter}
+            onResetFooter={handleResetFooter}
+            onChangeBackToTop={handleUpdateBackToTop}
+            onResetBackToTop={handleResetBackToTop}
+          />
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Banner Text</label>
-                <input
-                  type="text"
-                  value={meta.announcementText}
-                  onChange={(e) => updateMeta({ announcementText: e.target.value })}
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-900"
-                  placeholder="🚀 Now live: Next-Gen Autonomous AI Architecture Services"
-                />
-              </div>
-
-              <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Target Link URL</label>
-                <input
-                  type="text"
-                  value={meta.announcementLink}
-                  onChange={(e) => updateMeta({ announcementLink: e.target.value })}
-                  className="w-full min-h-[40px] px-3 py-1.5 rounded-lg border border-slate-200 text-sm text-slate-900"
-                  placeholder="/services"
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Footer Metadata & Socials */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">Footer Notice & Social Media Profiles</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Footer Notice & Social Media Profiles</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Controls copyright line, brand description, and social media profile destinations.
               </p>
@@ -3299,7 +3044,7 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Copyright Notice</label>
+                <label className="text-xs font-semibold text-slate-700">Copyright Notice</label>
                 <input
                   type="text"
                   value={meta.copyright}
@@ -3309,7 +3054,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1 sm:col-span-2">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Footer Description</label>
+                <label className="text-xs font-semibold text-slate-700">Footer Description</label>
                 <textarea
                   rows={2}
                   value={meta.description}
@@ -3319,7 +3064,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">LinkedIn URL</label>
+                <label className="text-xs font-semibold text-slate-700">LinkedIn URL</label>
                 <input
                   type="text"
                   value={meta.socialLinkedIn}
@@ -3329,7 +3074,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">Twitter / X URL</label>
+                <label className="text-xs font-semibold text-slate-700">Twitter / X URL</label>
                 <input
                   type="text"
                   value={meta.socialTwitter}
@@ -3339,7 +3084,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 uppercase">GitHub Organization</label>
+                <label className="text-xs font-semibold text-slate-700">GitHub Organization</label>
                 <input
                   type="text"
                   value={meta.socialGitHub}
@@ -3357,9 +3102,9 @@ export default function AdminWebsiteControllerPage() {
 
       {/* TAB 8: INBOUND INQUIRIES INBOX */}
       {activeTab === "messages" && (
-        <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6 animate-in fade-in duration-200">
+        <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6 animate-in fade-in duration-200">
           <div className="border-b border-slate-100 pb-5">
-            <h2 className="text-lg font-bold text-slate-950">Inbound Contact Submissions ({messages.length})</h2>
+            <h2 className="text-lg font-semibold text-slate-950">Inbound Contact Submissions ({messages.length})</h2>
             <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
               Live prospective inquiries submitted through the /contact intake form.
             </p>
@@ -3375,20 +3120,20 @@ export default function AdminWebsiteControllerPage() {
               {messages.map((msg) => (
                 <div
                   key={msg.id}
-                  className={`p-5 rounded-2xl border transition-all ${
+                  className={`p-5 rounded-xl border transition-all ${
                     msg.read
-                      ? "bg-slate-50/60 border-slate-200/80"
+                      ? "bg-slate-50/60 border-slate-200"
                       : "bg-blue-50/30 border-blue-200/80 shadow-xs"
                   }`}
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
                     <div className="flex items-center gap-2">
                       {!msg.read && (
-                        <span className="text-[11px] font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
+                        <span className="text-xs font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">
                           Unread
                         </span>
                       )}
-                      <span className="font-bold text-slate-950 text-base">{msg.name}</span>
+                      <span className="font-semibold text-slate-950 text-base">{msg.name}</span>
                       {msg.company && (
                         <span className="text-xs text-slate-500 bg-white border border-slate-200 px-2 py-0.5 rounded-md font-medium">
                           {msg.company}
@@ -3406,7 +3151,7 @@ export default function AdminWebsiteControllerPage() {
                     </a>
                   </div>
 
-                  <p className="text-sm text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200/70">
+                  <p className="text-sm text-slate-700 leading-relaxed bg-white p-3.5 rounded-xl border border-slate-200">
                     {msg.message}
                   </p>
 
@@ -3452,9 +3197,9 @@ export default function AdminWebsiteControllerPage() {
       {activeTab === "backup_restore" && (
         <div className="space-y-8 animate-in fade-in duration-200">
           {/* Create Manual Snapshot Card */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">Site Version History & Snapshots</h2>
+              <h2 className="text-lg font-semibold text-slate-950">Site Version History & Snapshots</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Create point-in-time state snapshots or rollback to any previous version across all website sections.
               </p>
@@ -3465,7 +3210,7 @@ export default function AdminWebsiteControllerPage() {
                 type="text"
                 value={newSnapshotName}
                 onChange={(e) => setNewSnapshotName(e.target.value)}
-                placeholder="e.g. Pre-Q3 Campaign Launch or Wave Speed Tune"
+                placeholder="Optional label (leave blank to auto-name with time)"
                 className="flex-1 min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 text-sm text-slate-900 bg-white"
               />
               <button
@@ -3480,7 +3225,7 @@ export default function AdminWebsiteControllerPage() {
 
             {/* Snapshots Timeline List */}
             <div className="space-y-3 pt-2">
-              <span className="text-xs font-bold text-slate-700 uppercase tracking-wider block">
+              <span className="text-xs font-semibold text-slate-700 block">
                 Saved Revisions ({snapshots.length})
               </span>
 
@@ -3490,32 +3235,38 @@ export default function AdminWebsiteControllerPage() {
                 </div>
               ) : (
                 <div className="space-y-2.5">
-                  {snapshots.map((snap) => (
+                  {snapshots.map((snap) => {
+                    const isPending = snap.id.startsWith("snap-pending-");
+                    return (
                     <div
                       key={snap.id}
                       className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 hover:border-slate-300 transition-colors"
                     >
                       <div>
                         <div>
-                          <h4 className="text-sm font-bold text-slate-950">{snap.name}</h4>
+                          <h4 className="text-sm font-semibold text-slate-950">{snap.name}</h4>
                         </div>
                         <p className="text-xs text-slate-500 mt-0.5 font-mono">
-                          Saved by {snap.author} on {new Date(snap.timestamp).toLocaleString()}
+                          {isPending
+                            ? "Saving snapshot..."
+                            : `Saved by ${snap.author} on ${new Date(snap.timestamp).toLocaleString()}`}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
+                          disabled={isPending}
                           onClick={() => handleRestoreSnapshot(snap.id, snap.name)}
-                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
+                          className="min-h-[36px] px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
-                          <span>Rollback To This</span>
+                          <span>{isPending ? "Saving..." : "Rollback To This"}</span>
                         </button>
 
                         <button
                           type="button"
+                          disabled={isPending}
                           onClick={() =>
                             requestDelete(
                               "Delete Backup Snapshot",
@@ -3523,23 +3274,24 @@ export default function AdminWebsiteControllerPage() {
                               () => deleteSnapshot(snap.id)
                             )
                           }
-                          className="text-slate-400 hover:text-rose-600 p-2 transition-colors cursor-pointer"
+                          className="text-slate-400 hover:text-rose-600 disabled:opacity-40 disabled:cursor-not-allowed p-2 transition-colors cursor-pointer"
                           title="Delete snapshot"
                         >
                           <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </div>
           </div>
 
           {/* Backup & Restore Tools Card */}
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6">
             <div className="border-b border-slate-100 pb-5">
-              <h2 className="text-lg font-bold text-slate-950">JSON Backup & Restore Utilities</h2>
+              <h2 className="text-lg font-semibold text-slate-950">JSON Backup & Restore Utilities</h2>
               <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
                 Download your entire website content as a validated JSON file, or restore from an existing backup archive.
               </p>
@@ -3547,12 +3299,12 @@ export default function AdminWebsiteControllerPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center gap-2.5 text-slate-950 font-bold text-sm">
+                <div className="flex items-center gap-2.5 text-slate-950 font-semibold text-sm">
                   <Download className="w-4 h-4 text-blue-600" />
                   <span>Download Backup JSON</span>
                 </div>
                 <p className="text-xs text-slate-600 leading-relaxed">
-                  Exports complete site state including hero parameters, wave settings, services, projects, FAQs, and layout metadata.
+                  Exports complete site state including hero settings, services, projects, FAQs, and layout metadata.
                 </p>
                 <button
                   type="button"
@@ -3565,7 +3317,7 @@ export default function AdminWebsiteControllerPage() {
               </div>
 
               <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-                <div className="flex items-center gap-2.5 text-slate-950 font-bold text-sm">
+                <div className="flex items-center gap-2.5 text-slate-950 font-semibold text-sm">
                   <Upload className="w-4 h-4 text-emerald-600" />
                   <span>Restore from JSON File</span>
                 </div>
@@ -3594,17 +3346,19 @@ export default function AdminWebsiteControllerPage() {
       )}
 
       {/* DEVICE PREVIEW EMULATOR MODAL */}
-      {showPreviewModal && (
+      {showPreviewModal && (() => {
+        const previewSrc = activeEntry.liveUrl.startsWith("/") ? activeEntry.liveUrl : "/";
+        return (
         <div className="fixed inset-0 z-50 bg-slate-950/80 flex flex-col p-4 sm:p-6 animate-in fade-in duration-150">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl flex-1 flex flex-col overflow-hidden">
+          <div className="bg-white rounded-xl border border-slate-200 shadow-2xl flex-1 flex flex-col overflow-hidden">
             {/* Modal Top Bar */}
             <div className="h-14 px-6 border-b border-slate-200 flex items-center justify-between gap-4 bg-slate-50">
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold text-slate-900 uppercase tracking-wide">
+                <span className="text-xs font-semibold text-slate-900">
                   Viewport Emulator
                 </span>
                 <span className="text-xs text-slate-500 font-mono hidden sm:inline">
-                  (http://localhost:3000)
+                  ({previewSrc})
                 </span>
               </div>
 
@@ -3664,7 +3418,7 @@ export default function AdminWebsiteControllerPage() {
             {/* Modal Iframe Stage */}
             <div className="flex-1 bg-slate-100 flex items-center justify-center p-4 overflow-auto">
               <div
-                className={`bg-white rounded-xl shadow-xl border border-slate-300 transition-all duration-300 overflow-hidden ${
+                className={`bg-white rounded-xl shadow-xl border border-slate-300 transition-all duration-300 overflow-hidden shrink-0 max-w-full ${
                   previewDevice === "desktop"
                     ? "w-full h-full max-w-6xl"
                     : previewDevice === "tablet"
@@ -3673,7 +3427,7 @@ export default function AdminWebsiteControllerPage() {
                 }`}
               >
                 <iframe
-                  src="http://localhost:3000"
+                  src={previewSrc}
                   title="Factual Technologies Live Website Preview"
                   className="w-full h-full border-0"
                 />
@@ -3681,14 +3435,15 @@ export default function AdminWebsiteControllerPage() {
             </div>
           </div>
         </div>
-      )}
+        );
+      })()}
 
       {/* IMPORT CONFIRMATION MODAL */}
-      {modalState.kind === "import" && (
+      {modalState.kind === "import " && (
         <div className="fixed inset-0 z-50 bg-slate-950/70 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl">
+          <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-950 font-bold text-base">
+              <div className="flex items-center gap-2 text-slate-950 font-semibold text-base">
                 <Upload className="w-5 h-5 text-blue-600" />
                 <span>Confirm Backup Import</span>
               </div>
@@ -3716,7 +3471,7 @@ export default function AdminWebsiteControllerPage() {
               rows={8}
               value={modalState.jsonText}
               onChange={(e) =>
-                setModalState({ kind: "import", jsonText: e.target.value, error: null })
+                setModalState({ kind: "import ", jsonText: e.target.value, error: null })
               }
               className="w-full p-3 font-mono text-xs rounded-xl border border-slate-200 bg-slate-50 text-slate-800 leading-relaxed"
             />
@@ -3744,9 +3499,9 @@ export default function AdminWebsiteControllerPage() {
       {/* Add Testimonial Modal */}
       {showAddTestimonialModal && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-lg rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-lg rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between border-b border-slate-100 pb-4">
-              <h3 className="font-bold text-slate-950 text-base">
+              <h3 className="font-semibold text-slate-950 text-base">
                 Add Client Testimonial
               </h3>
               <button
@@ -3860,7 +3615,7 @@ export default function AdminWebsiteControllerPage() {
                     value={newTestimonialData.metricOneValue}
                     onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricOneValue: e.target.value })}
                     placeholder="42%"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50 focus:bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-slate-50 focus:bg-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -3880,7 +3635,7 @@ export default function AdminWebsiteControllerPage() {
                     value={newTestimonialData.metricTwoValue}
                     onChange={(e) => setNewTestimonialData({ ...newTestimonialData, metricTwoValue: e.target.value })}
                     placeholder="99.9%"
-                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold text-slate-900 bg-slate-50 focus:bg-white"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-semibold text-slate-900 bg-slate-50 focus:bg-white"
                   />
                 </div>
                 <div className="space-y-1">
@@ -3918,13 +3673,13 @@ export default function AdminWebsiteControllerPage() {
       {/* Universal Delete Confirmation Modal */}
       {deleteConfirm && deleteConfirm.isOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-slate-950 text-base">{deleteConfirm.title}</h3>
+                <h3 className="font-semibold text-slate-950 text-base">{deleteConfirm.title}</h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">{deleteConfirm.description}</p>
               </div>
             </div>
@@ -3939,9 +3694,13 @@ export default function AdminWebsiteControllerPage() {
               <button
                 type="button"
                 onClick={deleteConfirm.onConfirm}
-                className="min-h-[40px] px-5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer"
+                className={`min-h-[40px] px-5 py-2 rounded-xl text-white text-xs sm:text-sm font-semibold shadow-xs transition-colors cursor-pointer ${
+                  deleteConfirm.confirmLabel && !/delete/i.test(deleteConfirm.confirmLabel)
+                    ? "bg-blue-600 hover:bg-blue-700 active:bg-blue-800"
+                    : "bg-rose-600 hover:bg-rose-700 active:bg-rose-800"
+                }`}
               >
-                Confirm Delete
+                {deleteConfirm.confirmLabel || "Confirm Delete"}
               </button>
             </div>
           </div>

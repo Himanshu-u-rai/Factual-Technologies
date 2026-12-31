@@ -17,24 +17,24 @@ interface DriftWallCustomizerProps {
 }
 
 type NumericField =
-  | "columns"
-  | "tileWidth"
-  | "tileHeight"
-  | "gap"
-  | "radius"
-  | "speed"
-  | "variance"
-  | "tilt"
-  | "turn"
-  | "roll"
-  | "perspective"
-  | "depth"
-  | "parallax"
-  | "lift"
-  | "fade"
-  | "dim";
+  |"columns"
+  |"tileWidth"
+  |"tileHeight"
+  |"gap"
+  |"radius"
+  |"speed"
+  |"variance"
+  |"tilt"
+  |"turn"
+  |"roll"
+  |"perspective"
+  |"depth"
+  |"parallax"
+  |"lift"
+  |"fade"
+  |"dim";
 
-type BooleanField = "pauseOnHover" | "grayscale";
+type BooleanField ="pauseOnHover" |"grayscale";
 
 interface SliderSpec {
   key: NumericField;
@@ -111,11 +111,11 @@ export default function DriftWallCustomizer({
   return (
     <div
       id="drift-wall-customizer"
-      className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] space-y-6"
+      className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-6"
     >
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
         <div>
-          <h2 className="text-lg font-bold text-slate-950">
+          <h2 className="text-lg font-semibold text-slate-950">
             Core Technology Stack DriftWall Customizer
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -123,22 +123,58 @@ export default function DriftWallCustomizer({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => {
-            setDraftOverlay(null);
-            onReset();
-          }}
-          className="min-h-[38px] px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer self-start sm:self-auto"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-          <span>Reset Wall</span>
-        </button>
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            aria-pressed={config.enabled !== false}
+            onClick={() => onChange({ enabled: config.enabled === false })}
+            className={`min-h-[36px] px-3 py-1 rounded-lg text-xs font-semibold border cursor-pointer ${
+              config.enabled !== false
+                ? "bg-slate-950 text-white border-slate-950"
+                : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+            }`}
+          >
+            {config.enabled !== false ? "Section Shown" : "Section Hidden"}
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setDraftOverlay(null);
+              onReset();
+            }}
+            className="min-h-[36px] px-3 py-1 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-xs font-semibold text-slate-700 flex items-center gap-1.5 cursor-pointer"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+            <span>Reset Wall</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Section Heading Copy */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl bg-slate-50 border border-slate-200">
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Section Headline</label>
+          <input
+            type="text"
+            value={config.headline ?? DEFAULT_DRIFT_WALL.headline ?? ""}
+            onChange={(e) => onChange({ headline: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
+        <div className="space-y-1">
+          <label className="text-xs font-medium text-slate-700 block">Section Subtitle</label>
+          <input
+            type="text"
+            value={config.subtitle ?? DEFAULT_DRIFT_WALL.subtitle ?? ""}
+            onChange={(e) => onChange({ subtitle: e.target.value })}
+            className="w-full min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 text-xs bg-white text-slate-900"
+          />
+        </div>
       </div>
 
       {/* Interactive 3D DriftWall Preview */}
-      <div className="rounded-2xl bg-slate-50/70 border border-slate-200 overflow-hidden">
-        <div className="flex items-center justify-between text-[11px] font-mono text-slate-500 px-4 py-2.5 border-b border-slate-200/70 bg-white">
+      <div className="rounded-xl bg-slate-50/70 border border-slate-200 overflow-hidden">
+        <div className="flex items-center justify-between text-xs font-mono text-slate-500 px-4 py-2.5 border-b border-slate-200 bg-white">
           <span>
             LIVE DRIFT WALL PREVIEW · {config.columns} COLS · {config.direction.toUpperCase()}
           </span>
@@ -151,10 +187,10 @@ export default function DriftWallCustomizer({
 
       {/* Overlay Color & Direction Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <label
             htmlFor="dw-overlay-hex"
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wide"
+            className="block text-xs font-semibold text-slate-700"
           >
             Overlay
           </label>
@@ -182,10 +218,10 @@ export default function DriftWallCustomizer({
           </div>
         </div>
 
-        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2">
+        <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
           <label
             htmlFor="dw-direction"
-            className="block text-xs font-semibold text-slate-700 uppercase tracking-wide"
+            className="block text-xs font-semibold text-slate-700"
           >
             Direction
           </label>
@@ -210,7 +246,7 @@ export default function DriftWallCustomizer({
           return (
             <div
               key={spec.key}
-              className="p-3.5 rounded-xl bg-slate-50 border border-slate-200/70 space-y-2"
+              className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
             >
               <div className="flex items-center justify-between text-xs">
                 <label htmlFor={`dw-${spec.key}`} className="font-semibold text-slate-700">
@@ -262,7 +298,7 @@ export default function DriftWallCustomizer({
               <div className="min-w-0">
                 <div className="text-xs font-semibold truncate">{toggle.label}</div>
                 <div
-                  className={`text-[10px] truncate ${
+                  className={`text-xs truncate ${
                     enabled ? "text-slate-300" : "text-slate-500"
                   }`}
                 >
@@ -286,7 +322,7 @@ export default function DriftWallCustomizer({
       </div>
 
       {config.speed === DEFAULT_DRIFT_WALL.speed && (
-        <p className="text-[11px] text-slate-400">
+        <p className="text-xs text-slate-400">
           Changes persist automatically to PostgreSQL and sync to the live Core Technology Stack wall on the homepage.
         </p>
       )}

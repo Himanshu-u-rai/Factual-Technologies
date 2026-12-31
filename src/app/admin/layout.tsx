@@ -51,6 +51,13 @@ import {
   AdminUserProfile,
 } from "@/lib/admin-store";
 import { bootstrapSiteStore } from "@/lib/site-store";
+import {
+  ADMIN_GROUPS,
+  ADMIN_NAV_ENTRIES,
+  type AdminGroupId,
+  getAdminNavEntry,
+  resolveAdminTab,
+} from "@/lib/admin-nav";
 import Button from "@/components/ui/Button";
 import Logo from "@/components/ui/Logo";
 
@@ -59,11 +66,11 @@ interface AdminLayoutProps {
 }
 
 type ActiveOverlay =
-  | "none"
-  | "mobile_drawer"
-  | "command_palette"
-  | "inactivity_warning"
-  | "logout_confirm";
+  |"none"
+  |"mobile_drawer"
+  |"command_palette"
+  |"inactivity_warning"
+  |"logout_confirm";
 
 export default function AdminLayout({ children }: AdminLayoutProps) {
   const pathname = usePathname();
@@ -78,37 +85,44 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const showInactivityWarning = activeOverlay === "inactivity_warning";
   const showLogoutConfirm = activeOverlay === "logout_confirm";
 
-  // Website Controller Dropdown State & Active Tab Sync
-  const [websiteControllerOpen, setWebsiteControllerOpen] = useState(true);
+  // Hierarchical group expansion state & active tab sync
+  const [openGroups, setOpenGroups] = useState<Record<AdminGroupId, boolean>>({
+    global: true,
+    homepage: true,
+    pages: false,
+    operations: false,
+  });
   const [currentTab, setCurrentTab] = useState<string>("hero");
   const [prevPathname, setPrevPathname] = useState(pathname);
 
   if (prevPathname !== pathname) {
     setPrevPathname(pathname);
-    if (pathname === "/admin" && !websiteControllerOpen) {
-      setWebsiteControllerOpen(true);
-    }
     if (activeOverlay === "mobile_drawer") {
       setActiveOverlay("none");
     }
   }
 
+  const toggleGroup = (id: AdminGroupId) => {
+    setOpenGroups((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
+
   useEffect(() => {
     if (typeof window === "undefined") return;
     const syncCurrentTab = () => {
       const params = new URLSearchParams(window.location.search);
-      const tab = params.get("tab");
-      if (tab) {
-        setCurrentTab(tab);
-      } else {
-        setCurrentTab("hero");
-      }
+      const resolved = resolveAdminTab(params.get("tab")) ?? "hero";
+      setCurrentTab(resolved);
+      const g = getAdminNavEntry(resolved).group;
+      setOpenGroups((prev) => (prev[g] ? prev : { ...prev, [g]: true }));
     };
 
     const handleTabEvent = (e: Event) => {
       const ce = e as CustomEvent<{ tab?: string }>;
-      if (ce.detail?.tab) {
-        setCurrentTab(ce.detail.tab);
+      const resolved = resolveAdminTab(ce.detail?.tab);
+      if (resolved) {
+        setCurrentTab(resolved);
+        const g = getAdminNavEntry(resolved).group;
+        setOpenGroups((prev) => (prev[g] ? prev : { ...prev, [g]: true }));
       }
     };
 
@@ -136,11 +150,11 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const logoutFiredRef = useRef(false);
 
   const PUBLIC_AUTH_ROUTES = [
-    "/admin/login",
-    "/admin/setup",
-    "/admin/verify-email",
-    "/admin/forgot-password",
-    "/admin/reset-password",
+"/admin/login",
+"/admin/setup",
+"/admin/verify-email",
+"/admin/forgot-password",
+"/admin/reset-password",
   ];
   const isLoginPage = PUBLIC_AUTH_ROUTES.some(
     (route) => pathname === route || pathname.startsWith(`${route}/`)
@@ -313,128 +327,124 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     });
   };
 
-  const websiteSubpages = [
-    {
-      tab: "hero",
-      label: "Hero & 3D Wave Engine",
-      route: "/ (Hero)",
-      icon: Sliders,
-      badge: null,
-    },
-    {
-      tab: "home_sections",
-      label: "Homepage Sections",
-      route: "/ (Sections)",
-      icon: BarChart3,
-      badge: null,
-    },
-    {
-      tab: "services_page",
-      label: "Services Page",
-      route: "/services",
-      icon: Briefcase,
-      badge: null,
-    },
-    {
-      tab: "work_page",
-      label: "Work & Case Studies",
-      route: "/work",
-      icon: Layers,
-      badge: null,
-    },
-    {
-      tab: "about_page",
-      label: "About Page",
-      route: "/about",
-      icon: Compass,
-      badge: null,
-    },
-    {
-      tab: "contact_page",
-      label: "Contact Page",
-      route: "/contact",
-      icon: Phone,
-      badge: null,
-    },
-    {
-      tab: "site_meta",
-      label: "Global Layout & Banner",
-      route: "Site-Wide",
-      icon: Globe,
-      badge: null,
-    },
-    {
-      tab: "legal_compliance",
-      label: "Legal, Privacy & DPDP",
-      route: "/privacy & /terms",
-      icon: ShieldCheck,
-      badge: null,
-    },
-    {
-      tab: "messages",
-      label: "Inbound Messages",
-      route: "/contact Intake",
-      icon: Mail,
-      badge: newInquiriesCount > 0 ? `${newInquiriesCount} new` : null,
-    },
-    {
-      tab: "backup_restore",
-      label: "Snapshots & Recovery",
-      route: "Backups",
-      icon: History,
-      badge: null,
-    },
-  ];
-
   const handleSelectSubpage = (tab: string) => {
-    setCurrentTab(tab);
+    const resolved = resolveAdminTab(tab) ?? "hero";
+    setCurrentTab(resolved);
+    const g = getAdminNavEntry(resolved).group;
+    setOpenGroups((prev) => (prev[g] ? prev : { ...prev, [g]: true }));
     if (pathname !== "/admin") {
-      router.push(`/admin?tab=${tab}`);
+      router.push(`/admin?tab=${resolved}`);
     } else {
       const url = new URL(window.location.href);
-      url.searchParams.set("tab", tab);
-      window.history.pushState({}, "", url.toString());
-      window.dispatchEvent(new CustomEvent("admin-tab-change", { detail: { tab } }));
+      url.searchParams.set("tab", resolved);
+      window.history.pushState({},"", url.toString());
+      window.dispatchEvent(new CustomEvent("admin-tab-change", { detail: { tab: resolved } }));
     }
     if (mobileMenuOpen) {
       setActiveOverlay("none");
     }
   };
 
+  const renderControllerTree = () => (
+    <div className="space-y-3">
+      {ADMIN_GROUPS.map((group) => {
+        const entries = ADMIN_NAV_ENTRIES.filter((entry) => entry.group === group.id);
+        const isOpen = openGroups[group.id];
+        return (
+          <div key={group.id} className="space-y-0.5">
+            <button
+              type="button"
+              onClick={() => toggleGroup(group.id)}
+              aria-expanded={isOpen}
+              className="w-full flex items-center justify-between px-2 py-1.5 rounded-md text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-50 transition-colors cursor-pointer"
+            >
+              <span>{group.label}</span>
+              <ChevronDown
+                className={`w-3.5 h-3.5 text-slate-400 transition-transform duration-150 ${
+                  isOpen ? "rotate-0" : "-rotate-90"
+                }`}
+              />
+            </button>
+            {isOpen && (
+              <div className="space-y-0.5 pl-1 border-l border-slate-200 ml-2.5">
+                {entries.map((entry) => {
+                  const isActive = pathname === "/admin" && currentTab === entry.id;
+                  const showUnread = entry.id === "messages" && newInquiriesCount > 0;
+                  return (
+                    <button
+                      key={entry.id}
+                      type="button"
+                      onClick={() => handleSelectSubpage(entry.id)}
+                      className={`relative w-full min-h-[34px] flex items-center justify-between gap-2 pl-3 pr-2 py-1.5 rounded-md text-[13px] transition-colors text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                        isActive
+                          ? "bg-slate-100 text-slate-950 font-medium"
+                          : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
+                      }`}
+                    >
+                      {isActive && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute -left-px top-1.5 bottom-1.5 w-[2px] rounded-full bg-blue-600"
+                        />
+                      )}
+                      <span className="flex items-center gap-2 min-w-0">
+                        {entry.order && (
+                          <span className="text-xs font-mono tabular-nums text-slate-400 shrink-0 w-4">
+                            {entry.order}
+                          </span>
+                        )}
+                        <span className="truncate">{entry.label}</span>
+                      </span>
+                      {showUnread && (
+                        <span className="text-xs font-mono tabular-nums text-blue-700 font-medium shrink-0">
+                          {newInquiriesCount}
+                        </span>
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+
   const otherNavItems = [
     {
-      label: "Case Studies CMS",
+      label: "Case Studies",
       href: "/admin/projects",
       icon: FolderKanban,
       badge: null,
       exact: false,
     },
     {
-      label: "Blog & Articles CMS",
+      label: "Blog Articles",
       href: "/admin/blog",
       icon: BookOpen,
-      badge: "SEO",
+      badge: null,
       exact: false,
     },
     {
-      label: "Inbound Messages",
+      label: "Inquiries",
       href: "/admin/inquiries",
       icon: Inbox,
-      badge: newInquiriesCount > 0 ? `${newInquiriesCount} new` : null,
+      badge: newInquiriesCount > 0 ? String(newInquiriesCount) : null,
       exact: false,
     },
     {
-      label: "System Settings",
+      label: "Settings",
       href: "/admin/settings",
       icon: SettingsIcon,
       badge: null,
       exact: false,
     },
     {
-      label: "SOC2 Audit Logs",
+      label: "Audit Logs",
       href: "/admin/audit-logs",
       icon: ShieldCheck,
-      badge: "SOC2",
+      badge: null,
       exact: false,
     },
   ];
@@ -442,26 +452,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   // Derive breadcrumb label
   const getBreadcrumbs = () => {
     if (pathname === "/admin") {
-      const pageNameMap: Record<string, string> = {
-        hero: "Hero & 3D Wave Engine",
-        home_sections: "Homepage Sections & Marquee",
-        services_page: "Services Page (/services)",
-        work_page: "Work & Case Studies (/work)",
-        about_page: "About Page (/about)",
-        contact_page: "Contact Page (/contact)",
-        site_meta: "Global Layout & Banner",
-        messages: "Inbound Messages & Leads",
-        backup_restore: "Snapshots & Recovery",
-      };
-      const sub = pageNameMap[currentTab] || "Website Controller";
-      return ["Console", "Website Controller", sub];
+      const resolved = resolveAdminTab(currentTab) ?? "hero";
+      const entry = getAdminNavEntry(resolved);
+      const groupLabel = ADMIN_GROUPS.find((g) => g.id === entry.group)?.label ?? "Site";
+      return ["Console", groupLabel, entry.order ? `${entry.order}. ${entry.label}` : entry.label];
     }
-    if (pathname.startsWith("/admin/inquiries")) return ["Console", "Inbound Messages & Inquiries"];
-    if (pathname.startsWith("/admin/projects")) return ["Console", "Case Studies CMS"];
-    if (pathname.startsWith("/admin/blog")) return ["Console", "Blog & Editorial CMS"];
-    if (pathname.startsWith("/admin/settings")) return ["Console", "System Governance & Settings"];
-    if (pathname.startsWith("/admin/audit-logs")) return ["Console", "SOC2 Audit Trail & Logs"];
-    return ["Console", "Overview"];
+    if (pathname.startsWith("/admin/inquiries")) return ["Console","Inquiries"];
+    if (pathname.startsWith("/admin/projects")) return ["Console","Case Studies"];
+    if (pathname.startsWith("/admin/blog")) return ["Console","Blog Articles"];
+    if (pathname.startsWith("/admin/settings")) return ["Console","Settings"];
+    if (pathname.startsWith("/admin/audit-logs")) return ["Console","Audit Logs"];
+    return ["Console","Overview"];
   };
 
   const breadcrumbs = getBreadcrumbs();
@@ -533,65 +534,17 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         title: "Public Website (Live)",
         description: "Open live production website in a new window",
         icon: ExternalLink,
-        action: () => window.open("/", "_blank"),
+        action: () => window.open("/","_blank"),
       },
-      // CMS Tabs
-      {
-        category: "CMS Controls",
-        id: "cms-hero",
-        title: "Hero & 3D Wave Engine",
-        description: "Tune 12 procedural wave geometries, speeds, and wireframe themes",
-        icon: Sliders,
-        action: () => router.push("/admin?tab=hero"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-sections",
-        title: "Homepage Sections & Marquee",
-        description: "Adjust impact counters, marquee speeds, and partner logos",
-        icon: Sliders,
-        action: () => router.push("/admin?tab=home_sections"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-services",
-        title: "Services Page CMS",
-        description: "Manage core capability pillars, methodologies, and service FAQs",
-        icon: FileText,
-        action: () => router.push("/admin?tab=services_page"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-work",
-        title: "Case Studies Page CMS",
-        description: "Configure work page headline, metrics, and showcase categories",
-        icon: FolderKanban,
-        action: () => router.push("/admin?tab=work_page"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-about",
-        title: "About Page CMS",
-        description: "Update company values, leadership team, and engineering vision",
-        icon: Compass,
-        action: () => router.push("/admin?tab=about_page"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-contact",
-        title: "Contact Page CMS",
-        description: "Edit response times, office location, and consultation FAQs",
-        icon: Inbox,
-        action: () => router.push("/admin?tab=contact_page"),
-      },
-      {
-        category: "CMS Controls",
-        id: "cms-backup",
-        title: "Snapshots & Disaster Recovery",
-        description: "Create point-in-time snapshots, 1-click rollbacks, and JSON backups",
-        icon: RefreshCcw,
-        action: () => router.push("/admin?tab=backup_restore"),
-      },
+      // CMS Sections (single source of truth)
+      ...ADMIN_NAV_ENTRIES.map((entry) => ({
+        category: ADMIN_GROUPS.find((g) => g.id === entry.group)?.label ?? "CMS",
+        id: `cms-${entry.id}`,
+        title: entry.order ? `${entry.order}. ${entry.label}` : entry.label,
+        description: entry.description,
+        icon: entry.group === "global" ? Globe : entry.group === "pages" ? FileText : Sliders,
+        action: () => handleSelectSubpage(entry.id),
+      })),
       // Quick Actions
       {
         category: "Security Actions",
@@ -664,8 +617,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         <div className="min-h-screen bg-slate-50 flex items-center justify-center">
           <div className="flex flex-col items-center gap-3">
             <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-            <span className="text-xs text-slate-500 uppercase tracking-widest">
-              Loading Enterprise Console...
+            <span className="text-xs text-slate-500">
+              Loading admin console...
             </span>
           </div>
         </div>
@@ -679,7 +632,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   return (
     <div className="min-h-screen bg-slate-50/60 font-sans text-slate-900 flex antialiased admin-scope">
       {/* 1. Desktop Enterprise Sidebar */}
-      <aside className="hidden lg:flex w-72 flex-col fixed inset-y-0 left-0 bg-white border-r border-slate-200/80 z-30 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
+      <aside className="hidden lg:flex w-72 flex-col fixed inset-y-0 left-0 bg-white border-r border-slate-200 z-30 shadow-[0_4px_24px_rgba(0,0,0,0.02)]">
         {/* Brand Header */}
         <div className="h-18 px-6 flex items-center justify-between border-b border-slate-100">
           <Link
@@ -688,186 +641,80 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           >
             <Logo size="sm" variant="light" showText={false} />
             <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-950 font-display tracking-tight text-base group-hover:text-blue-600 transition-colors">
+              <span className="font-semibold text-slate-950 font-display tracking-tight text-[15px]">
                 Factual
               </span>
-              <span className="text-xs font-bold tracking-wider uppercase text-blue-700 bg-blue-50 border border-blue-200/80 px-2 py-0.5 rounded-md">
-                Console
+              <span className="text-xs font-medium text-slate-500">
+                Admin
               </span>
             </div>
           </Link>
         </div>
 
         {/* Navigation List */}
-        <div className="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto custom-scrollbar">
-          <div className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
-            Navigation
-          </div>
+        <div className="flex-1 px-3 py-4 space-y-5 overflow-y-auto custom-scrollbar">
+          {renderControllerTree()}
 
-          {/* Website Controller Dropdown Group */}
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (pathname !== "/admin") {
-                  router.push("/admin");
-                  setWebsiteControllerOpen(true);
-                } else {
-                  setWebsiteControllerOpen(!websiteControllerOpen);
-                }
-              }}
-              className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
-                pathname === "/admin"
-                  ? "bg-slate-950 text-white shadow-sm"
-                  : "text-slate-700 hover:text-slate-950 hover:bg-slate-100/80"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <LayoutDashboard
-                  className={`w-4 h-4 transition-colors ${
-                    pathname === "/admin" ? "text-blue-400" : "text-slate-400 group-hover:text-slate-700"
-                  }`}
-                />
-                <span className="font-medium">Website Controller</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span
-                  className={`text-xs px-2 py-0.5 rounded-md tabular-nums font-semibold transition-colors ${
-                    pathname === "/admin"
-                      ? "bg-blue-600 text-white"
-                      : "bg-blue-50 text-blue-700 border border-blue-200"
+          <div className="pt-4 border-t border-slate-100 space-y-0.5">
+            <p className="px-2 pb-1 text-xs font-medium text-slate-500">
+              Content &amp; System
+            </p>
+            {otherNavItems.map((item) => {
+              const isActive = item.exact
+                ? pathname === item.href
+                : pathname.startsWith(item.href);
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`min-h-[34px] flex items-center justify-between px-2.5 py-1.5 rounded-md text-[13px] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
+                    isActive
+                      ? "bg-slate-100 text-slate-950 font-medium"
+                      : "text-slate-600 hover:text-slate-950 hover:bg-slate-50"
                   }`}
                 >
-                  9 Pages
-                </span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    websiteControllerOpen ? "rotate-180" : ""
-                  } ${pathname === "/admin" ? "text-slate-300" : "text-slate-400"}`}
-                />
-              </div>
-            </button>
-
-            {/* Subpages Collapsible Tree */}
-            {websiteControllerOpen && (
-              <div className="pl-6 pr-1 py-1 space-y-1 my-1">
-                {websiteSubpages.map((subpage) => {
-                  const isSubActive = pathname === "/admin" && currentTab === subpage.tab;
-                  const SubIcon = subpage.icon;
-
-                  return (
-                    <button
-                      key={subpage.tab}
-                      type="button"
-                      onClick={() => handleSelectSubpage(subpage.tab)}
-                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 cursor-pointer ${
-                        isSubActive
-                          ? "bg-blue-50 text-blue-700 font-bold border border-blue-200/80 shadow-2xs"
-                          : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/70 border border-transparent"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <SubIcon
-                          className={`w-4 h-4 shrink-0 ${
-                            isSubActive ? "text-blue-600" : "text-slate-400"
-                          }`}
-                        />
-                        <span className="truncate">{subpage.label}</span>
-                      </div>
-
-                      {subpage.badge && (
-                        <span
-                          className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
-                            isSubActive
-                              ? "bg-blue-600 text-white"
-                              : "bg-slate-100 text-slate-600 border border-slate-200/70"
-                          }`}
-                        >
-                          {subpage.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Other Navigation Items */}
-          {otherNavItems.map((item) => {
-            const isActive = item.exact
-              ? pathname === item.href
-              : pathname.startsWith(item.href);
-
-            const Icon = item.icon;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-                  isActive
-                    ? "bg-slate-950 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-950 hover:bg-slate-100/80"
-                }`}
-              >
-                <div className="flex items-center gap-3">
-                  <Icon
-                    className={`w-4 h-4 transition-colors ${
-                      isActive ? "text-blue-400" : "text-slate-400 group-hover:text-slate-700"
-                    }`}
-                  />
-                  <span>{item.label}</span>
-                </div>
-
-                {item.badge && (
-                  <span
-                    className={`text-[11px] px-2 py-0.5 rounded-md tabular-nums font-semibold transition-colors ${
-                      isActive
-                        ? "bg-blue-600 text-white"
-                        : "bg-blue-50 text-blue-700 border border-blue-200"
-                    }`}
-                  >
-                    {item.badge}
+                  <span className="flex items-center gap-2.5">
+                    <Icon className={`w-4 h-4 ${isActive ? "text-slate-900" : "text-slate-400"}`} />
+                    <span>{item.label}</span>
                   </span>
-                )}
-              </Link>
-            );
-          })}
+                  {item.badge && (
+                    <span className="text-xs font-mono tabular-nums text-blue-700 font-medium">
+                      {item.badge}
+                    </span>
+                  )}
+                </Link>
+              );
+            })}
 
-          <div className="pt-6 px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
-            Live Site
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[34px] flex items-center justify-between px-2.5 py-1.5 rounded-md text-[13px] text-slate-600 hover:text-slate-950 hover:bg-slate-50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+            >
+              <span className="flex items-center gap-2.5">
+                <ExternalLink className="w-4 h-4 text-slate-400" />
+                <span>View Live Site</span>
+              </span>
+            </Link>
           </div>
-
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:text-slate-950 hover:bg-slate-100/80 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
-          >
-            <div className="flex items-center gap-3">
-              <ExternalLink className="w-4 h-4 text-slate-400" />
-              <span>Public Website</span>
-            </div>
-            <span className="text-xs text-slate-400 font-mono">Live</span>
-          </Link>
         </div>
 
         {/* User Card & Logout Footer */}
         <div className="p-4 border-t border-slate-100 bg-slate-50/50">
-          <div className="flex items-center justify-between gap-3 p-2 rounded-xl bg-white border border-slate-200/70 shadow-xs">
+          <div className="flex items-center justify-between gap-3 p-2 rounded-xl bg-white border border-slate-200 shadow-xs">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-9 h-9 rounded-lg bg-blue-600 text-white font-mono text-xs font-bold flex items-center justify-center shrink-0 shadow-xs">
+              <div className="w-9 h-9 rounded-lg bg-blue-600 text-white font-mono text-xs font-semibold flex items-center justify-center shrink-0 shadow-xs">
                 {currentUser?.avatar || "AD"}
               </div>
               <div className="min-w-0">
-                <p className="text-xs font-bold text-slate-950 truncate">
+                <p className="text-xs font-semibold text-slate-950 truncate">
                   {currentUser?.name || "Administrator"}
                 </p>
                 <div className="flex items-center gap-1">
                   <Shield className="w-3 h-3 text-blue-600 shrink-0" />
-                  <span className="text-[11px] text-slate-500 font-medium truncate">
+                  <span className="text-xs text-slate-500 font-medium truncate">
                     {currentUser?.role || "Super Admin"}
                   </span>
                 </div>
@@ -896,7 +743,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
       {/* Mobile Sidebar */}
       <aside
-        className={`lg:hidden fixed inset-y-0 left-0 w-72 bg-white border-r border-slate-200/80 z-50 flex flex-col transform transition-transform duration-200 ease-in-out ${
+        className={`lg:hidden fixed inset-y-0 left-0 w-72 bg-white border-r border-slate-200 z-50 flex flex-col transform transition-transform duration-200 ease-in-out ${
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
@@ -904,10 +751,10 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           <Link href="/admin" className="flex items-center gap-2.5">
             <Logo size="sm" variant="light" showText={false} />
             <div className="flex items-center gap-2">
-              <span className="font-bold text-slate-950 font-display tracking-tight text-base">
+              <span className="font-semibold text-slate-950 font-display tracking-tight text-base">
                 Factual
               </span>
-              <span className="font-mono text-xs font-bold uppercase text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
+              <span className="font-mono text-xs font-semibold text-blue-700 bg-blue-50 border border-blue-200 px-1.5 py-0.5 rounded">
                 Console
               </span>
             </div>
@@ -922,93 +769,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </div>
 
         <div className="flex-1 px-4 py-4 space-y-1.5 overflow-y-auto custom-scrollbar">
-          {/* Website Controller Dropdown Group */}
-          <div className="space-y-1">
-            <button
-              type="button"
-              onClick={() => {
-                if (pathname !== "/admin") {
-                  router.push("/admin");
-                  setWebsiteControllerOpen(true);
-                } else {
-                  setWebsiteControllerOpen(!websiteControllerOpen);
-                }
-              }}
-              className={`w-full min-h-[44px] flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all duration-150 cursor-pointer ${
-                pathname === "/admin"
-                  ? "bg-slate-950 text-white"
-                  : "text-slate-700 hover:text-slate-950 hover:bg-slate-100"
-              }`}
-            >
-              <div className="flex items-center gap-3">
-                <LayoutDashboard
-                  className={`w-4 h-4 ${pathname === "/admin" ? "text-blue-400" : "text-slate-400"}`}
-                />
-                <span className="font-medium">Website Controller</span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span
-                  className={`text-xs font-mono px-2 py-0.5 rounded-full font-semibold ${
-                    pathname === "/admin"
-                      ? "bg-blue-600 text-white"
-                      : "bg-blue-50 text-blue-700 border border-blue-200"
-                  }`}
-                >
-                  9 Pages
-                </span>
-                <ChevronDown
-                  className={`w-4 h-4 transition-transform duration-200 ${
-                    websiteControllerOpen ? "rotate-180" : ""
-                  } ${pathname === "/admin" ? "text-slate-300" : "text-slate-400"}`}
-                />
-              </div>
-            </button>
-
-            {/* Subpages Collapsible Tree */}
-            {websiteControllerOpen && (
-              <div className="pl-6 pr-1 py-1 space-y-1 my-1">
-                {websiteSubpages.map((subpage) => {
-                  const isSubActive = pathname === "/admin" && currentTab === subpage.tab;
-                  const SubIcon = subpage.icon;
-
-                  return (
-                    <button
-                      key={subpage.tab}
-                      type="button"
-                      onClick={() => handleSelectSubpage(subpage.tab)}
-                      className={`w-full min-h-[44px] flex items-center justify-between px-3 py-2 rounded-lg text-xs sm:text-sm font-medium text-left transition-all cursor-pointer ${
-                        isSubActive
-                          ? "bg-blue-50 text-blue-700 font-bold border border-blue-200/80"
-                          : "text-slate-600 hover:text-slate-950 hover:bg-slate-100"
-                      }`}
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <SubIcon
-                          className={`w-4 h-4 shrink-0 ${
-                            isSubActive ? "text-blue-600" : "text-slate-400"
-                          }`}
-                        />
-                        <span className="truncate">{subpage.label}</span>
-                      </div>
-
-                      {subpage.badge && (
-                        <span
-                          className={`text-xs font-mono px-1.5 py-0.5 rounded font-semibold shrink-0 ${
-                            isSubActive
-                              ? "bg-blue-600 text-white"
-                              : "bg-slate-100 text-slate-600 border border-slate-200/70"
-                          }`}
-                        >
-                          {subpage.badge}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+          {renderControllerTree()}
 
           {/* Other Navigation Items */}
           {otherNavItems.map((item) => {
@@ -1032,7 +793,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                   <span>{item.label}</span>
                 </div>
                 {item.badge && (
-                  <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">
+                  <span className="text-xs font-mono px-2 py-0.5 rounded-full bg-blue-600 text-white font-semibold">
                     {item.badge}
                   </span>
                 )}
@@ -1040,7 +801,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             );
           })}
 
-          <div className="pt-4 pb-2 px-3 text-[11px] font-mono font-semibold uppercase text-slate-400">
+          <div className="pt-4 pb-2 px-3 text-xs font-mono font-semibold text-slate-400">
             External
           </div>
           <Link
@@ -1068,7 +829,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* 2. Main Content Area */}
       <div className="flex-1 flex flex-col lg:pl-72 min-w-0">
         {/* Top Header Bar */}
-        <header className="sticky top-0 z-20 h-18 bg-white border-b border-slate-200/80 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+        <header className="sticky top-0 z-20 h-18 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left: Mobile trigger & Breadcrumbs */}
           <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
             <button
@@ -1094,12 +855,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             <button
               type="button"
               onClick={() => setActiveOverlay("command_palette")}
-              className="flex items-center gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl border border-slate-200/80 bg-slate-50/80 hover:bg-slate-100/80 text-slate-600 hover:text-slate-900 text-xs transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
+              className="flex items-center gap-2 min-h-[44px] px-3 sm:px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-100/80 text-slate-600 hover:text-slate-900 text-xs transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600"
               title="Open Command Palette (Cmd+K / Ctrl+K)"
             >
               <Search className="w-4 h-4 text-slate-400 group-hover:text-blue-600 transition-colors" />
               <span className="hidden md:inline font-semibold">Quick Find...</span>
-              <kbd className="hidden sm:inline-flex items-center font-mono text-[10px] bg-white border border-slate-200 rounded px-1.5 py-0.5 text-slate-500 shadow-2xs">
+              <kbd className="hidden sm:inline-flex items-center font-mono text-xs bg-white border border-slate-200 rounded px-1.5 py-0.5 text-slate-500 shadow-2xs">
                 ⌘K
               </kbd>
             </button>
@@ -1107,8 +868,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
 
 
             {/* Authenticated Admin Indicator */}
-            <div className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200/80 text-xs font-semibold text-slate-900">
-              <span className="w-5 h-5 rounded-md bg-slate-950 text-white font-bold text-[10px] flex items-center justify-center shrink-0">
+            <div className="hidden xl:inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900">
+              <span className="w-5 h-5 rounded-md bg-slate-950 text-white font-semibold text-xs flex items-center justify-center shrink-0">
                 {currentUser?.avatar || "AD"}
               </span>
               <span>{currentUser?.name || "Administrator"}</span>
@@ -1117,7 +878,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             {/* Sign out button */}
             <button
               onClick={handleRequestLogout}
-              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200/80 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
+              className="inline-flex items-center gap-1.5 min-h-[44px] px-3 sm:px-3.5 py-2 text-xs font-semibold text-slate-600 hover:text-rose-600 hover:bg-rose-50 border border-slate-200 rounded-xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500 cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
               <span className="hidden sm:inline">Logout</span>
@@ -1126,7 +887,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
         </header>
 
         {/* Page Content Viewport */}
-        <main className="flex-1 p-6 sm:p-8 lg:p-10 max-w-[1360px] w-full mx-auto">
+        <main className="flex-1 p-5 sm:p-6 lg:p-10 max-w-[1360px] w-full mx-auto">
           {children}
         </main>
       </div>
@@ -1134,13 +895,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Inactivity Session Expiry Modal (SOC2 Type II Defense) */}
       {showInactivityWarning && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 flex items-center justify-center p-4">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl animate-in fade-in zoom-in-95 duration-150">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/80">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-slate-950 text-base">
+                <h3 className="font-semibold text-slate-950 text-base">
                   Session Inactivity Warning
                 </h3>
                 <p className="text-xs text-slate-500">
@@ -1150,8 +911,8 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             <p className="text-xs text-slate-600 leading-relaxed">
-              Your administrative session has been idle. To protect system governance and customer data, your session will automatically terminate in{" "}
-              <span className="font-mono font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
+              Your administrative session has been idle. To protect system governance and customer data, your session will automatically terminate in{""}
+              <span className="font-mono font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded">
                 {countdownSeconds}s
               </span>
               .
@@ -1182,13 +943,13 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
       {/* Logout Confirmation Modal */}
       {showLogoutConfirm && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
                 <LogOut className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-slate-950 text-base">
+                <h3 className="font-semibold text-slate-950 text-base">
                   Sign Out of Admin Console
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
@@ -1225,7 +986,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
           onClick={() => setActiveOverlay("none")}
         >
           <div
-            className="w-full max-w-2xl bg-white rounded-2xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[80vh]"
+            className="w-full max-w-2xl bg-white rounded-xl border border-slate-200/90 shadow-2xl overflow-hidden animate-in zoom-in-95 duration-150 flex flex-col max-h-[80vh]"
             onClick={(e) => e.stopPropagation()}
             role="dialog"
             aria-modal="true"
@@ -1287,7 +1048,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="font-mono text-[10px] uppercase font-semibold text-slate-400 px-2 py-0.5 rounded bg-slate-50 border border-slate-200">
+                        <span className="font-mono text-xs font-semibold text-slate-400 px-2 py-0.5 rounded bg-slate-50 border border-slate-200">
                           {item.category}
                         </span>
                         
@@ -1299,7 +1060,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
             </div>
 
             {/* Footer with key hints */}
-            <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400 font-mono">
+            <div className="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400 font-mono">
               <div className="flex items-center gap-3">
                 <span>Navigate: Click or Tab</span>
                 <span>Select: Enter</span>

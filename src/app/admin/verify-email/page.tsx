@@ -26,7 +26,7 @@ function verifyTokenOnce(token: string): Promise<VerifyState> {
     try {
       const res = await fetch("/api/auth/verify-email", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ token }),
       });
       const data = (await res.json()) as {
@@ -72,7 +72,7 @@ function VerifyEmailContent() {
   }>({ loading: false });
 
   useEffect(() => {
-    document.title = "Verify Admin Email | Factual Technologies";
+    document.title ="Verify Admin Email | Factual Technologies";
     let active = true;
 
     const runVerification = async () => {
@@ -104,7 +104,7 @@ function VerifyEmailContent() {
     try {
       const res = await fetch("/api/auth/verify-email", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ email: resendEmail.trim() || undefined }),
       });
       const data = (await res.json()) as {
@@ -134,7 +134,7 @@ function VerifyEmailContent() {
     return (
       <div className="space-y-4">
         <div className="w-7 h-7 border-2 border-slate-900 border-t-transparent rounded-full animate-spin" />
-        <h1 className="font-display text-2xl font-bold text-slate-950">Verifying email...</h1>
+        <h1 className="font-display text-2xl font-semibold text-slate-950">Verifying email...</h1>
         <p className="text-sm text-slate-600">
           Confirming your single-use administrator token with PostgreSQL.
         </p>
@@ -149,11 +149,11 @@ function VerifyEmailContent() {
           <CheckCircle2 className="w-5 h-5" />
         </div>
         <div className="space-y-2">
-          <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950">
+          <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
             Email verified
           </h1>
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-            Welcome, <span className="font-semibold text-slate-950">{state.name}</span>. Your account{" "}
+            Welcome, <span className="font-semibold text-slate-950">{state.name}</span>. Your account{""}
             <span className="font-mono text-xs bg-slate-100 px-1.5 py-0.5 rounded">{state.email}</span> is active, and initial server setup is now permanently locked.
           </p>
         </div>
@@ -176,7 +176,7 @@ function VerifyEmailContent() {
         <AlertCircle className="w-5 h-5" />
       </div>
       <div className="space-y-2">
-        <h1 className="font-display text-3xl font-bold tracking-tight text-slate-950">
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-slate-950">
           Verification link failed
         </h1>
         <p className="text-sm text-slate-600 leading-relaxed">{state.message}</p>

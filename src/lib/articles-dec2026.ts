@@ -60,7 +60,7 @@ Throughout early enterprise AI rollouts, engineering teams routinely embedded ve
 | Engineering Layer | Tightly Coupled Prototype | Model-Agnostic Production Pattern |
 | --- | --- | --- |
 | **Model Selection** | Hardcoded vendor model IDs inside business handlers | Capability profiles (\`fast-extract\`, \`deep-review\`, \`long-context\`) resolved via config |
-| **Tool Schemas** | Vendor-bespoke function call wrappers | Shared Open-protocol or JSON Schema tool contracts mapped at adapter boundary |
+| **Tool Schemas** | Vendor-specific function call wrappers | Shared Open-protocol or JSON Schema tool contracts mapped at adapter boundary |
 | **Verification** | Spot-checking a handful of prompts manually | Golden dataset regression checks validating JSON shape, citation grounding, and latency |
 | **Access Control** | Implicit inheritance from shared team API keys | Per-caller tenant, role, and action allowlists enforced outside the model runtime |
 
@@ -178,7 +178,7 @@ For product teams scaling mission-critical SaaS automation, explore our [SaaS De
     ...PRINCIPAL_BLOG_AUTHOR,
     faqs: [
       {
-        q: "What did Anthropic unlock in December 2026 with Claude Duet?",
+        q: "What did Anthropic open up in December 2026 with Claude Duet?",
         a: "Anthropic removed waitlist gates on Claude Duet, broadening access to collaborative multi-step engineering workflows alongside the Claude 5 model lineup while retiring legacy Claude Sonnet 4.5 endpoints.",
       },
       {
@@ -213,7 +213,7 @@ Single-pass code generation tends to fail in predictable ways: optimizing the vi
 
 Retiring legacy baselines such as Sonnet 4.5 reinforces why these review gates must live inside version-controlled CI pipelines and deterministic unit suites rather than trusting any single checkpoint's instincts blindly. Even strong reasoning models miss stale callers, implicit auth assumptions, or edge-case serialization regressions when asked to generate and self-approve a pull request within one long uninterrupted turn.
 
-## Keeping Engineering Leverage High Without Code Bloat
+## Keeping Engineering Output High Without Code Bloat
 
 The biggest practical trap we see in late-2026 codebases is unreviewed AI verbosity: duplicated helper functions, defensive dead branches, and needless wrapper layers that bloat maintenance costs. Disciplined engineering pods counter this cleanly:
 
@@ -583,7 +583,7 @@ One subtle shift accompanying **infrastructure minimalism** in late 2026 is how 
 
 ## Right-Sized Cloud Engineering That Scales Predictably
 
-When your architecture genuinely needs multi-cloud streaming or strict cluster isolation, modular container practices make stepping up straightforward—without penalizing early launch speed. Keeping base Dockerfiles pinned to narrow digests, keeping secrets out of image layers, and testing startup readiness probes cleanly ensures your single-container footprint upgrades effortlessly onto larger orchestration clusters whenever customer volume demands it.
+When your architecture genuinely needs multi-cloud streaming or strict cluster isolation, modular container practices make stepping up straightforward—without penalizing early launch speed. Keeping base Dockerfiles pinned to narrow digests, keeping secrets out of image layers, and testing startup readiness probes cleanly ensures your single-container footprint upgrades directly onto larger orchestration clusters whenever customer volume demands it.
 
 Explore our perspective across [Cloud Cost Engineering & FinOps](/blog/cloud-cost-engineering-2027-finops) and [Multi-Cloud Strategy Across AWS & GCP](/blog/multi-cloud-strategy-2027-aws-gcp), or review our [Cloud Infrastructure & Data engineering services](/services/cloud-infrastructure-data).`,
   },

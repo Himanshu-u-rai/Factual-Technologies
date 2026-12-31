@@ -6,8 +6,6 @@ import Navbar from "@/components/layout/Navbar";
 import Footer from "@/components/layout/Footer";
 import { NavbarFallback, FooterFallback } from "@/components/layout/SiteChromeFallbacks";
 import BackToTop from "@/components/layout/BackToTop";
-import SiteBoxGrid from "@/components/layout/SiteBoxGrid";
-import SitePreloader from "@/components/layout/SitePreloader";
 import ConsentBanner from "@/components/legal/ConsentBanner";
 import JsonLd from "@/components/seo/JsonLd";
 import TelemetryBeacon from "@/components/seo/TelemetryBeacon";
@@ -178,8 +176,6 @@ export default function RootLayout({
           <Suspense fallback={<NavbarFallback />}>
             <PublicNavbarLayer />
           </Suspense>
-          <SiteBoxGrid />
-          <SitePreloader />
           <main className="flex-1 w-full">{children}</main>
           <Suspense fallback={<FooterFallback />}>
             <PublicFooterLayer />

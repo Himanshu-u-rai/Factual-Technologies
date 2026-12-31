@@ -44,14 +44,14 @@ import {
   SmtpStatusInfo,
 } from "@/lib/admin-store";
 
-type SettingsTab = "all" | "security" | "sla" | "webhooks" | "credentials" | "compliance" | "data";
+type SettingsTab ="all" |"security" |"sla" |"webhooks" |"credentials" |"compliance" |"data";
 
 type WebhookProbeState =
   | { status: "idle" }
   | { status: "probing"; url: string }
   | { status: "result"; url: string; result: { status: number; latency: number; message: string } };
 
-type KeyActionState = "idle" | "saving" | "rotating";
+type KeyActionState ="idle" |"saving" |"rotating";
 
 const emptySubscribe = () => () => {};
 
@@ -138,7 +138,7 @@ export default function AdminSettingsPage() {
   }, []);
 
   useEffect(() => {
-    document.title = "System Governance & Security Settings | Factual Console";
+    document.title ="System Governance & Security Settings | Factual Console";
     const applyBaseline = (s: SystemSettings) => {
       setBaselineSettings(s);
       setSlaThreshold(s.slaThreshold);
@@ -483,7 +483,7 @@ export default function AdminSettingsPage() {
       <div className="flex items-center justify-center min-h-[400px]">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-blue-600 border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs font-mono text-slate-500 uppercase tracking-widest">
+          <span className="text-xs font-mono text-slate-500">
             Loading System Configuration...
           </span>
         </div>
@@ -505,7 +505,7 @@ export default function AdminSettingsPage() {
       )}
 
       {/* 1. Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs">
         <div>
           {hasUnsavedChanges && (
             <div className="flex items-center gap-2 mb-2">
@@ -515,7 +515,7 @@ export default function AdminSettingsPage() {
               </span>
             </div>
           )}
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight font-display">
             Platform Settings
           </h1>
         </div>
@@ -528,7 +528,7 @@ export default function AdminSettingsPage() {
             className={`min-h-[40px] px-5 py-2 rounded-xl font-semibold text-sm transition-all duration-150 flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
               hasUnsavedChanges
                 ? "bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white shadow-xs cursor-pointer"
-                : "bg-slate-100 text-slate-400 border border-slate-200/70 cursor-not-allowed"
+                : "bg-slate-100 text-slate-400 border border-slate-200 cursor-not-allowed"
             }`}
           >
             <Save className="w-4 h-4" />
@@ -538,7 +538,7 @@ export default function AdminSettingsPage() {
       </div>
 
       {/* 2. Navigation Tabs */}
-      <div className="bg-white rounded-2xl p-2 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.02)] flex flex-wrap gap-1.5">
+      <div className="bg-white rounded-xl p-2 border border-slate-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] flex flex-wrap gap-1.5">
         {[
           { id: "all", label: "All Settings", icon: SettingsIcon },
           { id: "security", label: "Session & 2FA Security", icon: Lock },
@@ -571,14 +571,14 @@ export default function AdminSettingsPage() {
       <div className="space-y-6">
         {/* CARD: Session Security, Two-Factor Authentication & Rate Limiting (SOC2) */}
         {(activeTab === "all" || activeTab === "security" || activeTab === "compliance") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Fingerprint className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-semibold text-slate-950">
                     Authentication, 2FA & Session Hardening
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -603,12 +603,12 @@ export default function AdminSettingsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
               {/* Left Column: Real TOTP 2FA & Inactivity Controls */}
               <div className="lg:col-span-7 space-y-6">
-                <div className="space-y-4 p-4 rounded-xl bg-slate-50/70 border border-slate-200/70">
+                <div className="space-y-4 p-4 rounded-xl bg-slate-50/70 border border-slate-200">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
                     <div className="space-y-1 max-w-md">
                       <div className="flex items-center gap-2">
                         <Smartphone className="w-4 h-4 text-blue-600" />
-                        <span className="text-sm font-bold text-slate-900">
+                        <span className="text-sm font-semibold text-slate-900">
                           Authenticator App 2FA (RFC 6238 TOTP)
                         </span>
                       </div>
@@ -636,10 +636,10 @@ export default function AdminSettingsPage() {
                       <p className="font-semibold text-slate-900">
                         Step 1: Add this secret or otpauth URI to your authenticator app
                       </p>
-                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] break-all select-all text-slate-900">
+                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs break-all select-all text-slate-900">
                         Secret: {totpSetup.secret}
                       </div>
-                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-[11px] break-all select-all text-slate-600">
+                      <div className="p-2.5 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs break-all select-all text-slate-600">
                         {totpSetup.otpAuthUri}
                       </div>
                       <div className="flex flex-col sm:flex-row gap-2 pt-1">
@@ -665,7 +665,7 @@ export default function AdminSettingsPage() {
                   )}
 
                   {twoFactorEnabled && (
-                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-200/70">
+                    <div className="flex flex-col sm:flex-row sm:items-center gap-2 pt-2 border-t border-slate-200">
                       <input
                         type="text"
                         maxLength={6}
@@ -688,15 +688,15 @@ export default function AdminSettingsPage() {
                 </div>
 
                 {/* Session Idle Timeout */}
-                <div className="space-y-3 p-4 rounded-xl bg-slate-50/70 border border-slate-200/70">
+                <div className="space-y-3 p-4 rounded-xl bg-slate-50/70 border border-slate-200">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
                       <Timer className="w-4 h-4 text-blue-600" />
-                      <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      <label className="text-xs font-semibold text-slate-700">
                         Inactivity Auto-Logout Timeout
                       </label>
                     </div>
-                    <span className="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 tabular-nums">
+                    <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded border border-blue-200 tabular-nums">
                       {sessionTimeoutMinutes} Minutes
                     </span>
                   </div>
@@ -730,9 +730,9 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* Right Column: Brute-Force Rate Limiter & Token Info */}
-              <div className="lg:col-span-5 space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200/70">
+              <div className="lg:col-span-5 space-y-4 bg-slate-50 p-5 rounded-xl border border-slate-200">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2 text-slate-900 font-semibold text-xs uppercase tracking-wider">
+                  <div className="flex items-center gap-2 text-slate-900 font-semibold text-xs">
                     <Lock className="w-4 h-4 text-blue-600" />
                     <span>Brute-Force Guard Telemetry</span>
                   </div>
@@ -743,7 +743,7 @@ export default function AdminSettingsPage() {
                   <div className="bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs space-y-1">
                     <div className="flex justify-between items-center">
                       <span className="text-slate-500 font-medium">Failed Attempts</span>
-                      <span className="font-bold text-slate-900 tabular-nums">
+                      <span className="font-semibold text-slate-900 tabular-nums">
                         {rateLimitStatus.attempts} / 5
                       </span>
                     </div>
@@ -765,12 +765,12 @@ export default function AdminSettingsPage() {
                     <div>
                       <span className="text-slate-500 block">Lockout State</span>
                       {rateLimitStatus.isLocked ? (
-                        <span className="font-mono text-xs font-bold text-rose-600 flex items-center gap-1 mt-0.5">
+                        <span className="font-mono text-xs font-semibold text-rose-600 flex items-center gap-1 mt-0.5">
                           <AlertTriangle className="w-3.5 h-3.5" />
                           <span>Locked ({rateLimitStatus.remainingSeconds}s remaining)</span>
                         </span>
                       ) : (
-                        <span className="font-mono text-xs font-bold text-emerald-600 flex items-center gap-1 mt-0.5">
+                        <span className="font-mono text-xs font-semibold text-emerald-600 flex items-center gap-1 mt-0.5">
                           <CheckCircle2 className="w-3.5 h-3.5" />
                           <span>Clear & Operational</span>
                         </span>
@@ -780,7 +780,7 @@ export default function AdminSettingsPage() {
                     <button
                       type="button"
                       onClick={handleClearRateLimits}
-                      className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                      className="min-h-[44px] px-3.5 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                       title="Reset failed login count and clear any IP locks"
                     >
                       <Unlock className="w-3.5 h-3.5 text-slate-500" />
@@ -790,7 +790,7 @@ export default function AdminSettingsPage() {
 
                   <div className="bg-white p-3 rounded-xl border border-slate-200/60 shadow-2xs space-y-1">
                     <span className="text-slate-500 block">Session Cryptography</span>
-                    <span className="font-mono text-[11px] text-slate-700 block truncate">
+                    <span className="font-mono text-xs text-slate-700 block truncate">
                       HMAC-SHA256 HttpOnly Cookie + PostgreSQL Session Store
                     </span>
                   </div>
@@ -801,14 +801,14 @@ export default function AdminSettingsPage() {
         )}
         {/* CARD A: SLA & Performance Governance */}
         {(activeTab === "all" || activeTab === "sla") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                   <Sliders className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-base font-bold text-slate-950">
+                  <h2 className="text-base font-semibold text-slate-950">
                     SLA &amp; Performance
                   </h2>
                 </div>
@@ -827,11 +827,11 @@ export default function AdminSettingsPage() {
                   <div className="flex items-center justify-between">
                     <label
                       htmlFor="sla-slider"
-                      className="text-xs font-semibold uppercase tracking-wider text-slate-700"
+                      className="text-xs font-semibold text-slate-700"
                     >
                       Availability SLA Baseline Target
                     </label>
-                    <span className="tabular-nums text-sm font-bold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200/70">
+                    <span className="tabular-nums text-sm font-semibold text-blue-600 bg-blue-50 px-2.5 py-0.5 rounded-md border border-blue-200/70">
                       {Number(slaThreshold).toFixed(2)}%
                     </span>
                   </div>
@@ -872,7 +872,7 @@ export default function AdminSettingsPage() {
                       step="0.01"
                       value={slaThreshold}
                       onChange={(e) => setSlaThreshold(parseFloat(e.target.value) || 99.0)}
-                      className="w-full min-h-[44px] pl-3.5 pr-8 py-2 text-base rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
+                      className="w-full min-h-[44px] pl-3.5 pr-8 py-2 text-base rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 font-semibold tabular-nums focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
                     />
                     <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-sm text-slate-500">
                       %
@@ -882,8 +882,8 @@ export default function AdminSettingsPage() {
               </div>
 
               {/* Right Column: Error Budget & Downtime Metric Card */}
-              <div className="lg:col-span-5 bg-slate-50 p-5 rounded-2xl border border-slate-200/70 space-y-4">
-                <div className="flex items-center gap-2 text-slate-900 font-semibold text-xs uppercase tracking-wider">
+              <div className="lg:col-span-5 bg-slate-50 p-5 rounded-xl border border-slate-200 space-y-4">
+                <div className="flex items-center gap-2 text-slate-900 font-semibold text-xs">
                   <Activity className="w-4 h-4 text-blue-600" />
                   <span>Calculated Allowable Downtime Budget</span>
                 </div>
@@ -891,21 +891,21 @@ export default function AdminSettingsPage() {
                 <div className="grid grid-cols-2 gap-3 text-xs">
                   <div className="bg-white p-3 rounded-xl border border-slate-200/60 shadow-xs">
                     <span className="text-slate-500 block mb-1">Monthly Budget</span>
-                    <span className="text-base font-bold text-slate-950 tabular-nums block">
+                    <span className="text-base font-semibold text-slate-950 tabular-nums block">
                       {downtimeStats.monthly}
                     </span>
-                    <span className="text-[10px] text-slate-500">per 30 rolling days</span>
+                    <span className="text-xs text-slate-500">per 30 rolling days</span>
                   </div>
                   <div className="bg-white p-3 rounded-xl border border-slate-200/60 shadow-xs">
                     <span className="text-slate-500 block mb-1">Yearly Budget</span>
-                    <span className="text-base font-bold text-slate-950 tabular-nums block">
+                    <span className="text-base font-semibold text-slate-950 tabular-nums block">
                       {downtimeStats.yearly}
                     </span>
-                    <span className="text-[10px] text-slate-500">per 365 days</span>
+                    <span className="text-xs text-slate-500">per 365 days</span>
                   </div>
                 </div>
 
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-xs text-slate-500 leading-relaxed">
                   Breaching this threshold automatically triggers high-priority PagerDuty alerts and initiates an automated multi-region failover routine.
                 </p>
               </div>
@@ -915,13 +915,13 @@ export default function AdminSettingsPage() {
 
         {/* CARD B: Integrations & Webhooks */}
         {(activeTab === "all" || activeTab === "webhooks") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
               <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
                 <Webhook className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950">
                   Webhooks &amp; Integrations
                 </h2>
               </div>
@@ -933,7 +933,7 @@ export default function AdminSettingsPage() {
                 <div className="flex items-center justify-between">
                   <label
                     htmlFor="webhook-url-input"
-                    className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+                    className="block text-xs font-semibold text-slate-700"
                   >
                     Enterprise CRM Webhook Ingestion Endpoint
                   </label>
@@ -947,13 +947,13 @@ export default function AdminSettingsPage() {
                       value={webhookUrl}
                       onChange={(e) => setWebhookUrl(e.target.value)}
                       placeholder="https://api.factualtechnologies.com/webhooks/crm-sync"
-                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base font-mono rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
+                      className="w-full min-h-[44px] px-3.5 py-2.5 text-base font-mono rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
                     />
                   </div>
                   <button
                     onClick={handleTestWebhook}
                     disabled={testingWebhook || !webhookUrl}
-                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                    className="min-h-[44px] px-4 py-2.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold text-xs sm:text-sm transition-colors flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                   >
                     <RotateCw className={`w-4 h-4 ${testingWebhook ? "animate-spin text-blue-600" : ""}`} />
                     <span>{testingWebhook ? "Pinging..." : "Test Ping Webhook"}</span>
@@ -976,7 +976,7 @@ export default function AdminSettingsPage() {
                     )}
                     <div className="space-y-0.5">
                       <span className="font-semibold">{webhookTestResult.message}</span>
-                      <span className="block font-mono text-[11px] opacity-80">
+                      <span className="block font-mono text-xs opacity-80">
                         Response time: {webhookTestResult.latency}ms
                       </span>
                     </div>
@@ -1021,7 +1021,7 @@ export default function AdminSettingsPage() {
               <div className="pt-2 border-t border-slate-100 space-y-1">
                 <label
                   htmlFor="alert-email-input"
-                  className="block text-xs font-semibold uppercase tracking-wider text-slate-700"
+                  className="block text-xs font-semibold text-slate-700"
                 >
                   Inbound Inquiry &amp; Operational Alert Email
                 </label>
@@ -1033,7 +1033,7 @@ export default function AdminSettingsPage() {
                     value={alertEmail}
                     onChange={(e) => setAlertEmail(e.target.value)}
                     placeholder="ops-leadership@factualtechnologies.com"
-                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base rounded-xl border border-slate-200/80 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
+                    className="w-full min-h-[44px] pl-10 pr-3.5 py-2.5 text-base rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-slate-50 focus:bg-white text-slate-900 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-colors"
                   />
                 </div>
                 <p className="text-xs text-slate-500">
@@ -1044,7 +1044,7 @@ export default function AdminSettingsPage() {
               {/* Real SMTP Status & Diagnostic Test Send */}
               <div className="pt-4 border-t border-slate-100 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <span className="text-xs font-semibold text-slate-700">
                     SMTP Mailer Status
                   </span>
                   <span
@@ -1095,13 +1095,13 @@ export default function AdminSettingsPage() {
 
         {/* CARD C: Enterprise API Credentials */}
         {(activeTab === "all" || activeTab === "credentials") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
               <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
                 <Key className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-base font-bold text-slate-950">
+                <h2 className="text-base font-semibold text-slate-950">
                   API Credentials
                 </h2>
               </div>
@@ -1110,7 +1110,7 @@ export default function AdminSettingsPage() {
             <div className="space-y-4">
               <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                  <label className="text-xs font-semibold text-slate-700">
                     Production Secret Key (Hashed at Rest)
                   </label>
                   <span className="text-xs text-emerald-700 font-semibold">
@@ -1120,9 +1120,9 @@ export default function AdminSettingsPage() {
 
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                   <div className="relative flex-1">
-                    <div className="min-h-[44px] px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200/70 bg-slate-50 text-slate-700 flex items-center justify-between">
+                    <div className="min-h-[44px] px-3.5 py-2.5 text-sm font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-700 flex items-center justify-between">
                       <span>{maskedDisplay}</span>
-                      <span className="inline-flex items-center gap-1 text-[11px] text-slate-500">
+                      <span className="inline-flex items-center gap-1 text-xs text-slate-500">
                         <Lock className="w-3.5 h-3.5" />
                         <span>Write-only</span>
                       </span>
@@ -1144,7 +1144,7 @@ export default function AdminSettingsPage() {
                 {newlyGeneratedKey && (
                   <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 space-y-2.5">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-bold text-emerald-950">
+                      <span className="text-xs font-semibold text-emerald-950">
                         Copy Your New API Key Now — Displayed Once Only
                       </span>
                       <button
@@ -1193,14 +1193,14 @@ export default function AdminSettingsPage() {
 
         {/* CARD D: Compliance & Security Standards */}
         {(activeTab === "all" || activeTab === "compliance") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 pb-5">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-bold text-slate-950">
+                  <h2 className="text-lg font-semibold text-slate-950">
                     Compliance & Security Standards
                   </h2>
                   <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -1219,14 +1219,14 @@ export default function AdminSettingsPage() {
               {complianceBadges.map((badge) => (
                 <div
                   key={badge.code}
-                  className="bg-slate-50/80 p-5 rounded-2xl border border-slate-200/70 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-colors"
+                  className="bg-slate-50/80 p-5 rounded-xl border border-slate-200 flex flex-col justify-between space-y-4 hover:border-slate-300 transition-colors"
                 >
                   <div className="flex items-start justify-between">
                     <div>
-                      <span className="font-mono text-[10px] text-slate-400 font-semibold uppercase tracking-wider block">
+                      <span className="font-mono text-xs text-slate-400 font-semibold block">
                         {badge.code}
                       </span>
-                      <h3 className="font-bold text-slate-900 text-sm mt-0.5">
+                      <h3 className="font-semibold text-slate-900 text-sm mt-0.5">
                         {badge.name}
                       </h3>
                     </div>
@@ -1234,10 +1234,10 @@ export default function AdminSettingsPage() {
                   </div>
 
                   <div className="pt-3 border-t border-slate-200/60 flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-semibold bg-emerald-100/70 text-emerald-800">
+                    <span className="inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold bg-emerald-100/70 text-emerald-800">
                       {badge.status}
                     </span>
-                    <span className="text-[11px] text-slate-500 font-mono">
+                    <span className="text-xs text-slate-500 font-mono">
                       Audit: {badge.auditDate}
                     </span>
                   </div>
@@ -1245,14 +1245,14 @@ export default function AdminSettingsPage() {
               ))}
             </div>
 
-            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600">
+            <div className="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="w-4 h-4 text-emerald-600" />
                 <span>External Trust Report & SOC2 Type II Security Package available for enterprise review.</span>
               </div>
               <button
                 onClick={() => showToast("Requesting auditor sign-off dossier download...")}
-                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200/80 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center gap-2 self-start sm:self-auto cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                className="min-h-[44px] px-4 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-100 text-slate-700 font-semibold text-xs flex items-center gap-2 self-start sm:self-auto cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Download Report</span>
@@ -1263,13 +1263,13 @@ export default function AdminSettingsPage() {
 
         {/* CARD E: Environment & Data Controls */}
         {(activeTab === "all" || activeTab === "data") && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
+          <div className="bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] space-y-6">
             <div className="flex items-center gap-3 border-b border-slate-100 pb-5">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
                 <Server className="w-5 h-5" />
               </div>
               <div>
-                <h2 className="text-lg font-bold text-slate-950">
+                <h2 className="text-lg font-semibold text-slate-950">
                   Environment & Data Controls
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
@@ -1278,9 +1278,9 @@ export default function AdminSettingsPage() {
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl border border-rose-200 bg-rose-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="p-5 rounded-xl border border-rose-200 bg-rose-50/50 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
               <div className="space-y-1 max-w-xl">
-                <h3 className="text-sm font-bold text-rose-950">
+                <h3 className="text-sm font-semibold text-rose-950">
                   Restore Factory Demo Baseline
                 </h3>
                 <p className="text-xs text-rose-700 leading-relaxed">
@@ -1307,12 +1307,12 @@ export default function AdminSettingsPage() {
       {showResetModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 animate-in fade-in duration-150">
           <div
-            className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5 overflow-hidden animate-in zoom-in-95 duration-150"
+            className="bg-white rounded-xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-5 overflow-hidden animate-in zoom-in-95 duration-150"
             role="dialog"
             aria-modal="true"
           >
             <div className="flex items-start justify-between">
-              <div className="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center">
+              <div className="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
                 <AlertTriangle className="w-6 h-6" />
               </div>
               <button
@@ -1325,7 +1325,7 @@ export default function AdminSettingsPage() {
             </div>
 
             <div className="space-y-2">
-              <h3 className="text-lg font-bold text-slate-950">
+              <h3 className="text-lg font-semibold text-slate-950">
                 Confirm Factory Data Reset
               </h3>
               <p className="text-xs text-slate-600 leading-relaxed">
@@ -1338,7 +1338,7 @@ export default function AdminSettingsPage() {
                 htmlFor="reset-confirm-input"
                 className="block text-xs font-medium text-slate-700"
               >
-                Type <span className="font-mono font-bold text-rose-600">RESET</span> to proceed:
+                Type <span className="font-mono font-semibold text-rose-600">RESET</span> to proceed:
               </label>
               <input
                 id="reset-confirm-input"
@@ -1346,7 +1346,7 @@ export default function AdminSettingsPage() {
                 value={resetConfirmInput}
                 onChange={(e) => setResetConfirmInput(e.target.value)}
                 placeholder="RESET"
-                className="w-full min-h-[44px] px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-200/70 bg-slate-50 text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none transition-colors"
+                className="w-full min-h-[44px] px-3.5 py-2 text-sm font-mono rounded-xl border border-slate-200 bg-slate-50 text-slate-900 focus-visible:ring-2 focus-visible:ring-rose-500 focus-visible:outline-none transition-colors"
               />
             </div>
 
@@ -1370,7 +1370,7 @@ export default function AdminSettingsPage() {
       )}
       {/* 5. Floating Unsaved Changes Notification Dock (Solid high-contrast surface) */}
       {hasUnsavedChanges && (
-        <div className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:left-auto z-40 flex items-center justify-between sm:justify-start gap-4 bg-slate-950 text-white px-5 py-3 rounded-2xl shadow-2xl border border-slate-800 animate-in fade-in slide-in-from-bottom-3 max-w-lg">
+        <div className="fixed bottom-6 inset-x-4 sm:inset-x-auto sm:right-6 sm:left-auto z-40 flex items-center justify-between sm:justify-start gap-4 bg-slate-950 text-white px-5 py-3 rounded-xl shadow-2xl border border-slate-800 animate-in fade-in slide-in-from-bottom-3 max-w-lg">
           <div className="flex items-center gap-2.5 min-w-0">
             <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0" />
             <span className="text-xs font-semibold truncate text-slate-200">
@@ -1389,7 +1389,7 @@ export default function AdminSettingsPage() {
               type="button"
               onClick={handleSaveSettings}
               disabled={isSaving}
-              className="min-h-[44px] px-5 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-bold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400"
+              className="min-h-[44px] px-5 py-2 bg-blue-600 hover:bg-blue-700 active:bg-blue-800 text-white text-xs font-semibold rounded-xl transition-all shadow-xs flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-400"
             >
               <Save className="w-4 h-4" />
               <span>{isSaving ? "Saving..." : "Save Now"}</span>

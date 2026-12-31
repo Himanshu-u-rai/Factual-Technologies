@@ -69,7 +69,7 @@ export default function AdminLoginPage() {
   const mountedRef = useRef(true);
 
   useEffect(() => {
-    document.title = "Admin Sign In | Factual Technologies";
+    document.title ="Admin Sign In | Factual Technologies";
     mountedRef.current = true;
 
     const bootstrapAuthState = async () => {
@@ -106,7 +106,7 @@ export default function AdminLoginPage() {
           }
         }
       } catch (err) {
-        console.error("Failed to check setup state:", err);
+        console.error("Failed to check setup state: ", err);
       } finally {
         if (mountedRef.current) setCheckingSetup(false);
       }
@@ -153,7 +153,7 @@ export default function AdminLoginPage() {
     try {
       const res = await fetch("/api/auth/verify-email", {
         method: "PUT",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         body: JSON.stringify({ email: email.trim() || undefined }),
       });
       const data = (await res.json()) as {
@@ -193,7 +193,7 @@ export default function AdminLoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
           email: email.trim(),
@@ -270,7 +270,7 @@ export default function AdminLoginPage() {
     try {
       const res = await fetch("/api/auth/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json" },
         credentials: "same-origin",
         body: JSON.stringify({
           challengeToken,
@@ -328,7 +328,7 @@ export default function AdminLoginPage() {
   return (
     <>
       <AdminAuthShell
-        securityLabel="ADMIN_WORKSPACE // ENCRYPTED_SESSION"
+        securityLabel="Protected admin session"
         aside={
           <div className="space-y-6">
             <ShowcaseImage
@@ -349,7 +349,7 @@ export default function AdminLoginPage() {
       >
         <div className="space-y-6">
           <div className="space-y-2">
-            <h1 className="font-display text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-950">
               Admin sign in
             </h1>
             <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
@@ -383,13 +383,13 @@ export default function AdminLoginPage() {
                 </Link>
               </div>
               {resendState.message && (
-                <p className="text-[11px] font-medium text-amber-950 pt-1">
+                <p className="text-xs font-medium text-amber-950 pt-1">
                   {resendState.message}
                 </p>
               )}
               {resendState.devUrl && (
                 <div className="mt-2 p-2.5 rounded-lg bg-white border border-amber-200 space-y-1">
-                  <span className="block text-[10px] font-mono uppercase tracking-wider text-slate-500">
+                  <span className="block text-xs font-mono text-slate-500">
                     Local Dev Verification Link
                   </span>
                   <a
@@ -405,7 +405,7 @@ export default function AdminLoginPage() {
 
           {auth.step === "locked_out" && (
             <FormAlert variant="error" title="Sign-in temporarily paused">
-              Too many failed attempts. Try again in{" "}
+              Too many failed attempts. Try again in{""}
               <span className="font-semibold tabular-nums">{auth.remainingSeconds}s</span>.
             </FormAlert>
           )}
@@ -508,9 +508,9 @@ export default function AdminLoginPage() {
 
       {is2FAOpen && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-2xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl">
+          <div className="w-full max-w-sm rounded-xl bg-white border border-slate-200 p-6 space-y-5 shadow-2xl">
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2 text-slate-950 font-bold text-base">
+              <div className="flex items-center gap-2 text-slate-950 font-semibold text-base">
                 <Smartphone className="w-5 h-5 text-blue-600" />
                 <span>Two-factor verification</span>
               </div>
@@ -543,7 +543,7 @@ export default function AdminLoginPage() {
                     )
                   }
                   placeholder="000000"
-                  className="text-center text-2xl font-mono tracking-widest bg-slate-50 focus:bg-white min-h-[50px]"
+                  className="text-center text-2xl font-mono bg-slate-50 focus:bg-white min-h-[50px]"
                 />
               </div>
 

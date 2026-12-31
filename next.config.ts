@@ -3,25 +3,28 @@ import type { NextConfig } from "next";
 const isProd = process.env.NODE_ENV === "production";
 const isHttpsOrigin = (process.env.APP_ORIGIN || "").trim().startsWith("https://");
 
-const cspDirectives = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self' data:",
-  "connect-src 'self'",
-  "media-src 'self'",
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  ...(isProd && isHttpsOrigin ? ["upgrade-insecure-requests"] : []),
-].join("; ");
+function buildCspDirectives(frameAncestors: "'self'" | "'none'"): string {
+  return [
+    "default-src 'self'",
+    `script-src 'self' 'unsafe-inline'${isProd ? "" : " 'unsafe-eval'"}`,
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data: blob:",
+    "font-src 'self' data:",
+    "connect-src 'self'",
+    "media-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    `frame-ancestors ${frameAncestors}`,
+    ...(isProd && isHttpsOrigin ? ["upgrade-insecure-requests"] : []),
+  ].join("; ");
+}
 
 const commonSecurityHeaders = [
-  { key: "Content-Security-Policy", value: cspDirectives },
+  // Allow same-origin framing on public pages so Admin Device Preview can embed them.
+  { key: "Content-Security-Policy", value: buildCspDirectives("'self'") },
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
     key: "Permissions-Policy",
@@ -33,6 +36,11 @@ const commonSecurityHeaders = [
   ...(isProd && isHttpsOrigin
     ? [{ key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" }]
     : []),
+];
+
+const strictFrameDenyHeaders = [
+  { key: "Content-Security-Policy", value: buildCspDirectives("'none'") },
+  { key: "X-Frame-Options", value: "DENY" },
 ];
 
 const nextConfig: NextConfig = {
@@ -63,6 +71,7 @@ const nextConfig: NextConfig = {
       {
         source: "/admin/:path*",
         headers: [
+          ...strictFrameDenyHeaders,
           { key: "X-Robots-Tag", value: "noindex, nofollow, noarchive" },
           { key: "Cache-Control", value: "no-store, private" },
         ],
@@ -70,6 +79,7 @@ const nextConfig: NextConfig = {
       {
         source: "/api/:path*",
         headers: [
+          ...strictFrameDenyHeaders,
           { key: "X-Robots-Tag", value: "noindex, nofollow" },
         ],
       },

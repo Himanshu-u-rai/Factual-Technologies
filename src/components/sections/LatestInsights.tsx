@@ -56,7 +56,7 @@ export default function LatestInsights({ config, articles }: LatestInsightsProps
             >
               <Link
                 href={`/blog/${article.slug}`}
-                className="group h-full flex flex-col rounded-[22px] bg-white border border-slate-200/80 hover:border-slate-300 overflow-hidden shadow-[0_8px_28px_-18px_rgba(15,23,42,0.12)] hover:shadow-[0_14px_34px_-20px_rgba(15,23,42,0.18)] transition-[border-color,box-shadow] duration-200"
+                className="group h-full flex flex-col rounded-2xl bg-white border border-slate-200/80 hover:border-slate-300 overflow-hidden shadow-xs hover:shadow-sm transition-[border-color,box-shadow] duration-200"
               >
                 <div className="relative aspect-[16/10] w-full bg-slate-950 overflow-hidden">
                   <Image

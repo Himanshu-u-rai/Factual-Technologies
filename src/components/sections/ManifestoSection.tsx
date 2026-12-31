@@ -186,7 +186,7 @@ export default function ManifestoSection({ config }: ManifestoSectionProps) {
         <div className="lg:min-h-[var(--manifesto-pin-h)]">
           <div className="lg:sticky lg:top-0 lg:min-h-[100svh] flex flex-col justify-center py-12 sm:py-24 lg:py-16">
             <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 space-y-10 sm:space-y-20">
-              {/* Scrubbed Manifesto Statement + Tilted Floating Pills */}
+              {/* Scrubbed Manifesto Statement + Floating Pills */}
               <div className="relative w-full py-6 sm:py-8">
                 <h2
                   aria-label={cfg.statement}
@@ -284,8 +284,8 @@ function ManifestoFloatingBadge({
       aria-hidden="true"
       style={
         reducedMotion
-          ? { rotate: `${badge.rotateDeg}deg` }
-          : { opacity, scale, y, rotate: `${badge.rotateDeg}deg` }
+          ? undefined
+          : { opacity, scale, y }
       }
       className={`hidden md:inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-semibold select-none pointer-events-none absolute z-10 ${slotClass} ${
         BADGE_STYLE_BY_TONE[badge.tone]

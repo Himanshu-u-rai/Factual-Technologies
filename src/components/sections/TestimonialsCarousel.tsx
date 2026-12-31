@@ -101,7 +101,7 @@ export default function TestimonialsCarousel({
           )}
 
           {/* Main Spotlight Card */}
-          <div className="flex-1 rounded-[28px] bg-slate-900/90 border border-white/12 shadow-[0_28px_72px_-28px_rgba(0,0,0,0.65)] p-6 sm:p-10 overflow-hidden">
+          <div className="flex-1 rounded-2xl bg-slate-900 border border-white/12 shadow-lg p-6 sm:p-10 overflow-hidden">
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={current.id || safeIdx}

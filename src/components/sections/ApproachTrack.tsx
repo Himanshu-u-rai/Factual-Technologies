@@ -98,7 +98,7 @@ function ApproachCardWidget({
                 x={pt.cx}
                 y={pt.cy + 16}
                 textAnchor={idx === 3 ? "end" : idx === 0 ? "start" : "middle"}
-                className={`text-[11px] font-mono font-medium ${
+                className={`text-xs font-mono font-medium ${
                   isLight ? "fill-slate-600" : "fill-slate-300"
                 }`}
               >
@@ -211,11 +211,6 @@ function ApproachCardWidget({
             ? "bg-slate-50 border-slate-200 text-slate-900"
             : "bg-slate-900/90 border-slate-800 text-white"
         }`}
-        style={{
-          backgroundImage:
-            "radial-gradient(circle, rgba(148,163,184,0.22) 1px, transparent 1px)",
-          backgroundSize: "18px 18px",
-        }}
       >
         <div
           className={`flex items-center justify-between text-xs font-mono ${
@@ -245,11 +240,11 @@ function ApproachCardWidget({
         </div>
 
         {/* Central mock node grid */}
-        <div className="my-3 grid grid-cols-3 gap-2.5 relative z-0">
+        <div className="my-3 grid grid-cols-3 gap-2 relative z-0">
           {["API Gateway", "RAG Engine", "Telemetry"].map((node) => (
             <div
               key={node}
-              className={`px-2.5 py-2 rounded-xl border text-xs font-semibold text-center ${
+              className={`px-2 py-2 rounded-xl border text-xs font-semibold text-center truncate ${
                 isLight
                   ? "bg-white border-slate-200 text-slate-800 shadow-2xs"
                   : "bg-slate-950 border-slate-700 text-slate-200"
@@ -276,7 +271,7 @@ function ApproachCardWidget({
 
   // Default / chart visualKind
   const barHeights = [34, 52, 68, 86, 100];
-  const years = ["Q1", "Q2", "Q3", "Q4", "Target"];
+  const years = ["Spec", "Test", "Stage", "Canary", "Prod"];
 
   return (
     <div
@@ -349,17 +344,14 @@ function ApproachCard({
           : "lg:w-[490px] xl:w-[530px] lg:h-[460px] xl:h-[490px]"
       } p-5 sm:p-7 lg:p-8 flex flex-col justify-between gap-4 sm:gap-5 ${
         isLight
-          ? "bg-white text-slate-950 shadow-[0_32px_90px_-32px_rgba(0,0,0,0.65)]"
+          ? "bg-white text-slate-950 shadow-xl"
           : "bg-[#0b1220] text-white border border-slate-800/90"
       }`}
     >
       {/* Signature Architectural Side Notches matching Obsidian section background */}
       {isLight && (
         <>
-          <span aria-hidden="true" className="hidden lg:block ft-notched-side -left-2 top-16" />
-          <span aria-hidden="true" className="hidden lg:block ft-notched-side -left-2 bottom-16" />
-          <span aria-hidden="true" className="hidden lg:block ft-notched-side -right-2 top-16" />
-          <span aria-hidden="true" className="hidden lg:block ft-notched-side -right-2 bottom-16" />
+          <span aria-hidden="true" className="hidden" />
         </>
       )}
 
@@ -500,44 +492,26 @@ export default function ApproachTrack({ config }: ApproachTrackProps) {
                 : "relative lg:sticky lg:top-0 lg:h-[100svh] overflow-hidden py-12 sm:py-20 lg:py-0 flex flex-col justify-center"
             }
           >
-            {/* Background Monumental Underlay */}
+            {/* Section Heading cleanly positioned above cards so cards never slice through text */}
             <motion.div
-              style={
-                scrollChoreographyActive
-                  ? { scale: underlayScale, opacity: underlayOpacity }
-                  : undefined
-              }
-              className={
-                prefersReduced
-                  ? "relative z-10 flex items-center justify-center px-6 sm:px-10 lg:px-14 pb-8 sm:pb-12"
-                  : "relative z-10 lg:z-0 lg:absolute lg:inset-0 flex items-center justify-center pointer-events-none px-6 sm:px-10 lg:px-14 pb-7 lg:pb-0"
-              }
+              className="relative z-10 flex items-center justify-center px-6 sm:px-10 lg:px-14 pb-8 lg:pb-10"
             >
               <div className="max-w-3xl text-center space-y-4">
                 {cfg.eyebrow && (
-                  <motion.p
-                    style={scrollChoreographyActive ? { color: eyebrowColor } : undefined}
-                    className="text-xs font-mono font-medium tracking-[0.01em] text-blue-400"
-                  >
+                <motion.p className="text-xs font-mono font-medium tracking-[0.01em] text-blue-400">
                     {cfg.eyebrow}
                   </motion.p>
                 )}
-                <motion.div
-                  style={scrollChoreographyActive ? { color: headingColor } : undefined}
-                  className="text-white"
-                >
+                <motion.div className="text-white">
                   <KineticHeading
                     text={cfg.headline}
                     highlight={cfg.gradientHighlight}
                     tone="dark"
-                    className="font-display text-3xl sm:text-5xl lg:text-[52px] font-semibold tracking-tight leading-[1.08]"
+                    className="font-display text-3xl sm:text-5xl lg:text-[48px] font-semibold tracking-tight leading-[1.08]"
                   />
                 </motion.div>
                 {cfg.subtitle && (
-                  <motion.p
-                    style={scrollChoreographyActive ? { color: subtitleColor } : undefined}
-                    className="text-base sm:text-lg text-slate-200 max-w-2xl mx-auto leading-relaxed"
-                  >
+                  <motion.p className="text-base sm:text-lg text-slate-300 max-w-2xl mx-auto leading-relaxed">
                     {cfg.subtitle}
                   </motion.p>
                 )}

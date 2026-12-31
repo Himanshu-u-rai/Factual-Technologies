@@ -14,10 +14,10 @@ export function NavbarFallback() {
     <>
       <header
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 z-40 pt-3 sm:pt-4 pointer-events-none"
+        className="fixed top-0 left-0 right-0 z-40 bg-white border-b border-slate-200 py-3 pointer-events-none"
       >
         <div className="max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 flex items-center justify-between gap-3">
-          <div className="inline-flex items-center shrink-0 px-2.5 sm:px-3.5 py-1.5 -ml-2.5 sm:-ml-3.5">
+          <div className="inline-flex items-center shrink-0">
             <Logo size="md" variant="light" />
           </div>
           <span className="h-11 w-28 rounded-full bg-slate-900/10" />
@@ -34,11 +34,7 @@ export function NavbarFallback() {
               Factual
             </span>
           </div>
-          <div className="flex items-center gap-3 leading-none">
-            <span className="font-sans text-[13px] sm:text-sm font-medium tabular-nums text-white/85">0%</span>
-            <span className="h-4 w-px bg-white/25" />
-            <span className="text-[13px] sm:text-sm font-medium text-white/95">Menu</span>
-          </div>
+          <span className="text-[13px] sm:text-sm font-medium text-white/95 leading-none">Menu</span>
         </div>
       </div>
     </>

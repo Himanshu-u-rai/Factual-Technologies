@@ -45,7 +45,7 @@ import {
   InquiryPriority,
 } from "@/lib/admin-store";
 
-const STATUS_TABS: { label: string; value: InquiryStatus | "All" }[] = [
+const STATUS_TABS: { label: string; value: InquiryStatus |"All" }[] = [
   { label: "All Inquiries", value: "All" },
   { label: "New", value: "New" },
   { label: "In Review", value: "In Review" },
@@ -56,15 +56,15 @@ const STATUS_TABS: { label: string; value: InquiryStatus | "All" }[] = [
 ];
 
 const ALL_STATUSES: InquiryStatus[] = [
-  "New",
-  "In Review",
-  "Discovery Scheduled",
-  "NDA Sent",
-  "Converted",
-  "Archived",
+"New",
+"In Review",
+"Discovery Scheduled",
+"NDA Sent",
+"Converted",
+"Archived",
 ];
 
-const ALL_PRIORITIES: InquiryPriority[] = ["Critical", "High", "Normal"];
+const ALL_PRIORITIES: InquiryPriority[] = ["Critical","High","Normal"];
 
 function formatTimeAgo(dateString: string): string {
   try {
@@ -112,11 +112,11 @@ function InquiriesContent() {
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
 
   // Filters & Search
-  const [activeTab, setActiveTab] = useState<InquiryStatus | "All">("All");
+  const [activeTab, setActiveTab] = useState<InquiryStatus |"All">("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [priorityFilter, setPriorityFilter] = useState<string>("All");
   const [architectFilter, setArchitectFilter] = useState<string>("All");
-  const [quickFilter, setQuickFilter] = useState<"all" | "unassigned" | "high_value" | "critical">("all");
+  const [quickFilter, setQuickFilter] = useState<"all" |"unassigned" |"high_value" |"critical">("all");
 
   // Selection
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
@@ -184,13 +184,13 @@ function InquiriesContent() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.delete("id");
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState({},"", url.toString());
     }
   }, []);
 
   // Sync with store
   useEffect(() => {
-    document.title = "Inbound Messages & Architect CRM | Factual Console";
+    document.title ="Inbound Messages & Architect CRM | Factual Console";
     const syncData = () => {
       setInquiries(getInquiries());
     };
@@ -217,7 +217,7 @@ function InquiriesContent() {
     if (typeof window !== "undefined") {
       const url = new URL(window.location.href);
       url.searchParams.set("id", inquiry.id);
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState({},"", url.toString());
     }
   };
 
@@ -238,7 +238,7 @@ function InquiriesContent() {
       const url = new URL(window.location.href);
       if (url.searchParams.has("id")) {
         url.searchParams.delete("id");
-        window.history.replaceState({}, "", url.toString());
+        window.history.replaceState({},"", url.toString());
       }
     }
   }, [overlay.mode]);
@@ -264,7 +264,7 @@ function InquiriesContent() {
         return false;
       }
       if (quickFilter === "high_value") {
-        const num = parseInt((item.estimatedValue || "").replace(/[^0-9]/g, ""), 10);
+        const num = parseInt((item.estimatedValue || "").replace(/[^0-9]/g,""), 10);
         if (isNaN(num) || num < 100000) return false;
       }
       if (quickFilter === "critical" && item.priority !== "Critical") {
@@ -384,7 +384,7 @@ function InquiriesContent() {
         return "bg-amber-50 text-amber-700 border-amber-200/80 ring-amber-500/10";
       case "Normal":
       default:
-        return "bg-slate-50 text-slate-700 border-slate-200/80 ring-slate-500/10";
+        return "bg-slate-50 text-slate-700 border-slate-200 ring-slate-500/10";
     }
   };
 
@@ -425,9 +425,9 @@ function InquiriesContent() {
       )}
 
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-2xl p-5 sm:p-6 border border-slate-200/70 shadow-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 bg-white rounded-xl p-5 sm:p-6 border border-slate-200 shadow-xs">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold text-slate-950 tracking-tight font-display">
+          <h1 className="text-xl sm:text-2xl font-semibold text-slate-950 tracking-tight font-display">
             Client Inquiries
           </h1>
         </div>
@@ -436,7 +436,7 @@ function InquiriesContent() {
         <div className="flex items-center gap-3 shrink-0">
           <button
             onClick={handleExportCSV}
-            className="min-h-[40px] px-4 py-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-50 transition-all shadow-xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+            className="min-h-[40px] px-4 py-2 inline-flex items-center gap-2 text-sm font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
             title="Download CSV export of all inquiries"
           >
             <Download className="w-4 h-4 text-slate-500" />
@@ -447,36 +447,36 @@ function InquiriesContent() {
 
       {/* Quick KPI Overview (Concentric radii, soft shadow, hairline borders) */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/70 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-medium text-slate-500 block mb-1">Total Pipeline</span>
-          <span className="text-2xl font-bold text-slate-950 font-display tabular-nums">{inquiries.length}</span>
+          <span className="text-2xl font-semibold text-slate-950 font-display tabular-nums">{inquiries.length}</span>
         </div>
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-blue-200/70 bg-blue-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-blue-200/70 bg-blue-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-semibold text-blue-700 block mb-1">New Inbound</span>
-          <span className="text-2xl font-bold text-blue-700 font-display tabular-nums">{statusCounts["New"] || 0}</span>
+          <span className="text-2xl font-semibold text-blue-700 font-display tabular-nums">{statusCounts["New"] || 0}</span>
         </div>
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-amber-200/70 bg-amber-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-amber-200/70 bg-amber-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-semibold text-amber-700 block mb-1">In Review</span>
-          <span className="text-2xl font-bold text-amber-700 font-display tabular-nums">{statusCounts["In Review"] || 0}</span>
+          <span className="text-2xl font-semibold text-amber-700 font-display tabular-nums">{statusCounts["In Review"] || 0}</span>
         </div>
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-semibold text-blue-700 block mb-1">Discovery Sched.</span>
-          <span className="text-2xl font-bold text-slate-900 font-display tabular-nums">{statusCounts["Discovery Scheduled"] || 0}</span>
+          <span className="text-2xl font-semibold text-slate-900 font-display tabular-nums">{statusCounts["Discovery Scheduled"] || 0}</span>
         </div>
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-slate-200 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-semibold text-slate-600 block mb-1">NDA Sent</span>
-          <span className="text-2xl font-bold text-slate-900 font-display tabular-nums">{statusCounts["NDA Sent"] || 0}</span>
+          <span className="text-2xl font-semibold text-slate-900 font-display tabular-nums">{statusCounts["NDA Sent"] || 0}</span>
         </div>
-        <div className="bg-white p-4 sm:p-5 rounded-2xl border border-emerald-200/70 bg-emerald-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
+        <div className="bg-white p-4 sm:p-5 rounded-xl border border-emerald-200/70 bg-emerald-50/20 shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
           <span className="text-xs font-semibold text-emerald-700 block mb-1">Converted</span>
-          <span className="text-2xl font-bold text-emerald-700 font-display tabular-nums">{statusCounts["Converted"] || 0}</span>
+          <span className="text-2xl font-semibold text-emerald-700 font-display tabular-nums">{statusCounts["Converted"] || 0}</span>
         </div>
       </div>
 
       {/* Main CRM Card */}
-      <div className="bg-white rounded-2xl border border-slate-200/70 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
+      <div className="bg-white rounded-xl border border-slate-200 shadow-[0_4px_20px_rgba(0,0,0,0.03)] overflow-hidden">
         {/* Status Filter Tabs */}
-        <div className="border-b border-slate-200/70 px-4 sm:px-6 pt-3 overflow-x-auto scrollbar-none">
+        <div className="border-b border-slate-200 px-4 sm:px-6 pt-3 overflow-x-auto scrollbar-none">
           <div className="flex items-center gap-1 min-w-max">
             {STATUS_TABS.map((tab) => {
               const count = statusCounts[tab.value] ?? 0;
@@ -493,7 +493,7 @@ function InquiriesContent() {
                 >
                   <span>{tab.label}</span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-mono font-bold transition-colors ${
+                    className={`px-2 py-0.5 rounded-full text-xs font-mono font-semibold transition-colors ${
                       isActive
                         ? "bg-blue-600 text-white"
                         : "bg-slate-100 text-slate-600"
@@ -508,7 +508,7 @@ function InquiriesContent() {
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="p-4 sm:p-6 bg-slate-50/50 border-b border-slate-200/70 flex flex-col md:flex-row md:items-center justify-between gap-3">
+        <div className="p-4 sm:p-6 bg-slate-50/50 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-3">
           {/* Left: Search input */}
           <div className="relative flex-1 max-w-md">
             <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" />
@@ -517,7 +517,7 @@ function InquiriesContent() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by prospect, company, email, tag, or inquiry ID..."
-              className="w-full min-h-[44px] pl-10 pr-9 py-2 bg-white text-sm text-slate-900 placeholder-slate-400 border border-slate-200/80 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all"
+              className="w-full min-h-[44px] pl-10 pr-9 py-2 bg-white text-sm text-slate-900 placeholder-slate-400 border border-slate-200 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all"
             />
             {searchQuery && (
               <button
@@ -541,7 +541,7 @@ function InquiriesContent() {
                 id="priority-select"
                 value={priorityFilter}
                 onChange={(e) => setPriorityFilter(e.target.value)}
-                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200/80 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
+                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
               >
                 <option value="All">All Priorities</option>
                 <option value="Critical">Critical Only</option>
@@ -559,7 +559,7 @@ function InquiriesContent() {
                 id="architect-select"
                 value={architectFilter}
                 onChange={(e) => setArchitectFilter(e.target.value)}
-                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200/80 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
+                className="min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-medium text-slate-700 border border-slate-200 rounded-xl shadow-2xs focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none transition-all cursor-pointer"
               >
                 <option value="All">All Assigned</option>
                 {ARCHITECTS.map((arch) => (
@@ -581,7 +581,7 @@ function InquiriesContent() {
                   setActiveTab("All");
                   setQuickFilter("all");
                 }}
-                className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 bg-white border border-slate-200/80 rounded-xl hover:bg-slate-100 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                className="min-h-[44px] px-3 py-2 text-xs font-medium text-slate-500 hover:text-slate-800 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-all focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
               >
                 Reset Filters
               </button>
@@ -590,7 +590,7 @@ function InquiriesContent() {
 
           {/* Quick Filter Presets Row (44px tap targets) */}
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-200/60 w-full">
-            <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 mr-1">
+            <span className="text-xs font-semibold text-slate-600 mr-1">
               Quick Views:
             </span>
             <button
@@ -599,7 +599,7 @@ function InquiriesContent() {
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 quickFilter === "all"
                   ? "bg-slate-950 text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80"
+                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               All Inquiries
@@ -610,7 +610,7 @@ function InquiriesContent() {
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 quickFilter === "unassigned"
                   ? "bg-slate-950 text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80"
+                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <User className="w-4 h-4 text-amber-500" />
@@ -622,7 +622,7 @@ function InquiriesContent() {
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 quickFilter === "high_value"
                   ? "bg-slate-950 text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80"
+                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <DollarSign className="w-4 h-4 text-emerald-500" />
@@ -634,7 +634,7 @@ function InquiriesContent() {
               className={`min-h-[44px] px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all inline-flex items-center gap-2 cursor-pointer focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none ${
                 quickFilter === "critical"
                   ? "bg-slate-950 text-white shadow-xs"
-                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200/80"
+                  : "bg-white text-slate-700 hover:bg-slate-100 border border-slate-200"
               }`}
             >
               <AlertCircle className="w-4 h-4 text-rose-500" />
@@ -695,7 +695,7 @@ function InquiriesContent() {
         <div className="hidden md:block overflow-x-auto custom-scrollbar">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-slate-200/70 bg-slate-50/80 text-xs font-semibold uppercase tracking-wider text-slate-600">
+              <tr className="border-b border-slate-200 bg-slate-50/80 text-xs font-semibold text-slate-600">
                 <th className="py-3.5 pl-6 pr-3 w-12">
                   <input
                     type="checkbox"
@@ -721,10 +721,10 @@ function InquiriesContent() {
                 <tr>
                   <td colSpan={7} className="py-16 text-center">
                     <div className="flex flex-col items-center justify-center gap-3 max-w-md mx-auto text-center px-4">
-                      <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
                         <Inbox className="w-6 h-6" />
                       </div>
-                      <p className="text-lg font-bold text-slate-950 font-display">No Inquiries Found</p>
+                      <p className="text-lg font-semibold text-slate-950 font-display">No Inquiries Found</p>
                       <p className="text-base text-slate-600 leading-relaxed">
                         {searchQuery || priorityFilter !== "All" || architectFilter !== "All" || quickFilter !== "all"
                           ? "No candidate inquiries match your active filter criteria. Try clearing search or resetting filters."
@@ -786,7 +786,7 @@ function InquiriesContent() {
                             <span className="font-semibold text-slate-900 group-hover:text-blue-600 transition-colors">
                               {item.company}
                             </span>
-                            <span className="font-mono text-[10px] text-slate-400">
+                            <span className="font-mono text-xs text-slate-400">
                               {item.id}
                             </span>
                           </div>
@@ -801,13 +801,13 @@ function InquiriesContent() {
                               {item.tags.slice(0, 3).map((t) => (
                                 <span
                                   key={t}
-                                  className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/60"
+                                  className="text-xs font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 border border-slate-200/60"
                                 >
                                   {t}
                                 </span>
                               ))}
                               {item.tags.length > 3 && (
-                                <span className="text-[10px] text-slate-400 font-mono">
+                                <span className="text-xs text-slate-400 font-mono">
                                   +{item.tags.length - 3}
                                 </span>
                               )}
@@ -818,7 +818,7 @@ function InquiriesContent() {
 
                       {/* Estimated Value */}
                       <td className="py-4 px-3 whitespace-nowrap">
-                        <span className="font-mono text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200/80 px-2.5 py-1 rounded-lg">
+                        <span className="font-mono text-sm font-semibold text-slate-900 bg-slate-50 border border-slate-200 px-2.5 py-1 rounded-lg">
                           {item.estimatedValue || "TBD"}
                         </span>
                       </td>
@@ -861,7 +861,7 @@ function InquiriesContent() {
                       <td className="py-4 px-3 whitespace-nowrap">
                         {item.assignedArchitect ? (
                           <div className="flex items-center gap-2">
-                            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-bold text-xs flex items-center justify-center shrink-0 border border-blue-200">
+                            <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-700 font-semibold text-xs flex items-center justify-center shrink-0 border border-blue-200">
                               {ARCHITECTS.find((a) => a.name === item.assignedArchitect)?.initials ||
                                 item.assignedArchitect.slice(0, 2).toUpperCase()}
                             </div>
@@ -935,10 +935,10 @@ function InquiriesContent() {
                       </div>
                       <div>
                         <div className="flex items-center gap-2">
-                          <h4 className="font-bold text-slate-900 text-sm">
+                          <h4 className="font-semibold text-slate-900 text-sm">
                             {item.company}
                           </h4>
-                          <span className="font-mono text-[10px] text-slate-400">
+                          <span className="font-mono text-xs text-slate-400">
                             {item.id}
                           </span>
                         </div>
@@ -949,7 +949,7 @@ function InquiriesContent() {
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${getPriorityBadgeClasses(
+                      className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium border ${getPriorityBadgeClasses(
                         item.priority
                       )}`}
                     >
@@ -959,7 +959,7 @@ function InquiriesContent() {
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100 text-xs">
                     <div className="flex items-center gap-2">
-                      <span className="font-semibold text-slate-900 bg-slate-50 border border-slate-200/80 px-2 py-0.5 rounded tabular-nums">
+                      <span className="font-semibold text-slate-900 bg-slate-50 border border-slate-200 px-2 py-0.5 rounded tabular-nums">
                         {item.estimatedValue || "TBD"}
                       </span>
                       
@@ -1012,12 +1012,12 @@ function InquiriesContent() {
         </div>
 
         {/* Table Footer */}
-        <div className="p-4 bg-slate-50/50 border-t border-slate-200/70 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
+        <div className="p-4 bg-slate-50/50 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-2">
           <span>
-            Showing <strong className="text-slate-700">{filteredInquiries.length}</strong> of{" "}
+            Showing <strong className="text-slate-700">{filteredInquiries.length}</strong> of{""}
             <strong className="text-slate-700">{inquiries.length}</strong> inquiries
           </span>
-          <span className="font-mono text-[11px] text-slate-400">
+          <span className="font-mono text-xs text-slate-400">
             Saved locally in browser storage
           </span>
         </div>
@@ -1035,12 +1035,12 @@ function InquiriesContent() {
           />
 
           <div className="fixed inset-y-0 right-0 max-w-full flex pl-10">
-            <div className="w-screen max-w-2xl bg-white shadow-2xl border-l border-slate-200/80 flex flex-col transform transition-transform animate-in slide-in-from-right duration-200">
+            <div className="w-screen max-w-2xl bg-white shadow-2xl border-l border-slate-200 flex flex-col transform transition-transform animate-in slide-in-from-right duration-200">
               {/* Drawer Header */}
-              <div className="p-6 border-b border-slate-200/80 flex items-start justify-between bg-slate-50/60 shrink-0">
+              <div className="p-6 border-b border-slate-200 flex items-start justify-between bg-slate-50/60 shrink-0">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded">
+                    <span className="font-mono text-xs font-semibold text-blue-600 bg-blue-50 border border-blue-200/60 px-2 py-0.5 rounded">
                       {activeInquiry.id}
                     </span>
                     <span
@@ -1051,7 +1051,7 @@ function InquiriesContent() {
                       {activeInquiry.status}
                     </span>
                   </div>
-                  <h2 className="text-xl font-bold text-slate-900 tracking-tight">
+                  <h2 className="text-xl font-semibold text-slate-900 tracking-tight">
                     {activeInquiry.company}
                   </h2>
                   <p className="text-xs text-slate-500 mt-0.5 flex items-center gap-1.5">
@@ -1072,7 +1072,7 @@ function InquiriesContent() {
               {/* Drawer Scrollable Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6 custom-scrollbar">
                 {/* 1. Quick Transition Controls Grid */}
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200/70">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-slate-50/70 p-4 rounded-xl border border-slate-200">
                   {/* Status Change */}
                   <div>
                     <label className="block text-xs font-semibold text-slate-700 mb-1.5">
@@ -1085,7 +1085,7 @@ function InquiriesContent() {
                         updateInquiryStatus(activeInquiry.id, newStatus);
                         showToast(`Status shifted to "${newStatus}"`);
                       }}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200/80 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                     >
                       {ALL_STATUSES.map((status) => (
                         <option key={status} value={status}>
@@ -1107,7 +1107,7 @@ function InquiriesContent() {
                         updateInquiryPriority(activeInquiry.id, newPriority);
                         showToast(`Priority adjusted to "${newPriority}"`);
                       }}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200/80 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                     >
                       {ALL_PRIORITIES.map((priority) => (
                         <option key={priority} value={priority}>
@@ -1132,7 +1132,7 @@ function InquiriesContent() {
                             : "Architect unassigned"
                         );
                       }}
-                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200/80 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
+                      className="w-full min-h-[44px] px-3 py-2 bg-white text-xs sm:text-sm font-semibold text-slate-800 border border-slate-200 rounded-xl focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none cursor-pointer"
                     >
                       <option value="">Unassigned</option>
                       {ARCHITECTS.map((arch) => (
@@ -1145,8 +1145,8 @@ function InquiriesContent() {
                 </div>
 
                 {/* 2. Prospect & Metadata Card */}
-                <div className="bg-white rounded-xl border border-slate-200/70 p-4 space-y-3">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600">
+                <div className="bg-white rounded-xl border border-slate-200 p-4 space-y-3">
+                  <h3 className="text-xs font-semibold text-slate-600">
                     Prospect Contact &amp; Valuation
                   </h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1204,7 +1204,7 @@ function InquiriesContent() {
                       </div>
                       <div>
                         <span className="text-xs text-slate-500 block">Estimated Deal Size</span>
-                        <span className="text-sm font-bold text-slate-900 tabular-nums">
+                        <span className="text-sm font-semibold text-slate-900 tabular-nums">
                           {activeInquiry.estimatedValue || "Under Assessment"}
                         </span>
                       </div>
@@ -1231,7 +1231,7 @@ function InquiriesContent() {
                         {activeInquiry.tags.map((tag) => (
                           <span
                             key={tag}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200/70"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium bg-slate-100 text-slate-700 border border-slate-200"
                           >
                             <Tag className="w-3 h-3 text-slate-400" />
                             {tag}
@@ -1243,12 +1243,12 @@ function InquiriesContent() {
                 </div>
 
                 {/* 3. Proposal / Message Content (16px body, 1.5x line height, 60-70 chars per line) */}
-                <div className="bg-slate-50/70 rounded-2xl border border-slate-200/70 p-5 space-y-2">
-                  <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                <div className="bg-slate-50/70 rounded-xl border border-slate-200 p-5 space-y-2">
+                  <h3 className="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
                     <MessageSquare className="w-3.5 h-3.5 text-blue-600" />
                     Engineering Scope &amp; Requirement Text
                   </h3>
-                  <div className="p-4 bg-white rounded-xl border border-slate-200/80 text-base text-slate-800 leading-relaxed font-sans whitespace-pre-wrap max-w-prose">
+                  <div className="p-4 bg-white rounded-xl border border-slate-200 text-base text-slate-800 leading-relaxed font-sans whitespace-pre-wrap max-w-prose">
                     {activeInquiry.message}
                   </div>
                 </div>
@@ -1256,7 +1256,7 @@ function InquiriesContent() {
                 {/* 4. Internal Engineering Notes Thread */}
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-slate-950 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-slate-950 flex items-center gap-2">
                       <span>Internal Architecture Notes</span>
                       <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 tabular-nums">
                         {activeInquiry.notes?.length || 0}
@@ -1275,16 +1275,16 @@ function InquiriesContent() {
                       activeInquiry.notes.map((note) => (
                         <div
                           key={note.id}
-                          className="bg-white p-3.5 rounded-xl border border-slate-200/70 shadow-2xs space-y-1.5"
+                          className="bg-white p-3.5 rounded-xl border border-slate-200 shadow-2xs space-y-1.5"
                         >
                           <div className="flex items-center justify-between text-xs">
                             <span className="font-semibold text-slate-900 flex items-center gap-1.5">
-                              <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-bold text-[9px] flex items-center justify-center">
+                              <span className="w-5 h-5 rounded-full bg-slate-100 text-slate-700 font-semibold text-[9px] flex items-center justify-center">
                                 {note.author.slice(0, 2).toUpperCase()}
                               </span>
                               {note.author}
                             </span>
-                            <span className="text-slate-400 text-[11px]">
+                            <span className="text-slate-400 text-xs">
                               {formatTimeAgo(note.createdAt)}
                             </span>
                           </div>
@@ -1305,7 +1305,7 @@ function InquiriesContent() {
                       <select
                         value={noteAuthor}
                         onChange={(e) => setNoteAuthor(e.target.value)}
-                        className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200/70 rounded-lg px-2 py-1 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                        className="text-xs font-medium text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                       >
                         <option value="Alex Vance">Alex Vance (Super Admin)</option>
                         <option value="Elena Rostova">Elena Rostova (CTO)</option>
@@ -1320,12 +1320,12 @@ function InquiriesContent() {
                       value={noteText}
                       onChange={(e) => setNoteText(e.target.value)}
                       placeholder="e.g. Scoped infrastructure requirements: Multi-region AWS deployment with sub-50ms latency target..."
-                      className="w-full p-3 text-xs sm:text-sm bg-white border border-slate-200/80 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
+                      className="w-full p-3 text-xs sm:text-sm bg-white border border-slate-200 rounded-xl text-slate-900 placeholder-slate-400 focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:outline-none"
                     />
 
                     {/* Quick Response Scoping Templates (Tap target ergonomics) */}
                     <div className="flex flex-wrap items-center gap-2 pt-1">
-                      <span className="text-xs font-semibold uppercase tracking-wider text-slate-600 mr-0.5">
+                      <span className="text-xs font-semibold text-slate-600 mr-0.5">
                         Quick Templates:
                       </span>
                       <button
@@ -1381,13 +1381,13 @@ function InquiriesContent() {
                 </div>
 
                 {/* 5. Danger Zone */}
-                <div className="pt-6 border-t border-slate-200/70">
+                <div className="pt-6 border-t border-slate-200">
                   {confirmDeleteId === activeInquiry.id ? (
-                    <div className="p-4 bg-rose-50 border border-rose-200 rounded-2xl space-y-3">
+                    <div className="p-4 bg-rose-50 border border-rose-200 rounded-xl space-y-3">
                       <div className="flex items-start gap-2.5">
                         <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                         <div>
-                          <h4 className="text-xs font-bold text-rose-900">
+                          <h4 className="text-xs font-semibold text-rose-900">
                             Confirm Permanent Removal
                           </h4>
                           <p className="text-xs text-rose-700 mt-0.5">
@@ -1448,7 +1448,7 @@ function InquiriesContent() {
               </div>
 
               {/* Drawer Footer (One fill button rule) */}
-              <div className="p-4 sm:p-6 bg-slate-50/70 border-t border-slate-200/80 flex items-center justify-between shrink-0">
+              <div className="p-4 sm:p-6 bg-slate-50/70 border-t border-slate-200 flex items-center justify-between shrink-0">
                 <span className="text-xs text-slate-500 font-mono">
                   Press Esc or click backdrop to dismiss
                 </span>
@@ -1468,13 +1468,13 @@ function InquiriesContent() {
       {/* Bulk Delete Confirmation Modal */}
       {showBulkDeleteConfirm && (
         <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
-          <div className="w-full max-w-md rounded-2xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
+          <div className="w-full max-w-md rounded-xl bg-white border border-slate-200 p-6 space-y-4 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex items-start gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-100">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h3 className="font-bold text-slate-950 text-base">Permanently Delete Inquiries</h3>
+                <h3 className="font-semibold text-slate-950 text-base">Permanently Delete Inquiries</h3>
                 <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                   Are you sure you want to permanently delete {selectedIds.length} selected {selectedIds.length === 1 ? "inquiry" : "inquiries"}? This action cannot be undone.
                 </p>

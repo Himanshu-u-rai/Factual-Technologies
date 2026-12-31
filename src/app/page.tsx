@@ -33,7 +33,7 @@ export const metadata: Metadata = buildPageMetadata({
 function HomePageFallback() {
   return (
     <div className="w-full bg-transparent text-slate-900" aria-busy="true">
-      <section className="relative lg:min-h-[85vh] flex items-center bg-transparent border-b border-slate-200/70 overflow-hidden">
+      <section className="relative lg:min-h-[85vh] flex items-center bg-white border-b border-slate-200/70 overflow-hidden">
         <div className="max-w-[1360px] mx-auto w-full px-6 sm:px-10 lg:px-12 pt-28 pb-16 sm:pt-36 sm:pb-24 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center animate-pulse">
           <div className="lg:col-span-7 space-y-6">
             <div className="h-14 sm:h-20 w-5/6 rounded-xl bg-slate-100" />

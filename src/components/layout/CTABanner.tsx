@@ -6,6 +6,8 @@ import Button from '@/components/ui/Button';
 import { ClipReveal, ScrollStage } from '@/components/motion-primitives';
 
 export interface CTABannerProps {
+  enabled?: boolean;
+  highlights?: string[];
   badge?: string;
   title?: string;
   subtitle?: string;
@@ -18,6 +20,8 @@ export interface CTABannerProps {
 }
 
 export function CTABanner({
+  enabled = true,
+  highlights: propHighlights,
   title = "Discuss your upcoming software roadmap",
   subtitle,
   description = "Tell us what you are building or migrating. An engineering lead will review your note and reply the same day.",
@@ -29,11 +33,18 @@ export function CTABanner({
 }: CTABannerProps) {
   const displayDescription = subtitle || description;
 
-  const highlights = [
-    "Code authored in your repository",
-    "Direct access to senior engineers",
-    "Weekly staging builds",
-  ];
+  if (enabled === false) {
+    return null;
+  }
+
+  const highlights =
+    propHighlights !== undefined
+      ? propHighlights
+      : [
+          "Code authored in your repository",
+          "Direct access to senior engineers",
+          "Weekly staging builds",
+        ];
 
   return (
     <div className={`max-w-[1360px] mx-auto px-6 sm:px-10 lg:px-12 py-10 sm:py-20 ${className}`.trim()}>
@@ -76,6 +87,7 @@ export function CTABanner({
             </div>
           </div>
 
+          {highlights.length > 0 && (
           <div className="mt-10 pt-6 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-3 gap-4 lg:gap-8 text-sm sm:text-base text-slate-200">
             {highlights.map((item, idx) => (
               <div key={idx} className="flex items-center gap-2.5">
@@ -84,6 +96,7 @@ export function CTABanner({
               </div>
             ))}
           </div>
+          )}
         </div>
       </ScrollStage>
     </div>
